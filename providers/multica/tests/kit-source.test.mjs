@@ -50,6 +50,8 @@ test('Multica kit routes LiteLLM through Docker-managed credentials and stages r
       'ui-sdk/SKILL.md', 'ui-sdk/references/testing.md', 'ui-sdk/LICENSE',
       'ui-ux-pro-max/SKILL.md', 'ui-ux-pro-max/scripts/search.py',
       'ui-ux-pro-max/data/ux-guidelines.csv', 'ui-ux-pro-max/LICENSE',
+      'unslop/SKILL.md', 'unslop/scripts/snapshot.mjs',
+      'unslop/references/visuals.md', 'unslop/references/refs/unslop-hero-after.webp', 'unslop/LICENSE',
     ]) {
       assert.ok(manifest.provenance.some(row => row.destination === `multica/skills/${path}` &&
         row.source === `shared/runtime/omp/skills/${path}`), path);
@@ -83,6 +85,7 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.match(lifecycle.config.install[5].command, /\/home\/agent\/\.omp\/agent\/skills/);
     assert.match(lifecycle.config.install[6].command, /cp -R \/home\/agent\/\.omp\/agent\/skills\/ui-sdk \/home\/agent\/\.claude\/skills\//);
     assert.match(lifecycle.config.install[6].command, /cp -R \/home\/agent\/\.omp\/agent\/skills\/ui-ux-pro-max \/home\/agent\/\.claude\/skills\//);
+    assert.match(lifecycle.config.install[6].command, /cp -R \/home\/agent\/\.omp\/agent\/skills\/unslop \/home\/agent\/\.claude\/skills\//);
     assert.equal(lifecycle.config.install[6].user, 'agent');
     assert.match(lifecycle.config.install[7].command, /rtk init --agent omp --global --no-patch/);
     assert.match(lifecycle.config.install[8].command, /rtk-config\.toml/);
