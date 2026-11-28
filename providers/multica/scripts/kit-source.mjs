@@ -63,7 +63,7 @@ export function stageKitSources({ destination, sharedRoot = shared, providerRoot
     const models = {
       'teck-orchestrator': 'gpt-6.2-sol',
       'teck-advisor': 'gpt-6.2-sol',
-      'teck-executor': 'deepseek-v4.1-flash',
+      'teck-executor': 'deepseek-v4.1-flash:max',
       'teck-judge': 'gpt-6-luna',
       'teck-fast-tool': 'gpt-6-luna',
       'teck-fast-text': 'gpt-6-luna',

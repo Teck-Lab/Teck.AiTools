@@ -124,7 +124,9 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.ok(modelProvider.models.filter(({ id }) => id.startsWith('gpt-')).every(({ api }) => api === 'openai-responses'));
     assert.equal(modelProvider.models.find(({ id }) => id === 'deepseek-v4.1-flash').api, 'openai-completions');
     assert.equal(modelProvider.models.find(({ id }) => id === 'deepseek-v4.1-flash').compat.sessionHeader, 'x-litellm-session-id');
-    assert.equal(modelProvider.models.find(({ id }) => id === 'deepseek-v4.1-flash').compat.supportsReasoningEffort, false);
+    assert.equal(modelProvider.models.find(({ id }) => id === 'deepseek-v4.1-flash').compat.supportsReasoningEffort, true);
+    assert.deepEqual(modelProvider.models.find(({ id }) => id === 'deepseek-v4.1-flash').compat.extraBody.allowed_openai_params, ['reasoning_effort']);
+    assert.equal(modelProvider.models.find(({ id }) => id === 'deepseek-v4.1-flash').thinking.defaultLevel, 'max');
     assert.equal(modelProvider.headers['x-headroom-base-url'], 'https://litellm.tecklab.dk');
     const headroom = readFileSync(join(root, 'kits', 'multica', 'start-headroom.sh'), 'utf8');
     assert.match(headroom, /HEADROOM_ALLOWED_BASE_URLS=https:\/\/litellm\.tecklab\.dk/);
@@ -152,7 +154,8 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.equal(configValues.modelRoles.default, 'litellm/gpt-6.2-sol');
     assert.equal(configValues.modelRoles.slow, 'litellm/gpt-6.2-astra');
     assert.equal(configValues.modelRoles.advisor, 'litellm/gpt-6.2-sol');
-    assert.equal(configValues.modelRoles.task, 'litellm/deepseek-v4.1-flash');
+    assert.equal(configValues.modelRoles.task, 'litellm/deepseek-v4.1-flash:max');
+    assert.equal(configValues.modelRoles.designer, 'litellm/deepseek-v4.1-flash:max');
     assert.equal(configValues.modelRoles.judge, 'litellm/gpt-6-luna');
     assert.equal(configValues.modelRoles.smol, 'litellm/gpt-6-luna');
     assert.deepEqual(configValues.enabledModels, modelProvider.models.map(({ id }) => `litellm/${id}`));
