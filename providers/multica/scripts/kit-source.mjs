@@ -82,6 +82,7 @@ export function stageKitSources({ destination, sharedRoot = shared, providerRoot
   });
   for (const file of ['WATCHDOG.md', 'WATCHDOG.yml']) copy(providerRoot, `runtime/omp/${file}`, `multica/${file}`);
   walk(providerRoot, 'runtime/omp/agents', 'multica/agents');
+  walk(providerRoot, 'runtime/omp/extensions', 'multica/extensions');
   for (const skill of readdirSync(join(sharedRoot, 'runtime/omp/skills'), { withFileTypes: true })) {
     if (!skill.isDirectory() || skill.name === 'agent-office') continue;
     walk(sharedRoot, `runtime/omp/skills/${skill.name}`, `multica/skills/${skill.name}`);

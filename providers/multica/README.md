@@ -71,6 +71,8 @@ Docker Sandbox supplies `LITELLM_API_KEY` and `HINDSIGHT_API_TOKEN` to OMP as pr
 
 Multica's **Let AI write it** Agent Builder runs as a separate, temporary OMP agent. It does not inherit the environment variables of an existing agent or the draft agent, and `MULTICA_LLM_API_KEY` is not forwarded to it. The Docker-managed LiteLLM service credential is available to this temporary run as well.
 
+The installed OMP extension forces `hide_secret: true` on GitHub secret-scanning alert reads, including `xd://` device calls. This keeps matched credentials out of normal OMP tool results. Claude Code and other MCPHub clients must pass `hide_secret: true` themselves.
+
 ## MCP servers managed by Multica
 
 The image allows outbound access to `mcp.tecklab.dk` and common Anthropic, OpenAI, OpenRouter, and Gemini API endpoints. For MCPHub, add the required remote servers under **Settings → MCP servers**, then assign them on each OMP agent's **MCP** tab. The URLs are `https://mcp.tecklab.dk/mcp/github`, `/mcp/github-projects`, `/mcp/firecrawl`, `/mcp/searxng`, and optionally `/mcp/hindsight`. Give each entry an `Authorization: Bearer <server-scoped MCPHub key>` header. GitHub Projects is a separate server and needs its own key; the official GitHub server's feature flags are configured on MCPHub, not in its client URL. The Hindsight MCP server offers explicit tools; OMP's native Hindsight memory above handles automatic recall and retention directly through `hindsight-api.tecklab.dk`. Multica sends assigned server configurations to OMP for each run. The shared OMP `mcp.json` is not included in this image, so it cannot override Multica-managed entries. `MCPHUB_API_KEY` is not needed in agent environment variables for these managed MCP entries.
