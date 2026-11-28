@@ -45,6 +45,7 @@ test('Multica kit routes LiteLLM through Docker-managed credentials and stages r
       row.source === 'provider/kits/litellm/litellm.yaml'));
     assert.ok(!manifest.provenance.some(row => row.destination.startsWith('omniroute/')));
     assert.ok(manifest.provenance.some(row => row.destination === 'multica/skills/dotnet-best-practices/SKILL.md'));
+    assert.ok(manifest.provenance.some(row => row.destination === 'multica/extensions/hide-secret-scanning-values.js'));
     for (const path of [
       'ui-sdk/SKILL.md', 'ui-sdk/references/testing.md', 'ui-sdk/LICENSE',
       'ui-ux-pro-max/SKILL.md', 'ui-ux-pro-max/scripts/search.py',
@@ -57,7 +58,6 @@ test('Multica kit routes LiteLLM through Docker-managed credentials and stages r
       assert.ok(manifest.provenance.some(row => row.destination === path && row.source.startsWith('provider/runtime/omp/')), path);
     }
     assert.ok(!manifest.provenance.some(row => row.destination.startsWith('multica/skills/agent-office/') ||
-      row.destination.startsWith('multica/extensions/') ||
       row.source.startsWith('shared/runtime/omp/agents/')));
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -89,6 +89,7 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.match(lifecycle.config.install[9].command, /multica config set app_url "https:\/\/\$\{\{ kit\.args\.appHost \}\}"/);
     assert.match(lifecycle.config.install[9].command, /multica config set server_url "https:\/\/\$\{\{ kit\.args\.serverHost \}\}"/);
     assert.equal(lifecycle.config.install[9].user, 'agent');
+    assert.match(lifecycle.config.install[10].command, /\/home\/agent\/\.omp\/agent\/extensions\/hide-secret-scanning-values\.js/);
     assert.equal(lifecycle.config.startup[0].background, true);
     assert.equal(lifecycle.config.startup[0].user, 'agent');
     assert.deepEqual(lifecycle.config.startup[0].command.slice(0, 2), ['/bin/sh', '/usr/local/lib/teck-multica/start-headroom.sh']);
@@ -162,6 +163,7 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.match(readFileSync(join(root, 'kits', 'multica', 'multica.dockerfile'), 'utf8'), /COPY skills\/ /);
     assert.match(readFileSync(join(root, 'kits', 'multica', 'multica.dockerfile'), 'utf8'), /COPY WATCHDOG\.yml /);
     assert.match(readFileSync(join(root, 'kits', 'multica', 'multica.dockerfile'), 'utf8'), /COPY agents\/ /);
+    assert.match(readFileSync(join(root, 'kits', 'multica', 'multica.dockerfile'), 'utf8'), /COPY extensions\/ /);
     assert.match(readFileSync(join(root, 'kits', 'multica', 'rtk-config.toml'), 'utf8'), /exclude_commands = \["git commit", "git push", "gh"\]/);
     const watchdog = YAML.parseDocument(readFileSync(join(root, 'kits', 'multica', 'WATCHDOG.yml'), 'utf8'));
     const reviewer = readFileSync(join(root, 'kits', 'multica', 'agents', 'quality-reviewer.md'), 'utf8');

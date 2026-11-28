@@ -59,6 +59,9 @@ capabilities:
         - command: multica config set app_url "https://${{ kit.args.appHost }}" && multica config set server_url "https://${{ kit.args.serverHost }}"
           user: agent
           description: Configure the self-hosted Multica server before the first login.
+        - command: install -d -o agent -g agent -m 700 /home/agent/.omp/agent/extensions && install -o agent -g agent -m 600 /usr/local/share/teck-multica/extensions/hide-secret-scanning-values.js /home/agent/.omp/agent/extensions/hide-secret-scanning-values.js
+          user: "0"
+          description: Redact matched secret values in OMP GitHub alert reads.
       startup:
         - command: [/bin/sh, /usr/local/lib/teck-multica/start-headroom.sh]
           user: agent
