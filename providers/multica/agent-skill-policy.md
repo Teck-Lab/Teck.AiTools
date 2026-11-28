@@ -1,0 +1,31 @@
+# Multica OMP agent skills
+
+Multica's skill assignments do not restrict OMP's runtime skill discovery. Each
+production Multica agent therefore carries an OMP `--skills=` filter in its
+`custom_args`. Preserve the other launch arguments when updating that field.
+The filters apply to new runs; existing runs keep their startup configuration.
+
+All seven agents include `multica-*` and `omp-*` so issue workflow and managed
+checkout repair skills remain available when relevant.
+
+| Agent | Additional OMP skill patterns |
+| --- | --- |
+| Columbo | None; coordinates and routes domain work. |
+| Curie | `aspire*`, `building-*`, `cms-migration`, `crap-score`, `dotnet-*`, `keycloak-*`, `next-*`, `nx-*`, `optimizing-ef-core-queries`, `payload`, `storefront-best-practices`, `ui-*`, `vercel-react-*` |
+| Lovelace | Curie's patterns plus `unslop`; handles general implementation. |
+| Hopper | Curie's patterns; reviews plans and changes across domains. |
+| Brunel | Curie's patterns; plans across domains. |
+| Frontend agent | `building-admin-dashboard-customizations`, `building-storefronts`, `next-*`, `nx-*`, `storefront-best-practices`, `ui-*`, `unslop`, `vercel-react-*` |
+| Anders Hejlsberg | `aspire*`, `building-with-medusa`, `cms-migration`, `crap-score`, `dotnet-*`, `keycloak-*`, `nx-*`, `optimizing-ef-core-queries`, `payload` |
+
+The `frontend-implementer` and `backend-implementer` OMP agents are packaged in
+`runtime/omp/agents/`. The frontend and backend owners delegate matching bounded
+changes to them by exact name; Lovelace selects either when its issue scope
+matches. Their explicit tool lists exclude Multica and GitHub MCP tools and
+nested delegation. The primary Multica agent retains integration, issue actions,
+and publication. When invoking either named worker, omit `task.tasks[].tools`:
+that field names eval-defined tools, while the agent frontmatter grants its
+built-in tools.
+
+`omp skill list` shows the installed catalog even with `--skills=`. Check the
+skills visible to a normal launched session when verifying a filter.
