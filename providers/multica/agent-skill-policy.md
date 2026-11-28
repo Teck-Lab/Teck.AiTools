@@ -15,7 +15,7 @@ checkout repair skills remain available when relevant.
 | Lovelace | Curie's patterns plus `unslop`; handles general implementation. |
 | Hopper | Curie's patterns; reviews plans and changes across domains. |
 | Brunel | Curie's patterns; plans across domains. |
-| Frontend agent | `building-admin-dashboard-customizations`, `building-storefronts`, `next-*`, `nx-*`, `storefront-best-practices`, `ui-*`, `unslop`, `vercel-react-*` |
+| Frontend agent | `aspire`, `aspire-orchestration`, `aspire-monitoring`, `aspire-terminals`, `building-admin-dashboard-customizations`, `building-storefronts`, `next-*`, `nx-*`, `storefront-best-practices`, `ui-*`, `unslop`, `vercel-react-*` |
 | Anders Hejlsberg | `aspire*`, `building-with-medusa`, `cms-migration`, `crap-score`, `dotnet-*`, `keycloak-*`, `nx-*`, `optimizing-ef-core-queries`, `payload` |
 
 The `frontend-implementer` and `backend-implementer` OMP agents are packaged in
@@ -29,3 +29,7 @@ built-in tools.
 
 `omp skill list` shows the installed catalog even with `--skills=`. Check the
 skills visible to a normal launched session when verifying a filter.
+
+The frontend owner uses Aspire to start the AppHost, wait for readiness, inspect
+logs and telemetry, and work with Aspire terminals. AppHost setup, resource
+wiring, migration, and deployment remain outside this frontend filter.
