@@ -35,7 +35,7 @@ npm test
 Edit common files under `shared/`. Edit provider-only files and full overrides under `providers/<name>/`. The materializer rejects any shared/provider path collision. `npm run import` is a one-time import from the sibling source repositories and refuses to overwrite the consolidated source.
 `verify:import` compares the imported files to those sibling working trees. It is intended for the initial migration check; it will report differences once either old repository changes independently.
 
-The Multica server deployment belongs in `Teck.Coolify/src/multica`; the [Multica provider](providers/multica/README.md) publishes an OCI kit for long-lived Docker Sandboxes (`sbx`) with the shared development tools and Multica daemon. Multica's own code and images remain upstream because its license has additional restrictions.
+The Multica server deployment belongs in `Teck.Coolify/src/multica`. The [Multica provider](providers/multica/README.md) publishes a long-lived Docker Sandbox (`sbx`) kit and Linux worker images for the Coolify stack. Both use the shared development tools and upstream Multica daemon.
 
 The [OmniRoute compression profiles](docs/omniroute-compression.md) define named server-side combos and map each shared OMP model to the appropriate profile.
 

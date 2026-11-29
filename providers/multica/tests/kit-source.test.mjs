@@ -59,6 +59,9 @@ test('Multica kit routes LiteLLM through Docker-managed credentials and stages r
     for (const path of ['multica/WATCHDOG.md', 'multica/WATCHDOG.yml', 'multica/agents/quality-reviewer.md']) {
       assert.ok(manifest.provenance.some(row => row.destination === path && row.source.startsWith('provider/runtime/omp/')), path);
     }
+    for (const path of ['omp/.mcp.json', 'omp/agent-office.mjs', 'omp/resources.mjs', 'omp/lib/office-mcp-server.mjs', 'LICENSE']) {
+      assert.ok(manifest.provenance.some(row => row.destination === `multica/agent-office/${path}`), path);
+    }
     assert.ok(!manifest.provenance.some(row => row.destination.startsWith('multica/skills/agent-office/') ||
       row.source.startsWith('shared/runtime/omp/agents/')));
   } finally {
@@ -109,6 +112,9 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.ok(lifecycle.config.startup[1].env.includes('MULTICA_DAEMON_ID'));
     assert.ok(lifecycle.config.startup[1].env.includes('MULTICA_BOOTSTRAP_PAT'));
     assert.deepEqual(lifecycle.config.startup[1].command.slice(2), ['${{ kit.args.appHost }}', '${{ kit.args.serverHost }}']);
+    assert.match(lifecycle.config.install[11].command, /agent-office\/omp \/home\/agent\/\.local\/share\/agent-office/);
+    assert.deepEqual(lifecycle.config.startup[2].command, ['node', '/home/agent/.local/share/agent-office/omp/resources.mjs']);
+    assert.equal(lifecycle.config.startup[2].background, true);
     const script = readFileSync(join(root, 'kits', 'multica', 'start-daemon.sh'), 'utf8');
     assert.match(script, /multica config set app_url "https:\/\/\$app_host"/);
     assert.match(script, /multica config set server_url "https:\/\/\$server_host"/);
