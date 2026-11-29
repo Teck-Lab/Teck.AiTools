@@ -25,7 +25,7 @@ test('Teck.Cloud MCP source publication requires current branch and matching loc
     writeFileSync(join(root, '.artifacts', 'coverage', 'summary.json'), baseline);
     const branch = 'agent/backend/teccl-12-orders';
     const call = { owner: 'Teck-Lab', repo: 'Teck.Cloud', branch, files: [{ path: 'src/Orders.cs', content: readFileSync(source, 'utf8') }] };
-    assert.match(checkPublication('mcp__github_push_files', call), /fresh full coverage preflight/);
+    assert.match(checkPublication('mcp__github_push_files', call), /fresh coverage preflight/);
     let hook;
     teckCloudCoverageGate({ on(name, callback) { if (name === 'tool_call') hook = callback; } });
     const event = { toolName: 'write', input: { path: 'xd://mcp__github_push_files', content: JSON.stringify(call) } };

@@ -19,7 +19,9 @@ const run = (command, args) => {
   return result.status === 0;
 };
 if (!existsSync(resolve(root, 'node_modules', '.bin', 'nx')) && !run('bun', ['install', '--frozen-lockfile'])) process.exit(1);
-const passed = run('bun', ['run', 'coverage']);
+const scripts = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')).scripts ?? {};
+const coverageCommand = scripts['coverage:incremental'] ? 'coverage:incremental' : 'coverage';
+const passed = run('bun', ['run', coverageCommand]);
 if (!passed) {
   const summaryPath = resolve(root, '.artifacts', 'coverage', 'summary.json');
   if (!existsSync(summaryPath)) process.exit(1);

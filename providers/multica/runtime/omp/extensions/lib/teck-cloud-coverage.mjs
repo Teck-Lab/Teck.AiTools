@@ -78,7 +78,7 @@ export function checkPublication(tool, input) {
   const files = tool === 'mcp__github_push_files' ? input.files : [input];
   if (!Array.isArray(files) || !files.some(file => typeof file?.path === 'string' && coverageInput.test(file.path.replaceAll('\\', '/')))) return null;
   const branch = input.branch;
-  const reason = 'Teck.Cloud publication requires a fresh full coverage preflight for this branch. Run node /usr/local/share/teck-multica/coverage-preflight.mjs <checkout> <branch>, fix regressions, then retry the GitHub MCP call.';
+  const reason = 'Teck.Cloud publication requires a fresh coverage preflight against the full baseline for this branch. Run node /usr/local/share/teck-multica/coverage-preflight.mjs <checkout> <branch>, fix regressions, then retry the GitHub MCP call.';
   if (typeof branch !== 'string' || !branch) return reason;
   try {
     const proof = JSON.parse(readFileSync(proofPath(branch), 'utf8'));
