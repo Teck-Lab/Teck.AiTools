@@ -54,6 +54,7 @@ export function stageKitSources({ destination, sharedRoot = shared, providerRoot
   walk(providerRoot, 'kits/multica', 'multica');
   walk(providerRoot, 'runtime/agent-office', 'multica/agent-office');
   copy(providerRoot, 'runtime/omp/models.yml', 'multica/models.yml');
+  copy(providerRoot, 'runtime/omp/coverage-preflight.mjs', 'multica/coverage-preflight.mjs');
   copy(sharedRoot, 'runtime/omp/config.yml', 'multica/config.yml', text => {
     const match = text.match(/^task:(\r?\n)  isolation:\r?\n    enabled: false$/m);
     if (!match || text.match(/^task:(\r?\n)  isolation:/gm)?.length !== 1) throw Error('Shared OMP task settings changed; review Multica task isolation');
