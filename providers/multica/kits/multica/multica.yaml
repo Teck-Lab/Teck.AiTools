@@ -62,6 +62,9 @@ capabilities:
         - command: install -d -o agent -g agent -m 700 /home/agent/.omp/agent/extensions && install -o agent -g agent -m 600 /usr/local/share/teck-multica/extensions/hide-secret-scanning-values.js /home/agent/.omp/agent/extensions/hide-secret-scanning-values.js
           user: "0"
           description: Redact matched secret values in OMP GitHub alert reads.
+        - command: install -d -o agent -g agent -m 700 /home/agent/.local/share/agent-office && cp -R /usr/local/share/teck-multica/agent-office/omp /home/agent/.local/share/agent-office/ && chown -R agent:agent /home/agent/.local/share/agent-office/omp
+          user: "0"
+          description: Install the Agent Office OMP observer bundle at the agents' existing extension path.
       startup:
         - command: [/bin/sh, /usr/local/lib/teck-multica/start-headroom.sh]
           user: agent
@@ -72,3 +75,7 @@ capabilities:
           background: true
           env: [TECK_MULTICA_SANDBOX_NAME, SANDBOX_NAME, MULTICA_DAEMON_ID, MULTICA_BOOTSTRAP_PAT]
           description: Authenticate using Docker's host-managed Multica placeholder and start the daemon.
+        - command: [node, /home/agent/.local/share/agent-office/omp/resources.mjs]
+          user: agent
+          background: true
+          description: Report sandbox CPU, memory, and workspace disk usage to the configured Agent Office observer.

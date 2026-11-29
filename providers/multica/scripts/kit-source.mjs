@@ -52,6 +52,7 @@ export function stageKitSources({ destination, sharedRoot = shared, providerRoot
   walk(providerRoot, 'kits/litellm', 'litellm');
   walk(providerRoot, 'kits/mcphub', 'mcphub');
   walk(providerRoot, 'kits/multica', 'multica');
+  walk(providerRoot, 'runtime/agent-office', 'multica/agent-office');
   copy(providerRoot, 'runtime/omp/models.yml', 'multica/models.yml');
   copy(sharedRoot, 'runtime/omp/config.yml', 'multica/config.yml', text => {
     const match = text.match(/^task:(\r?\n)  isolation:\r?\n    enabled: false$/m);

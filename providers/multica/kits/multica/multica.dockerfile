@@ -64,3 +64,4 @@ COPY WATCHDOG.yml /usr/local/share/teck-multica/WATCHDOG.yml
 COPY agents/ /usr/local/share/teck-multica/agents/
 COPY extensions/ /usr/local/share/teck-multica/extensions/
 COPY skills/ /usr/local/share/teck-multica/skills/
+COPY agent-office/ /usr/local/share/teck-multica/agent-office/
