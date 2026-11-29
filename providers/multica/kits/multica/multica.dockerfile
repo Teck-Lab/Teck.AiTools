@@ -50,8 +50,13 @@ RUN set -eu; \
     test -x /out/usr/local/bin/rtk; \
     /out/usr/local/bin/rtk --version
 
-FROM scratch
-COPY --from=headroom /opt/headroom/ /opt/headroom/
+FROM headroom AS headroom-service
+COPY start-headroom.sh /usr/local/lib/teck-multica/start-headroom.sh
+USER agent
+ENTRYPOINT ["tini", "--", "/bin/sh", "/usr/local/lib/teck-multica/start-headroom.sh"]
+CMD ["--foreground"]
+
+FROM scratch AS multica-runtime
 COPY --from=rtk /out/ /
 COPY --from=build /out/ /
 COPY start-daemon.sh /usr/local/lib/teck-multica/start-daemon.sh
@@ -65,3 +70,6 @@ COPY agents/ /usr/local/share/teck-multica/agents/
 COPY extensions/ /usr/local/share/teck-multica/extensions/
 COPY skills/ /usr/local/share/teck-multica/skills/
 COPY agent-office/ /usr/local/share/teck-multica/agent-office/
+
+FROM multica-runtime
+COPY --from=headroom /opt/headroom/ /opt/headroom/

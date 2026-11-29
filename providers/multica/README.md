@@ -1,8 +1,23 @@
 ﻿# Multica on two long-lived Docker Sandboxes
 
-This provider publishes a complete OCI kit for generic, long-lived **Docker Sandboxes (`sbx`)**, not ordinary Compose containers. Each sandbox has the shared Teck tools, pinned OMP and Claude Code CLIs, and a Multica daemon overlay. One Multica daemon inside each sandbox registers OMP as a built-in runtime. Claude Code is available as a separate CLI; Multica agents continue to use the configured OMP runtime. Multica agents can work across projects; a project does not create another sandbox or a project-named host.
+This provider publishes an OCI kit for long-lived **Docker Sandboxes (`sbx`)** and **Linux Docker worker images** for the existing Teck.Coolify Multica stack. Each worker registers OMP as a built-in Multica runtime and can serve several projects. The shared tools include the pinned Claude Code CLI.
 
-The Multica web/API service is deployed separately from the sibling [Teck.Coolify Multica service](../../../Teck.Coolify/src/multica). This provider contains no credentials and no Multica fork.
+The sibling [Teck.Coolify Multica stack](https://github.com/Teck-Lab/Teck.Coolify/tree/main/src/multica) runs the web/API service and can start the Docker worker with its `worker` Compose profile.
+
+## Docker worker images
+
+The [publication workflow](../../.github/workflows/publish-multica-containers.yml) builds the matching Linux amd64 worker, Headroom and Chromium images from the same staged components as the sandbox kit. Use a single `sha-<full AiTools commit>` tag for all three images. The worker runs the Multica daemon and launches OMP locally. OMP connects to Headroom and Chromium on loopback. The installed `agent-browser` CLI uses that same Chromium service. The worker's Docker CLI connects to the Docker-in-Docker service over a shared Unix socket.
+
+For a local build, run from the repository root in a Linux shell with Buildx:
+
+```sh
+stage="$(mktemp -d)"
+node providers/multica/scripts/kit-source.mjs --out "$stage" >/dev/null
+cp -R providers/multica/container "$stage/container"
+(cd "$stage" && docker buildx bake --file container/docker-bake.hcl --load)
+```
+
+Use `MULTICA_WORKER_IMAGE_TAG=local` on the same Docker Engine to try these images. Configure the worker credentials and activation in the Coolify stack.
 
 ## Create directly from the published image
 
