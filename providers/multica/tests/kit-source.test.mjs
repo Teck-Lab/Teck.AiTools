@@ -69,7 +69,7 @@ test('Multica kit routes LiteLLM through Docker-managed credentials and stages r
 test('Multica kit configures its URLs and bootstraps daemon auth from the Docker secret', () => {
   const root = mkdtempSync(join(tmpdir(), 'teck-multica-startup-kit-'));
   try {
-    stageKitSources({ destination: join(root, 'kits') });
+    const manifest = stageKitSources({ destination: join(root, 'kits') });
     const descriptor = YAML.parseDocument(readFileSync(join(root, 'kits', 'multica', 'multica.yaml'), 'utf8'));
     assert.deepEqual(descriptor.errors, []);
     const mixin = descriptor.toJS();
@@ -92,6 +92,14 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.match(lifecycle.config.install[9].command, /multica config set app_url "https:\/\/\$\{\{ kit\.args\.appHost \}\}"/);
     assert.match(lifecycle.config.install[9].command, /multica config set server_url "https:\/\/\$\{\{ kit\.args\.serverHost \}\}"/);
     assert.equal(lifecycle.config.install[9].user, 'agent');
+    assert.match(lifecycle.config.install.at(-1).command, /workspaces-AGENTS\.md \/home\/agent\/multica_workspaces\/AGENTS\.md/);
+    assert.equal(lifecycle.config.install.at(-1).user, '0');
+    assert.ok(manifest.provenance.some(row => row.destination === 'multica/workspaces-AGENTS.md'));
+    assert.match(readFileSync(join(root, 'kits', 'multica', 'multica.dockerfile'), 'utf8'), /COPY workspaces-AGENTS\.md \/usr\/local\/share\/teck-multica\/workspaces-AGENTS\.md/);
+    const checkoutRules = readFileSync(join(root, 'kits', 'multica', 'workspaces-AGENTS.md'), 'utf8');
+    assert.match(checkoutRules, /multica repo checkout <repository-url>/);
+    assert.match(checkoutRules, /GitHub App MCP/);
+    assert.match(checkoutRules, /Do not use `git commit`, `git push`, `gh`/);
     assert.match(lifecycle.config.install[10].command, /\/home\/agent\/\.omp\/agent\/extensions\/hide-secret-scanning-values\.js/);
     assert.equal(lifecycle.config.startup[0].background, true);
     assert.equal(lifecycle.config.startup[0].user, 'agent');

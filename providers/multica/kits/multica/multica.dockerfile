@@ -61,6 +61,7 @@ COPY models.yml /usr/local/share/teck-multica/models.yml
 COPY config.yml /usr/local/share/teck-multica/config.yml
 COPY WATCHDOG.md /usr/local/share/teck-multica/WATCHDOG.md
 COPY WATCHDOG.yml /usr/local/share/teck-multica/WATCHDOG.yml
+COPY workspaces-AGENTS.md /usr/local/share/teck-multica/workspaces-AGENTS.md
 COPY agents/ /usr/local/share/teck-multica/agents/
 COPY extensions/ /usr/local/share/teck-multica/extensions/
 COPY skills/ /usr/local/share/teck-multica/skills/
