@@ -117,7 +117,9 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.deepEqual(lifecycle.config.startup[1].command.slice(2), ['${{ kit.args.appHost }}', '${{ kit.args.serverHost }}']);
     assert.match(lifecycle.config.install[11].command, /agent-office\/omp \/home\/agent\/\.local\/share\/agent-office/);
     assert.match(lifecycle.config.install[12].command, /teck-multica\/extensions\/teck-cloud-coverage\.mjs/);
-    assert.match(readFileSync(join(root, 'kits', 'omp', 'omp.dockerfile'), 'utf8'), /node@24\.18\.0/);
+    const ompDockerfile = readFileSync(join(root, 'kits', 'omp', 'omp.dockerfile'), 'utf8');
+    assert.match(ompDockerfile, /^FROM docker\.io\/library\/node:24\.18\.0-bookworm-slim@sha256:[a-f0-9]{64} AS build$/m);
+    assert.match(ompDockerfile, /^COPY --from=build \/usr\/local\/bin\/node \/usr\/local\/bin\/node$/m);
     assert.deepEqual(lifecycle.config.startup[2].command, ['node', '/home/agent/.local/share/agent-office/omp/resources.mjs']);
     assert.equal(lifecycle.config.startup[2].background, true);
     const script = readFileSync(join(root, 'kits', 'multica', 'start-daemon.sh'), 'utf8');

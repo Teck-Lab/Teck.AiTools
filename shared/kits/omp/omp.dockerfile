@@ -1,6 +1,4 @@
-FROM docker.io/library/node:22-bookworm-slim@sha256:c3de60bf2f9dd0ac6370e6117950ff62d6e339527e7472301c9c78a017978392 AS build
-RUN npm install --global --prefix /opt/teck-node --no-audit --no-fund node@24.18.0
-ENV PATH=/opt/teck-node/bin:/usr/local/bin:/usr/bin:/bin
+FROM docker.io/library/node:24.18.0-bookworm-slim@sha256:6f7b03f7c2c8e2e784dcf9295400527b9b1270fd37b7e9a7285cf83b6951452d AS build
 RUN npm install --global --prefix /opt/paseo-bun --no-audit --no-fund bun@1.4.4 \
     && ONNXRUNTIME_NODE_INSTALL_CUDA=skip npm install --global --prefix /opt/paseo-omp --no-audit --no-fund --include=optional @oh-my-pi/pi-coding-agent@19.0.1 \
     && omp_modules=/opt/paseo-omp/lib/node_modules/@oh-my-pi/pi-coding-agent/node_modules \
@@ -11,8 +9,7 @@ RUN npm install --global --prefix /opt/paseo-bun --no-audit --no-fund bun@1.4.4 
     && mkdir -p /out/usr/local/bin \
     && ln -s /opt/paseo-bun/bin/bun /out/usr/local/bin/bun \
     && ln -s /opt/paseo-bun/bin/bunx /out/usr/local/bin/bunx \
-    && ln -s /opt/paseo-omp/bin/omp /out/usr/local/bin/omp \
-    && ln -s /opt/teck-node/bin/node /out/usr/local/bin/node
+    && ln -s /opt/paseo-omp/bin/omp /out/usr/local/bin/omp
 RUN npm install --global --prefix /opt/teck-claude --no-audit --no-fund --include=optional @anthropic-ai/claude-code@2.1.330 \
     && npm install --global --prefix /opt/teck-mcp-debugger --no-audit --no-fund --omit=optional @debugmcp/mcp-debugger@0.26.0 \
     && test -s /opt/teck-claude/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe \
@@ -21,14 +18,14 @@ RUN npm install --global --prefix /opt/teck-claude --no-audit --no-fund --includ
     && ln -s /opt/teck-mcp-debugger/bin/mcp-debugger /out/usr/local/bin/mcp-debugger
 COPY claude-marketplace/ /opt/teck-claude-marketplace/
 ENV PATH=/opt/paseo-omp/bin:/opt/teck-claude/bin:/opt/teck-mcp-debugger/bin:/usr/local/bin:/usr/bin:/bin
-RUN test "$(node --version)" = v24.18.0 \
+RUN set -x; test "$(node --version)" = v24.18.0 \
     && test "$(bun --version)" = 1.4.4 \
     && test "$(omp --version)" = omp/19.0.1 \
     && claude --version | grep -q '^2\.1\.330' \
     && test -x /opt/teck-mcp-debugger/bin/mcp-debugger \
     && claude plugin validate /opt/teck-claude-marketplace
 FROM scratch
-COPY --from=build /opt/teck-node /opt/teck-node
+COPY --from=build /usr/local/bin/node /usr/local/bin/node
 COPY --from=build /opt/paseo-bun /opt/paseo-bun
 COPY --from=build /opt/paseo-omp /opt/paseo-omp
 COPY --from=build /opt/teck-claude /opt/teck-claude
