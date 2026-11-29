@@ -71,6 +71,7 @@ COPY agents/ /usr/local/share/teck-multica/agents/
 COPY extensions/ /usr/local/share/teck-multica/extensions/
 COPY skills/ /usr/local/share/teck-multica/skills/
 COPY agent-office/ /usr/local/share/teck-multica/agent-office/
+COPY coverage-preflight.mjs /usr/local/share/teck-multica/coverage-preflight.mjs
 
 FROM multica-runtime
 COPY --from=headroom /opt/headroom/ /opt/headroom/

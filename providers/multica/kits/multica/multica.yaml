@@ -65,6 +65,9 @@ capabilities:
         - command: install -d -o agent -g agent -m 700 /home/agent/.local/share/agent-office && cp -R /usr/local/share/teck-multica/agent-office/omp /home/agent/.local/share/agent-office/ && chown -R agent:agent /home/agent/.local/share/agent-office/omp
           user: "0"
           description: Install the Agent Office OMP observer bundle at the agents' existing extension path.
+        - command: install -d -o agent -g agent -m 700 /home/agent/.omp/agent/extensions/lib && install -o agent -g agent -m 600 /usr/local/share/teck-multica/extensions/teck-cloud-coverage.mjs /home/agent/.omp/agent/extensions/teck-cloud-coverage.mjs && install -o agent -g agent -m 600 /usr/local/share/teck-multica/extensions/lib/teck-cloud-coverage.mjs /home/agent/.omp/agent/extensions/lib/teck-cloud-coverage.mjs
+          user: "0"
+          description: Guard Teck.Cloud source publication through GitHub MCP with current coverage evidence.
         - command: install -o agent -g agent -m 644 /usr/local/share/teck-multica/workspaces-AGENTS.md /home/agent/multica_workspaces/AGENTS.md
           user: "0"
           description: Apply Multica GitHub publication rules to managed checkouts.

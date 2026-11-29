@@ -1,0 +1,100 @@
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { isAbsolute, join, resolve, sep } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+
+const repository = 'Teck-Lab/Teck.Cloud';
+const publicationTools = new Set([
+  'mcp__github_push_files',
+  'mcp__github_create_or_update_file',
+  'mcp__github_delete_file',
+]);
+const coverageInput = /^(?:src\/|tests\/|tools\/coverage(?:-lib)?\.mjs$|tools\/coverage-baseline\.json$|\.github\/workflows\/ci\.yml$|(?:package\.json|bun\.lock|global\.json|Directory\.(?:Build\.props|Packages\.props)|Teck\.Cloud\.slnx|nx\.json|nuget\.config)$)/;
+
+export const proofDirectory = () => process.env.TECK_CLOUD_COVERAGE_PROOFS_DIR ?? join(homedir(), '.cache', 'teck-cloud-coverage');
+const proofPath = branch => join(proofDirectory(), `${createHash('sha256').update(branch).digest('hex')}.json`);
+const git = (root, args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+
+export function assertTeckCloud(root) {
+  root = realpathSync(root);
+  if (git(root, ['rev-parse', '--show-toplevel']).replaceAll('\\', '/').toLowerCase() !== root.replaceAll('\\', '/').toLowerCase()) {
+    throw Error('Coverage must run from the Teck.Cloud checkout root');
+  }
+  if (!/^(?:https:\/\/github\.com\/|git@github\.com:)Teck-Lab\/Teck\.Cloud(?:\.git)?$/i.test(git(root, ['remote', 'get-url', 'origin']))) {
+    throw Error('Coverage checkout origin is not Teck-Lab/Teck.Cloud');
+  }
+  return root;
+}
+
+export function fingerprint(root) {
+  const paths = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'], { cwd: root })
+    .toString('utf8').split('\0').filter(path => coverageInput.test(path.replaceAll('\\', '/'))).sort();
+  const hash = createHash('sha256');
+  for (const path of paths) {
+    const file = join(root, path);
+    hash.update(path).update('\0');
+    if (!existsSync(file)) hash.update('deleted');
+    else {
+      if (!lstatSync(file).isFile()) throw Error(`Coverage input is not a regular file: ${path}`);
+      hash.update(readFileSync(file));
+    }
+    hash.update('\0');
+  }
+  return hash.digest('hex');
+}
+
+export function recordCoverage(root, branch) {
+  if (typeof branch !== 'string' || !branch || branch.includes('..') || branch.startsWith('-')) throw Error('An explicit target branch is required');
+  root = assertTeckCloud(resolve(root));
+  const summary = JSON.parse(readFileSync(join(root, '.artifacts', 'coverage', 'summary.json'), 'utf8'));
+  const baseline = JSON.parse(readFileSync(join(root, 'tools', 'coverage-baseline.json'), 'utf8'));
+  if (!isDeepStrictEqual(summary, baseline)) throw Error('Coverage summary differs from the committed baseline');
+  const proof = { repository, branch, root, fingerprint: fingerprint(root) };
+  mkdirSync(proofDirectory(), { recursive: true, mode: 0o700 });
+  writeFileSync(proofPath(branch), `${JSON.stringify(proof)}\n`, { mode: 0o600 });
+  return proof;
+}
+
+export function clearCoverage(branch) {
+  rmSync(proofPath(branch), { force: true });
+}
+
+function localContentMatches(root, tool, input) {
+  const files = tool === 'mcp__github_push_files' ? input.files : [input];
+  if (!Array.isArray(files) || !files.length) return false;
+  return files.every(file => {
+    if (typeof file?.path !== 'string' || !file.path || isAbsolute(file.path)) return false;
+    const path = resolve(root, file.path);
+    if (!path.startsWith(`${root}${sep}`)) return false;
+    if (tool === 'mcp__github_delete_file') return !existsSync(path);
+    return typeof file.content === 'string' && existsSync(path) && readFileSync(path, 'utf8') === file.content;
+  });
+}
+
+export function checkPublication(tool, input) {
+  if (!publicationTools.has(tool) || input?.owner?.toLowerCase() !== 'teck-lab' || input?.repo?.toLowerCase() !== 'teck.cloud') return null;
+  const files = tool === 'mcp__github_push_files' ? input.files : [input];
+  if (!Array.isArray(files) || !files.some(file => typeof file?.path === 'string' && coverageInput.test(file.path.replaceAll('\\', '/')))) return null;
+  const branch = input.branch;
+  const reason = 'Teck.Cloud publication requires a fresh full coverage preflight for this branch. Run node /usr/local/share/teck-multica/coverage-preflight.mjs <checkout> <branch>, fix regressions, then retry the GitHub MCP call.';
+  if (typeof branch !== 'string' || !branch) return reason;
+  try {
+    const proof = JSON.parse(readFileSync(proofPath(branch), 'utf8'));
+    if (proof.repository !== repository || proof.branch !== branch) return reason;
+    const root = assertTeckCloud(proof.root);
+    if (fingerprint(root) !== proof.fingerprint || !localContentMatches(root, tool, input)) return reason;
+    return null;
+  } catch {
+    return reason;
+  }
+}
+
+export function publicationCall(event) {
+  if (event.toolName !== 'write') return { tool: event.toolName, input: event.input };
+  const match = /^xd:\/\/(mcp__github_(?:push_files|create_or_update_file|delete_file))$/.exec(event.input?.path ?? '');
+  if (!match) return null;
+  try { return { tool: match[1], input: JSON.parse(event.input.content) }; }
+  catch { return { tool: match[1], input: {} }; }
+}
