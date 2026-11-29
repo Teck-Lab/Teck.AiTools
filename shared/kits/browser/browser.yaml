@@ -7,4 +7,4 @@ requires:
   - dk.tecklab/base >= 1
 provides:
   - agent-browser@0.38.1
-  - playwright@1.61.1
+  - playwright@1.64.1

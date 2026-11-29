@@ -16,6 +16,7 @@ COPY --from=teck-devtools / /
 COPY --from=teck-kubernetes /usr/local/bin/ /usr/local/bin/
 COPY --from=teck-multica / /
 COPY --from=teck-browser /usr/local/bin/agent-browser /usr/local/lib/teck-multica/agent-browser
+COPY --from=teck-browser /opt/paseo-browser/browsers/ /opt/paseo-browser/browsers/
 COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker
 COPY --from=docker-cli /usr/local/libexec/docker/cli-plugins/ /usr/local/libexec/docker/cli-plugins/
 COPY worker.sh /usr/local/lib/teck-multica/worker.sh
