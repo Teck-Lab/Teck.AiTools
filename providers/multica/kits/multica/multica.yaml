@@ -65,6 +65,9 @@ capabilities:
         - command: install -d -o agent -g agent -m 700 /home/agent/.local/share/agent-office && cp -R /usr/local/share/teck-multica/agent-office/omp /home/agent/.local/share/agent-office/ && chown -R agent:agent /home/agent/.local/share/agent-office/omp
           user: "0"
           description: Install the Agent Office OMP observer bundle at the agents' existing extension path.
+        - command: install -o agent -g agent -m 644 /usr/local/share/teck-multica/workspaces-AGENTS.md /home/agent/multica_workspaces/AGENTS.md
+          user: "0"
+          description: Apply Multica GitHub publication rules to managed checkouts.
       startup:
         - command: [/bin/sh, /usr/local/lib/teck-multica/start-headroom.sh]
           user: agent
