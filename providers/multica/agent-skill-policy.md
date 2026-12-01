@@ -12,8 +12,10 @@ The image also installs OpenSpec 2.2.0 skills under `~/.omp/agent/skills` and
 `~/.claude/skills`. The `multica-openspec` adapter is covered by `multica-*`.
 To invoke OpenSpec's native `openspec-*` skills directly from Multica OMP runs,
 add `openspec-*` to the live `--skills=` filter for Brunel, Hopper, Lovelace,
-and the implementation owners. Preserve their other launch arguments. The
-image alone does not change server-stored Multica agent settings or workflows.
+and the implementation owners. Add `diagram-design` to Brunel and Hopper, and
+to any implementation owner expected to create or revise a diagram. Preserve
+their other launch arguments. The image alone does not change server-stored
+Multica agent settings or workflows.
 
 | Agent | Additional OMP skill patterns |
 | --- | --- |
