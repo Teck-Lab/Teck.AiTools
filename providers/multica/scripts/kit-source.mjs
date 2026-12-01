@@ -89,6 +89,7 @@ export function stageKitSources({ destination, sharedRoot = shared, providerRoot
     if (!skill.isDirectory() || skill.name === 'agent-office') continue;
     walk(sharedRoot, `runtime/omp/skills/${skill.name}`, `multica/skills/${skill.name}`);
   }
+  walk(providerRoot, 'runtime/omp/skills', 'multica/skills');
 
   const workload = 'runtime/kits/workload';
   for (const name of ['devtools', 'browser', 'kubernetes']) copy(sharedRoot, `${workload}/devtools.json`, `${name}/assets/devtools.json`);

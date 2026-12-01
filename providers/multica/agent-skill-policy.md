@@ -8,6 +8,16 @@ The filters apply to new runs; existing runs keep their startup configuration.
 All seven agents include `multica-*` and `omp-*` so issue workflow and managed
 checkout repair skills remain available when relevant.
 
+The image also installs OpenSpec 2.2.0 skills under `~/.omp/agent/skills` and
+`~/.claude/skills`. The `multica-openspec` adapter is covered by `multica-*`.
+To invoke OpenSpec's native `openspec` router and `openspec-*` workflow skills
+directly from Multica OMP runs, add both patterns to the live `--skills=`
+filter for Brunel, Hopper, Lovelace, and the implementation owners. Add
+`diagram-design` to Brunel, Hopper, and any implementation owner expected to
+create or revise a diagram. Preserve
+their other launch arguments. The image alone does not change server-stored
+Multica agent settings or workflows.
+
 | Agent | Additional OMP skill patterns |
 | --- | --- |
 | Columbo | None; coordinates and routes domain work. |

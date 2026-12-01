@@ -50,6 +50,12 @@ RUN set -eu; \
     test -x /out/usr/local/bin/rtk; \
     /out/usr/local/bin/rtk --version
 
+FROM docker.io/library/node:24.18.0-bookworm-slim@sha256:6f7b03f7c2c8e2e784dcf9295400527b9b1270fd37b7e9a7285cf83b6951452d AS openspec
+RUN npm install --global --prefix /opt/teck-openspec --no-audit --no-fund @fission-ai/openspec@2.2.0 \
+    && test "$(/opt/teck-openspec/bin/openspec --version)" = 2.2.0 \
+    && mkdir -p /out/usr/local/bin \
+    && ln -s /opt/teck-openspec/bin/openspec /out/usr/local/bin/openspec
+
 FROM headroom AS headroom-service
 COPY start-headroom.sh /usr/local/lib/teck-multica/start-headroom.sh
 USER agent
@@ -59,8 +65,11 @@ CMD ["--foreground"]
 FROM scratch AS multica-runtime
 COPY --from=rtk /out/ /
 COPY --from=build /out/ /
+COPY --from=openspec /opt/teck-openspec/ /opt/teck-openspec/
+COPY --from=openspec /out/ /
 COPY start-daemon.sh /usr/local/lib/teck-multica/start-daemon.sh
 COPY start-headroom.sh /usr/local/lib/teck-multica/start-headroom.sh
+COPY install-openspec.sh /usr/local/lib/teck-multica/install-openspec.sh
 COPY rtk-config.toml /usr/local/share/teck-multica/rtk-config.toml
 COPY models.yml /usr/local/share/teck-multica/models.yml
 COPY config.yml /usr/local/share/teck-multica/config.yml
