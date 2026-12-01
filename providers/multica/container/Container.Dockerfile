@@ -42,7 +42,8 @@ RUN set -eux; \
     printf '\nbrowser:\n  cdpUrl: http://127.0.0.1:9222\n' >> ~/.omp/agent/config.yml; \
     cp /usr/local/share/teck-multica/rtk-config.toml ~/.config/rtk/config.toml; \
     cp -R /usr/local/share/teck-multica/agent-office/omp ~/.local/share/agent-office/; \
-    cp -R ~/.omp/agent/skills/ui-sdk ~/.omp/agent/skills/ui-ux-pro-max ~/.omp/agent/skills/unslop ~/.claude/skills/; \
+    cp -R ~/.omp/agent/skills/ui-sdk ~/.omp/agent/skills/ui-ux-pro-max ~/.omp/agent/skills/unslop ~/.omp/agent/skills/diagram-design ~/.omp/agent/skills/multica-openspec ~/.claude/skills/; \
+    /bin/sh /usr/local/lib/teck-multica/install-openspec.sh; \
     claude plugin marketplace add /opt/teck-claude-marketplace; \
     claude plugin install teck-code-tools@teck-sandbox --scope user; \
     rtk init --agent omp --global --no-patch; \

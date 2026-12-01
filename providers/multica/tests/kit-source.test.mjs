@@ -45,6 +45,8 @@ test('Multica kit routes LiteLLM through Docker-managed credentials and stages r
       row.source === 'provider/kits/litellm/litellm.yaml'));
     assert.ok(!manifest.provenance.some(row => row.destination.startsWith('omniroute/')));
     assert.ok(manifest.provenance.some(row => row.destination === 'multica/skills/dotnet-best-practices/SKILL.md'));
+    assert.ok(manifest.provenance.some(row => row.destination === 'multica/skills/multica-openspec/SKILL.md' &&
+      row.source === 'provider/runtime/omp/skills/multica-openspec/SKILL.md'));
     assert.ok(manifest.provenance.some(row => row.destination === 'multica/extensions/hide-secret-scanning-values.js'));
     for (const path of [
       'ui-sdk/SKILL.md', 'ui-sdk/references/testing.md', 'ui-sdk/LICENSE',
@@ -95,12 +97,15 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.match(lifecycle.config.install[6].command, /cp -R \/home\/agent\/\.omp\/agent\/skills\/ui-ux-pro-max \/home\/agent\/\.claude\/skills\//);
     assert.match(lifecycle.config.install[6].command, /cp -R \/home\/agent\/\.omp\/agent\/skills\/unslop \/home\/agent\/\.claude\/skills\//);
     assert.match(lifecycle.config.install[6].command, /cp -R \/home\/agent\/\.omp\/agent\/skills\/diagram-design \/home\/agent\/\.claude\/skills\//);
+    assert.match(lifecycle.config.install[6].command, /cp -R \/home\/agent\/\.omp\/agent\/skills\/multica-openspec \/home\/agent\/\.claude\/skills\//);
     assert.equal(lifecycle.config.install[6].user, 'agent');
-    assert.match(lifecycle.config.install[7].command, /rtk init --agent omp --global --no-patch/);
-    assert.match(lifecycle.config.install[8].command, /rtk-config\.toml/);
-    assert.match(lifecycle.config.install[9].command, /multica config set app_url "https:\/\/\$\{\{ kit\.args\.appHost \}\}"/);
-    assert.match(lifecycle.config.install[9].command, /multica config set server_url "https:\/\/\$\{\{ kit\.args\.serverHost \}\}"/);
-    assert.equal(lifecycle.config.install[9].user, 'agent');
+    assert.match(lifecycle.config.install[7].command, /install-openspec\.sh/);
+    assert.equal(lifecycle.config.install[7].user, 'agent');
+    assert.match(lifecycle.config.install[8].command, /rtk init --agent omp --global --no-patch/);
+    assert.match(lifecycle.config.install[9].command, /rtk-config\.toml/);
+    assert.match(lifecycle.config.install[10].command, /multica config set app_url "https:\/\/\$\{\{ kit\.args\.appHost \}\}"/);
+    assert.match(lifecycle.config.install[10].command, /multica config set server_url "https:\/\/\$\{\{ kit\.args\.serverHost \}\}"/);
+    assert.equal(lifecycle.config.install[10].user, 'agent');
     assert.match(lifecycle.config.install.at(-1).command, /workspaces-AGENTS\.md \/home\/agent\/multica_workspaces\/AGENTS\.md/);
     assert.equal(lifecycle.config.install.at(-1).user, '0');
     assert.ok(manifest.provenance.some(row => row.destination === 'multica/workspaces-AGENTS.md'));
@@ -109,7 +114,7 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.match(checkoutRules, /multica repo checkout <repository-url>/);
     assert.match(checkoutRules, /GitHub App MCP/);
     assert.match(checkoutRules, /Do not use `git commit`, `git push`, `gh`/);
-    assert.match(lifecycle.config.install[10].command, /\/home\/agent\/\.omp\/agent\/extensions\/hide-secret-scanning-values\.js/);
+    assert.match(lifecycle.config.install[11].command, /\/home\/agent\/\.omp\/agent\/extensions\/hide-secret-scanning-values\.js/);
     assert.equal(lifecycle.config.startup[0].background, true);
     assert.equal(lifecycle.config.startup[0].user, 'agent');
     assert.deepEqual(lifecycle.config.startup[0].command.slice(0, 2), ['/bin/sh', '/usr/local/lib/teck-multica/start-headroom.sh']);
@@ -118,8 +123,14 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.ok(lifecycle.config.startup[1].env.includes('MULTICA_DAEMON_ID'));
     assert.ok(lifecycle.config.startup[1].env.includes('MULTICA_BOOTSTRAP_PAT'));
     assert.deepEqual(lifecycle.config.startup[1].command.slice(2), ['${{ kit.args.appHost }}', '${{ kit.args.serverHost }}']);
-    assert.match(lifecycle.config.install[11].command, /agent-office\/omp \/home\/agent\/\.local\/share\/agent-office/);
-    assert.match(lifecycle.config.install[12].command, /teck-multica\/extensions\/teck-cloud-coverage\.mjs/);
+    assert.match(lifecycle.config.install[12].command, /agent-office\/omp \/home\/agent\/\.local\/share\/agent-office/);
+    assert.match(lifecycle.config.install[13].command, /teck-multica\/extensions\/teck-cloud-coverage\.mjs/);
+    const openspecDockerfile = readFileSync(join(root, 'kits', 'multica', 'multica.dockerfile'), 'utf8');
+    assert.match(openspecDockerfile, /@fission-ai\/openspec@2\.2\.0/);
+    assert.match(openspecDockerfile, /COPY install-openspec\.sh/);
+    const openspecInstall = readFileSync(join(root, 'kits', 'multica', 'install-openspec.sh'), 'utf8');
+    assert.match(openspecInstall, /--scope global --tools claude,oh-my-pi/);
+    assert.match(openspecInstall, /\.omp\/agent\/skills\/openspec-propose\/SKILL\.md/);
     const ompDockerfile = readFileSync(join(root, 'kits', 'omp', 'omp.dockerfile'), 'utf8');
     assert.match(ompDockerfile, /^FROM docker\.io\/library\/node:24\.18\.0-bookworm-slim@sha256:[a-f0-9]{64} AS build$/m);
     assert.match(ompDockerfile, /^COPY --from=build \/usr\/local\/bin\/node \/usr\/local\/bin\/node$/m);
