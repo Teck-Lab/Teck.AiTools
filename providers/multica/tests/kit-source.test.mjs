@@ -88,6 +88,8 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     const network = mixin.capabilities.find(capability => capability.type === 'com.docker.sandbox/network-policy@1');
     assert.ok(network.config.runtime.allow.every(host => host !== 'auth.openai.com:443'));
     const lifecycle = mixin.capabilities.find(capability => capability.type === 'com.docker.sandbox/lifecycle@1');
+    assert.match(lifecycle.config.install[0].command, /install -d -o agent -g agent -m 700 .*\/home\/agent\/\.agents \/home\/agent\/\.agents\/skills/);
+    assert.equal(lifecycle.config.install[0].user, '0');
     assert.match(lifecycle.config.install[1].command, /models\.yml \/home\/agent\/\.omp\/agent\/models\.yml/);
     assert.match(lifecycle.config.install[2].command, /config\.yml \/home\/agent\/\.omp\/agent\/config\.yml/);
     assert.match(lifecycle.config.install[3].command, /WATCHDOG\.md.*WATCHDOG\.yml/);
