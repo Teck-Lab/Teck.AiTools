@@ -1,15 +1,24 @@
 ﻿---
 name: csharp-wolverinefx
-description: Build .NET applications with WolverineFX for messaging, HTTP services, and event sourcing. Use when implementing command handlers, message handlers, HTTP endpoints with WolverineFx.HTTP, transactional outbox patterns, event sourcing with Marten, CQRS architectures, cascading messages, batch message processing, or configuring transports like RabbitMQ, Azure Service Bus, or Amazon SQS.
+description: Build .NET applications with WolverineFX for messaging, CQRS, outbox, and event sourcing. Use WolverineFx.HTTP only where the repository selects it for HTTP transport.
 ---
 
 # WolverineFX for .NET
+
+## Repository HTTP boundary
+
+Follow the repository's `AGENTS.md`, architecture docs, and approved plan before
+choosing an HTTP framework. In Teck.Cloud, service Host HTTP handlers use
+FastEndpoints; gateways use YARP; Wolverine owns command/query dispatch and
+messaging. Do not introduce WolverineFx.HTTP or Minimal API business handlers
+there. The WolverineFx.HTTP examples below apply only to repositories that
+explicitly select that HTTP framework.
 
 ## When to Use This Skill
 
 Use this skill when:
 - Building message handlers or command handlers with Wolverine
-- Creating HTTP endpoints with WolverineFx.HTTP (alternative to Minimal API/MVC)
+- Creating HTTP endpoints when the repository explicitly selects WolverineFx.HTTP
 - Implementing event sourcing with Marten and Wolverine
 - Setting up transactional outbox pattern for reliable messaging
 - Configuring message transports (RabbitMQ, Azure Service Bus, Amazon SQS, TCP)

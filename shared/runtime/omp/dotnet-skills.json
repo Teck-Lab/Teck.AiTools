@@ -7,7 +7,7 @@
     {
       "path": "skills/csharp-wolverinefx/SKILL.md",
       "upstreamSha256": "6779799dcfb45cbfbec4ce367a807558175e5c62c5f3dfd4645347adadaa2237",
-      "localChange": "Related Skills use bundled dotnet-best-practices, aspire, and aspireify instead of csharp-coding-standards and aspire-configuration."
+      "localChange": "Related Skills use bundled dotnet-best-practices, aspire, and aspireify instead of csharp-coding-standards and aspire-configuration. HTTP guidance defers to repository architecture; Teck.Cloud uses FastEndpoints for service HTTP and YARP for gateways."
     },
     {
       "path": "skills/efcore-patterns/SKILL.md",
