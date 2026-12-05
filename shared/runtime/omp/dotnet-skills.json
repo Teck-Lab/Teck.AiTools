@@ -1,0 +1,25 @@
+{
+  "repository": "wshaddix/dotnet-skills",
+  "commit": "09da68dc1f3c06f3bde05f49a6301c75478ab123",
+  "license": "MIT License - Copyright (c) 2025 Aaron Stannard (declared in upstream README.md)",
+  "normalization": "Trailing whitespace removed from vendored SKILL.md files.",
+  "files": [
+    {
+      "path": "skills/csharp-wolverinefx/SKILL.md",
+      "upstreamSha256": "6779799dcfb45cbfbec4ce367a807558175e5c62c5f3dfd4645347adadaa2237",
+      "localChange": "Related Skills use bundled dotnet-best-practices, aspire, and aspireify instead of csharp-coding-standards and aspire-configuration."
+    },
+    {
+      "path": "skills/efcore-patterns/SKILL.md",
+      "upstreamSha256": "c9ac45225daf85caf59aeb142e70fda446f571e7074be501052e6e02e8a26b8f"
+    },
+    {
+      "path": "skills/http-client-resilience/SKILL.md",
+      "upstreamSha256": "7a38627dea18b169e87fb40cc26cff7ffd407c7c5546c1106a2a9f7e0684592b"
+    },
+    {
+      "path": "skills/background-services/SKILL.md",
+      "upstreamSha256": "b4ab0c704c6597c0f32b424e64f703010829a1e2c390287aafa2435d96774604"
+    }
+  ]
+}

@@ -47,9 +47,9 @@ capabilities:
         - command: install -d -o agent -g agent -m 700 /home/agent/.omp/agent/skills && cp -R /usr/local/share/teck-multica/skills/. /home/agent/.omp/agent/skills/ && chown -R agent:agent /home/agent/.omp/agent/skills
           user: "0"
           description: Install reusable OMP skills for Multica runtime discovery.
-        - command: install -d -m 700 /home/agent/.claude/skills && cp -R /home/agent/.omp/agent/skills/ui-sdk /home/agent/.claude/skills/ && cp -R /home/agent/.omp/agent/skills/ui-ux-pro-max /home/agent/.claude/skills/ && cp -R /home/agent/.omp/agent/skills/unslop /home/agent/.claude/skills/ && cp -R /home/agent/.omp/agent/skills/diagram-design /home/agent/.claude/skills/ && cp -R /home/agent/.omp/agent/skills/multica-openspec /home/agent/.claude/skills/
+        - command: install -d -m 700 /home/agent/.claude/skills && cp -R /home/agent/.omp/agent/skills/ui-sdk /home/agent/.claude/skills/ && cp -R /home/agent/.omp/agent/skills/ui-ux-pro-max /home/agent/.claude/skills/ && cp -R /home/agent/.omp/agent/skills/unslop /home/agent/.claude/skills/ && cp -R /home/agent/.omp/agent/skills/diagram-design /home/agent/.claude/skills/ && cp -R /home/agent/.omp/agent/skills/multica-openspec /home/agent/.claude/skills/ && for skill in csharp-wolverinefx efcore-patterns http-client-resilience background-services dotnet-best-practices aspire aspireify; do cp -R "/home/agent/.omp/agent/skills/$skill" /home/agent/.claude/skills/; done
           user: agent
-          description: Make the UI, Unslop, and diagram skills available to Claude Code from the same pinned copies.
+          description: Make UI, diagram, OpenSpec, and .NET skills available to Claude Code from the same pinned copies.
         - command: /bin/sh /usr/local/lib/teck-multica/install-openspec.sh
           user: agent
           description: Install bundled OpenSpec skills globally for Claude Code and OMP without modifying checkouts.
