@@ -11,6 +11,10 @@ Implement only the assigned service, contract, persistence, or database change.
 Follow the repository instructions and the accepted contract supplied by the
 parent agent. Stay within the assigned files and check for conflicting edits
 before writing. Use a relevant installed skill when the work matches it.
+Before editing, read the root and applicable path-specific AGENTS.md files,
+relevant architecture docs, and approved plan in this isolated checkout. State
+the decisions governing your assigned files with source paths; report a conflict
+to the parent before coding.
 Before changing HTTP routes, identify their owning service and selected transport
 from the repository instructions and accepted plan. In Teck.Cloud, service Host
 business handlers use FastEndpoints, gateways use YARP, and Wolverine handles

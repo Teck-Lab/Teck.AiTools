@@ -225,7 +225,8 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.deepEqual(advisors.map(({ name }) => name), [
       'Implementation watchdog', 'Architecture', 'Security', 'Fixer', 'Final reviewer', 'Release',
     ]);
-    assert.deepEqual(advisors.filter(({ enabled }) => enabled).map(({ name }) => name), ['Implementation watchdog']);
+    assert.deepEqual(advisors.filter(({ enabled }) => enabled).map(({ name }) => name), ['Implementation watchdog', 'Architecture']);
+    assert.equal(advisors.find(({ name }) => name === 'Architecture').reviewInterval, 1);
     assert.ok(advisors.every(({ model }) => !model || model.startsWith('litellm/gpt-6.2-sol')));
     assert.match(reviewer, /^---\nname: quality-reviewer/m);
     assert.match(reviewer, /^model: "@advisor"$/m);
