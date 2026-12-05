@@ -29,9 +29,9 @@ capabilities:
   - type: com.docker.sandbox/lifecycle@1
     config:
       install:
-        - command: install -d -o agent -g agent -m 700 /home/agent/.multica /home/agent/multica_workspaces
+        - command: install -d -o agent -g agent -m 700 /home/agent/.multica /home/agent/.agents /home/agent/.agents/skills /home/agent/multica_workspaces
           user: "0"
-          description: Initialize Multica state and run directories without credentials.
+          description: Initialize Multica state, OpenSpec skill discovery, and run directories without credentials.
         - command: install -d -o agent -g agent -m 700 /home/agent/.omp/agent && install -o agent -g agent -m 600 /usr/local/share/teck-multica/models.yml /home/agent/.omp/agent/models.yml
           user: "0"
           description: Install the shared Teck OMP model catalog without provider keys.
