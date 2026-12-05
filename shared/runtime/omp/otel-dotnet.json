@@ -1,0 +1,37 @@
+{
+  "repository": "ollygarden/opentelemetry-agent-skills",
+  "commit": "1d1d154e5e27ef43fb5d1027e330aa2d699c162a",
+  "license": "Apache-2.0",
+  "files": [
+    {
+      "path": "skills/otel-dotnet/SKILL.md",
+      "upstreamSha256": "2fb17d119c4974418e34be9b9ddae8ffa71e60da3419e772e666a85c796c9472",
+      "localChange": "Replaced references to unbundled otel skills with primary sources and made URL reads runtime-neutral."
+    },
+    {
+      "path": "skills/otel-dotnet/LICENSE",
+      "upstreamPath": "LICENSE",
+      "upstreamSha256": "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6"
+    },
+    {
+      "path": "skills/otel-dotnet/references/api.md",
+      "upstreamSha256": "6a4d571776d15db5dc1dc05c8be50c18c9db2185d1e6d9d78b59017d0d88e62c"
+    },
+    {
+      "path": "skills/otel-dotnet/references/breaking-changes.md",
+      "upstreamSha256": "cc926f31f176f9bc927446e7fa6e061ffb2454f330fe2b0fd2d170e74d59b0e4"
+    },
+    {
+      "path": "skills/otel-dotnet/references/instrumentation-libraries.md",
+      "upstreamSha256": "66e0f428fac005851abd2e35f3e98009e4c188f578e241762b1ad9a6a6ca8caf"
+    },
+    {
+      "path": "skills/otel-dotnet/references/performance.md",
+      "upstreamSha256": "30ffa87c2403daf0780e179bf7540c64f637fbd746bab8a43c4e5fcc677e5adb"
+    },
+    {
+      "path": "skills/otel-dotnet/references/setup.md",
+      "upstreamSha256": "5c6e0cc461fcadcbecf7f9f5c852be32c3c9ebd7daf30403bd7184cd4afab430"
+    }
+  ]
+}
