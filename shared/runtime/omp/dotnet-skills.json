@@ -20,6 +20,11 @@
     {
       "path": "skills/background-services/SKILL.md",
       "upstreamSha256": "b4ab0c704c6597c0f32b424e64f703010829a1e2c390287aafa2435d96774604"
+    },
+    {
+      "path": "skills/dotnet-xunit/SKILL.md",
+      "upstreamSha256": "8274bf7b247deb3c341a955af957342e607efb8e76976b12488da80662b82f9c",
+      "localChange": "Replaced references to unbundled testing skills with repository conventions and bundled dotnet-integration-testing."
     }
   ]
 }

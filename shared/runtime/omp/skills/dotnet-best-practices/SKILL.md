@@ -44,11 +44,11 @@ Your task is to ensure .NET/C# code in ${selection} meets the best practices spe
 
 - Use the repository's existing test framework, assertion library, and test doubles; do not introduce competing frameworks as an incidental change
 - Follow AAA pattern (Arrange, Act, Assert)
-- For xUnit v3 and NSubstitute projects, use [dotnet-unit-testing](../dotnet-unit-testing/SKILL.md); preserve MSTest/Moq when that is what the repository already uses
+- For xUnit v3 projects, use [dotnet-xunit](../dotnet-xunit/SKILL.md); preserve the repository's existing test doubles, including NSubstitute or Moq
 - Test both success and failure scenarios
 - Include null parameter validation tests
 - For real databases, application hosts, and messaging, use [dotnet-integration-testing](../dotnet-integration-testing/SKILL.md)
-- Use [dotnet-test-execution](../dotnet-test-execution/SKILL.md) for runner-compatible execution/coverage and [dotnet-test-quality](../dotnet-test-quality/SKILL.md) for behavioral-gap audits
+- Use the repository's test and coverage targets; assess whether assertions cover consumer-visible behavior rather than relying on coverage percentages alone
 
 ## Configuration & Settings
 

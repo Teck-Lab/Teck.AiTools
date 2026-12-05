@@ -63,8 +63,8 @@ concurrency across workers to the sandbox's resources; unit tests can stay paral
 ## Evidence and scope
 
 Record candidate revision, selected AppHost, test command/counts, resource
-readiness and relevant failures. Use `dotnet-test-execution` for the runner and
-coverage contract. Coverage of the test harness does not establish coverage of
+readiness and relevant failures. Use the repository's test and coverage targets.
+Coverage of the test harness does not establish coverage of
 out-of-process services; configure collection for those processes or report the
 limitation. MCP inspection is useful diagnosis, not a substitute for test assertions.
 

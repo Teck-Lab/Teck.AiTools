@@ -60,6 +60,11 @@ test('Multica kit routes LiteLLM through Docker-managed credentials and stages r
       'efcore-patterns/SKILL.md', 'efcore-patterns/LICENSE',
       'http-client-resilience/SKILL.md', 'http-client-resilience/LICENSE',
       'background-services/SKILL.md', 'background-services/LICENSE',
+      'dotnet-xunit/SKILL.md', 'dotnet-xunit/LICENSE',
+      'dotnet-integration-testing/SKILL.md', 'dotnet-integration-testing/references/aspire-testing.md',
+      'dotnet-integration-testing/references/aspire-kind-testing.md',
+      'otel-dotnet/SKILL.md', 'otel-dotnet/LICENSE', 'otel-dotnet/references/setup.md',
+      'otel-dotnet/references/api.md', 'otel-dotnet/references/performance.md',
     ]) {
       assert.ok(manifest.provenance.some(row => row.destination === `multica/skills/${path}` &&
         row.source === `shared/runtime/omp/skills/${path}`), path);
@@ -102,7 +107,7 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.match(lifecycle.config.install[6].command, /cp -R \/home\/agent\/\.omp\/agent\/skills\/unslop \/home\/agent\/\.claude\/skills\//);
     assert.match(lifecycle.config.install[6].command, /cp -R \/home\/agent\/\.omp\/agent\/skills\/diagram-design \/home\/agent\/\.claude\/skills\//);
     assert.match(lifecycle.config.install[6].command, /cp -R \/home\/agent\/\.omp\/agent\/skills\/multica-openspec \/home\/agent\/\.claude\/skills\//);
-    for (const skill of ['csharp-wolverinefx', 'efcore-patterns', 'http-client-resilience', 'background-services', 'dotnet-best-practices', 'aspire', 'aspireify']) {
+    for (const skill of ['csharp-wolverinefx', 'efcore-patterns', 'http-client-resilience', 'background-services', 'dotnet-best-practices', 'dotnet-xunit', 'dotnet-integration-testing', 'otel-dotnet', 'aspire', 'aspireify']) {
       assert.match(lifecycle.config.install[6].command, new RegExp(`\\b${skill}\\b`));
     }
     assert.equal(lifecycle.config.install[6].user, 'agent');
