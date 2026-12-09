@@ -50,6 +50,15 @@ RUN set -eu; \
     test -x /out/usr/local/bin/rtk; \
     /out/usr/local/bin/rtk --version
 
+FROM docker.io/library/debian:bookworm-slim AS ovnfs
+ARG OVNFS_VERSION=0.13.1
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/*
+RUN set -eu; \
+    curl -fsSL "https://raw.githubusercontent.com/stencil-hq/ovnfs/v${OVNFS_VERSION}/install.sh" -o /tmp/install-ovnfs.sh; \
+    OVNFS_INSTALL_DIR=/out/usr/local/bin sh /tmp/install-ovnfs.sh --version "v${OVNFS_VERSION}"; \
+    /out/usr/local/bin/ovnfs version | grep -F "${OVNFS_VERSION}"
+
 FROM docker.io/library/node:24.18.0-bookworm-slim@sha256:6f7b03f7c2c8e2e784dcf9295400527b9b1270fd37b7e9a7285cf83b6951452d AS openspec
 RUN npm install --global --prefix /opt/teck-openspec --no-audit --no-fund @fission-ai/openspec@2.2.0 \
     && test "$(/opt/teck-openspec/bin/openspec --version)" = 2.2.0 \
@@ -64,6 +73,7 @@ CMD ["--foreground"]
 
 FROM scratch AS multica-runtime
 COPY --from=rtk /out/ /
+COPY --from=ovnfs /out/ /
 COPY --from=build /out/ /
 COPY --from=openspec /opt/teck-openspec/ /opt/teck-openspec/
 COPY --from=openspec /out/ /

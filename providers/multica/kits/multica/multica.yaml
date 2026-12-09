@@ -2,7 +2,7 @@
 schemaVersion: "3"
 kind: mixin
 displayName: Multica daemon
-description: Pinned Multica CLI and OpenSpec, local Headroom and RTK, OMP skills, and Hindsight memory.
+description: Pinned Multica CLI, OpenSpec, and ovnfs, local Headroom and RTK, OMP skills, and Hindsight memory.
 requires:
   - dk.tecklab/base >= 1
   - omp >= 19.0.1
@@ -71,6 +71,9 @@ capabilities:
         - command: install -d -o agent -g agent -m 700 /home/agent/.omp/agent/extensions/lib && install -o agent -g agent -m 600 /usr/local/share/teck-multica/extensions/teck-cloud-coverage.mjs /home/agent/.omp/agent/extensions/teck-cloud-coverage.mjs && install -o agent -g agent -m 600 /usr/local/share/teck-multica/extensions/lib/teck-cloud-coverage.mjs /home/agent/.omp/agent/extensions/lib/teck-cloud-coverage.mjs
           user: "0"
           description: Guard Teck.Cloud source publication through GitHub MCP with current coverage evidence.
+        - command: command -v ovnfs && ovnfs version && command -v fusermount3
+          user: agent
+          description: Verify OMP's ovnfs backend and its FUSE helper are available to Multica agents.
         - command: install -o agent -g agent -m 644 /usr/local/share/teck-multica/workspaces-AGENTS.md /home/agent/multica_workspaces/AGENTS.md
           user: "0"
           description: Apply Multica GitHub publication rules to managed checkouts.
