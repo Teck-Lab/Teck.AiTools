@@ -47,6 +47,8 @@ test('Multica kit routes LiteLLM through Docker-managed credentials and stages r
     assert.ok(manifest.provenance.some(row => row.destination === 'multica/skills/dotnet-best-practices/SKILL.md'));
     assert.ok(manifest.provenance.some(row => row.destination === 'multica/skills/multica-openspec/SKILL.md' &&
       row.source === 'provider/runtime/omp/skills/multica-openspec/SKILL.md'));
+    assert.ok(manifest.provenance.some(row => row.destination === 'multica/skills/omp-child-repo-delegation/SKILL.md' &&
+      row.source === 'provider/runtime/omp/skills/omp-child-repo-delegation/SKILL.md'));
     assert.ok(manifest.provenance.some(row => row.destination === 'multica/extensions/hide-secret-scanning-values.js'));
     for (const path of [
       'ui-sdk/SKILL.md', 'ui-sdk/references/testing.md', 'ui-sdk/LICENSE',

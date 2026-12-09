@@ -1,0 +1,14 @@
+---
+name: omp-child-repo-delegation
+description: Run isolated OMP helpers from a verified Git checkout nested inside a Multica task folder.
+---
+
+# Isolated helpers in a child checkout
+
+Use this skill when a Multica task starts OMP outside the Git checkout and the work needs isolated helpers. OMP chooses the isolation source from the session's startup directory. A shell `cd` inside that session does not change it.
+
+1. Use the checkout path supplied by the caller or returned by the checkout command. Do not select the first child directory or infer a repository from folder names. Run `git -C "$checkout" rev-parse --show-toplevel` to get `repo_root`, then `git -C "$repo_root" rev-parse HEAD`. Confirm the root is the intended checkout and HEAD equals the expected commit before delegation. Stop and report a mismatch or missing expected commit.
+2. Keep the existing session as integration owner. Start a separate headless session with `omp --cwd "$repo_root" -p --wait-async --max-time 5m`, passing it the already-scoped helper tasks. Give writing helpers nonoverlapping file ownership and set `isolated: true` on each task. The new session must start at `repo_root`; running `cd` through a shell tool in the original session is insufficient.
+3. Have the original session inspect the returned patches and integrate them against the expected checkout and commit. If OMP cannot create an isolated workspace or capture a patch, report the exact error and preserve the evidence. Do not switch to shared writes or retry in a loop.
+
+Leave global OMP settings unchanged: concurrency `32`, `autoParallel` off, and `isolation.backend` `auto`. Do not add a static `--cwd` argument to Multica agents or change the daemon or delegation policy.
