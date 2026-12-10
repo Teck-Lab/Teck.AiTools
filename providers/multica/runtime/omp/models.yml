@@ -44,3 +44,10 @@ providers:
         reasoning: true
         input: [text, image]
         thinking: { mode: effort, efforts: [low, medium, high, xhigh, max], defaultLevel: low }
+      - id: jev-1.14
+        name: Jev 1.14 via OpenRouter
+        api: typesafe
+        baseUrl: https://litellm.tecklab.dk
+        contextWindow: 262144
+        maxTokens: 1024
+        input: [text]
