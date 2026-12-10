@@ -172,7 +172,7 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.equal(modelProvider.apiKey, 'LITELLM_API_KEY');
     assert.equal(models.toJS().providers['openai-codex'], undefined);
     assert.deepEqual(modelProvider.models.map(({ id }) => id), [
-      'gpt-6.2-sol', 'gpt-6.2-astra', 'deepseek-v4.1-flash', 'gpt-6-luna',
+      'gpt-6.2-sol', 'gpt-6.2-astra', 'deepseek-v4.1-flash', 'gpt-6-luna', 'jev-1.14',
     ]);
     assert.ok(modelProvider.models.filter(({ id }) => id.startsWith('gpt-')).every(({ api }) => api === 'openai-responses'));
     assert.equal(modelProvider.models.find(({ id }) => id === 'deepseek-v4.1-flash').api, 'openai-completions');
@@ -180,6 +180,10 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.equal(modelProvider.models.find(({ id }) => id === 'deepseek-v4.1-flash').compat.supportsReasoningEffort, true);
     assert.deepEqual(modelProvider.models.find(({ id }) => id === 'deepseek-v4.1-flash').compat.extraBody.allowed_openai_params, ['reasoning_effort']);
     assert.equal(modelProvider.models.find(({ id }) => id === 'deepseek-v4.1-flash').thinking.defaultLevel, 'max');
+    const judge = modelProvider.models.find(({ id }) => id === 'jev-1.14');
+    assert.equal(judge.api, 'typesafe');
+    assert.equal(judge.baseUrl, 'https://litellm.tecklab.dk');
+    assert.deepEqual(judge.input, ['text']);
     assert.equal(modelProvider.headers['x-headroom-base-url'], 'https://litellm.tecklab.dk');
     const headroom = readFileSync(join(root, 'kits', 'multica', 'start-headroom.sh'), 'utf8');
     assert.match(headroom, /HEADROOM_ALLOWED_BASE_URLS=https:\/\/litellm\.tecklab\.dk/);
@@ -209,9 +213,9 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.equal(configValues.modelRoles.advisor, 'litellm/gpt-6.2-sol');
     assert.equal(configValues.modelRoles.task, 'litellm/deepseek-v4.1-flash:max');
     assert.equal(configValues.modelRoles.designer, 'litellm/deepseek-v4.1-flash:max');
-    assert.equal(configValues.modelRoles.judge, 'litellm/gpt-6-luna');
+    assert.equal(configValues.modelRoles.judge, 'litellm/jev-1.14');
     assert.equal(configValues.modelRoles.smol, 'litellm/gpt-6-luna');
-    assert.deepEqual(configValues.enabledModels, modelProvider.models.map(({ id }) => `litellm/${id}`));
+    assert.deepEqual(configValues.enabledModels, modelProvider.models.filter(({ id }) => id !== 'jev-1.14').map(({ id }) => `litellm/${id}`));
     assert.equal(configValues.providers.openaiWebsockets, undefined);
     assert.equal(configValues.providers.maxInFlightRequests.omniroute, undefined);
     assert.equal(configValues.providers.maxInFlightRequests.litellm, 4);
