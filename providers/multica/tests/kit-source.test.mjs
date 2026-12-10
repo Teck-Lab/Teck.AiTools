@@ -47,6 +47,8 @@ test('Multica kit routes LiteLLM through Docker-managed credentials and stages r
     assert.ok(manifest.provenance.some(row => row.destination === 'multica/skills/dotnet-best-practices/SKILL.md'));
     assert.ok(manifest.provenance.some(row => row.destination === 'multica/skills/multica-openspec/SKILL.md' &&
       row.source === 'provider/runtime/omp/skills/multica-openspec/SKILL.md'));
+    assert.ok(manifest.provenance.some(row => row.destination === 'multica/skills/dotnet-integration-testing/SKILL.md' &&
+      row.source === 'provider/runtime/omp/skills/dotnet-integration-testing/SKILL.md'));
     assert.ok(manifest.provenance.some(row => row.destination === 'multica/skills/omp-child-repo-delegation/SKILL.md' &&
       row.source === 'provider/runtime/omp/skills/omp-child-repo-delegation/SKILL.md'));
     assert.ok(manifest.provenance.some(row => row.destination === 'multica/extensions/hide-secret-scanning-values.js'));
@@ -63,7 +65,7 @@ test('Multica kit routes LiteLLM through Docker-managed credentials and stages r
       'http-client-resilience/SKILL.md', 'http-client-resilience/LICENSE',
       'background-services/SKILL.md', 'background-services/LICENSE',
       'dotnet-xunit/SKILL.md', 'dotnet-xunit/LICENSE',
-      'dotnet-integration-testing/SKILL.md', 'dotnet-integration-testing/references/aspire-testing.md',
+      'dotnet-integration-testing/references/aspire-testing.md',
       'dotnet-integration-testing/references/aspire-kind-testing.md',
       'otel-dotnet/SKILL.md', 'otel-dotnet/LICENSE', 'otel-dotnet/references/setup.md',
       'otel-dotnet/references/api.md', 'otel-dotnet/references/performance.md',
