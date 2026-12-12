@@ -60,6 +60,7 @@ test('Multica kit routes LiteLLM through Docker-managed credentials and stages r
       'unslop/references/visuals.md', 'unslop/references/refs/unslop-hero-after.webp', 'unslop/LICENSE',
       'diagram-design/SKILL.md', 'diagram-design/references/animation.md',
       'diagram-design/assets/template-motion.html', 'diagram-design/scripts/self_check.py', 'diagram-design/LICENSE',
+      'i-have-adhd/SKILL.md', 'i-have-adhd/LICENSE',
       'csharp-wolverinefx/SKILL.md', 'csharp-wolverinefx/LICENSE',
       'efcore-patterns/SKILL.md', 'efcore-patterns/LICENSE',
       'http-client-resilience/SKILL.md', 'http-client-resilience/LICENSE',
@@ -110,6 +111,7 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.match(lifecycle.config.install[5].command, /\/home\/agent\/\.omp\/agent\/skills/);
     assert.match(lifecycle.config.install[6].command, /cp -R \/home\/agent\/\.omp\/agent\/skills\/ui-sdk \/home\/agent\/\.claude\/skills\//);
     assert.match(lifecycle.config.install[6].command, /cp -R \/home\/agent\/\.omp\/agent\/skills\/ui-ux-pro-max \/home\/agent\/\.claude\/skills\//);
+    assert.match(lifecycle.config.install[6].command, /cp -R \/home\/agent\/\.omp\/agent\/skills\/i-have-adhd \/home\/agent\/\.claude\/skills\//);
     assert.match(lifecycle.config.install[6].command, /cp -R \/home\/agent\/\.omp\/agent\/skills\/unslop \/home\/agent\/\.claude\/skills\//);
     assert.match(lifecycle.config.install[6].command, /cp -R \/home\/agent\/\.omp\/agent\/skills\/diagram-design \/home\/agent\/\.claude\/skills\//);
     assert.match(lifecycle.config.install[6].command, /cp -R \/home\/agent\/\.omp\/agent\/skills\/multica-openspec \/home\/agent\/\.claude\/skills\//);
