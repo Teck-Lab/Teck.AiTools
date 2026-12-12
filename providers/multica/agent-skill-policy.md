@@ -28,12 +28,16 @@ Multica agent settings or workflows.
 | Frontend agent | `aspire`, `aspire-orchestration`, `aspire-monitoring`, `aspire-terminals`, `building-admin-dashboard-customizations`, `building-storefronts`, `next-*`, `nx-*`, `storefront-best-practices`, `ui-*`, `unslop`, `vercel-react-*` |
 | Anders Hejlsberg | `aspire*`, `building-with-medusa`, `cms-migration`, `crap-score`, `dotnet-*`, `keycloak-*`, `nx-*`, `optimizing-ef-core-queries`, `payload` |
 
-The `frontend-implementer` and `backend-implementer` OMP agents are packaged in
-`runtime/omp/agents/`. The frontend and backend owners delegate matching bounded
-changes to them by exact name; Lovelace selects either when its issue scope
-matches. Their explicit tool lists exclude Multica and GitHub MCP tools and
-nested delegation. The primary Multica agent retains integration, issue actions,
-and publication. When invoking either named worker, omit `task.tasks[].tools`:
+The named OMP agents are packaged in `runtime/omp/agents/`. Routine bounded
+frontend and backend implementation goes to `frontend-implementer` or
+`backend-implementer` on Sol 6.2. An OpenSpec task with a concrete senior risk
+goes to `senior-implementer` on Astra 6.3. Brunel uses the read-only
+`architecture-analyst` on Astra 6.3 for material architecture decisions before
+Plan Review. Generic `task` stays on DeepSeek/Luna for small bounded work.
+The helpers have explicit tool lists without Multica or GitHub MCP access and
+cannot delegate further. The primary Multica agent retains integration, issue
+actions, and publication. Every writing helper uses `isolated: true` and
+nonoverlapping files. When invoking a named worker, omit `task.tasks[].tools`:
 that field names eval-defined tools, while the agent frontmatter grants its
 built-in tools.
 

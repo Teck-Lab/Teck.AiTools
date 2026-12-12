@@ -73,7 +73,7 @@ test('Multica kit routes LiteLLM through Docker-managed credentials and stages r
       assert.ok(manifest.provenance.some(row => row.destination === `multica/skills/${path}` &&
         row.source === `shared/runtime/omp/skills/${path}`), path);
     }
-    for (const path of ['multica/WATCHDOG.md', 'multica/WATCHDOG.yml', 'multica/agents/quality-reviewer.md']) {
+    for (const path of ['multica/WATCHDOG.md', 'multica/WATCHDOG.yml', 'multica/agents/quality-reviewer.md', 'multica/agents/backend-implementer.md', 'multica/agents/frontend-implementer.md', 'multica/agents/senior-implementer.md', 'multica/agents/architecture-analyst.md']) {
       assert.ok(manifest.provenance.some(row => row.destination === path && row.source.startsWith('provider/runtime/omp/')), path);
     }
     for (const path of ['multica/coverage-preflight.mjs', 'multica/extensions/teck-cloud-coverage.mjs', 'multica/extensions/lib/teck-cloud-coverage.mjs']) {

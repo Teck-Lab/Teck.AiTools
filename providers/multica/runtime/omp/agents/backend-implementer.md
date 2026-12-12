@@ -1,7 +1,7 @@
 ---
 name: backend-implementer
 description: Implement a bounded backend or database change in an isolated checkout and return code and test evidence to the parent agent.
-model: "@task"
+model: litellm/gpt-6.2-sol
 tools: [read, grep, glob, lsp, ast_edit, edit, write, bash]
 spawns: []
 advisor: false
