@@ -172,7 +172,7 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.equal(modelProvider.apiKey, 'LITELLM_API_KEY');
     assert.equal(models.toJS().providers['openai-codex'], undefined);
     assert.deepEqual(modelProvider.models.map(({ id }) => id), [
-      'gpt-6.2-sol', 'gpt-6.2-astra', 'deepseek-v4.1-flash', 'gpt-6-luna', 'jev-1.14',
+      'gpt-6.2-sol', 'gpt-6.3-astra', 'deepseek-v4.1-flash', 'gpt-6-luna', 'jev-1.14',
     ]);
     assert.ok(modelProvider.models.filter(({ id }) => id.startsWith('gpt-')).every(({ api }) => api === 'openai-responses'));
     assert.equal(modelProvider.models.find(({ id }) => id === 'deepseek-v4.1-flash').api, 'openai-completions');
@@ -209,7 +209,7 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     ].map(match => ({ match, approval: 'deny' })));
     assert.equal(shared.toJS().github.enabled, true);
     assert.equal(configValues.modelRoles.default, 'litellm/gpt-6.2-sol');
-    assert.equal(configValues.modelRoles.slow, 'litellm/gpt-6.2-astra');
+    assert.equal(configValues.modelRoles.slow, 'litellm/gpt-6.3-astra');
     assert.equal(configValues.modelRoles.advisor, 'litellm/gpt-6.2-sol');
     assert.equal(configValues.modelRoles.task, 'litellm/deepseek-v4.1-flash:max');
     assert.equal(configValues.modelRoles.designer, 'litellm/deepseek-v4.1-flash:max');

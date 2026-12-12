@@ -69,13 +69,13 @@ export function stageKitSources({ destination, sharedRoot = shared, providerRoot
       'teck-judge': 'jev-1.14',
       'teck-fast-tool': 'gpt-6-luna',
       'teck-fast-text': 'gpt-6-luna',
-      'teck-researcher': 'gpt-6.2-astra',
+      'teck-researcher': 'gpt-6.3-astra',
     };
     const modelRefs = [...text.matchAll(/omniroute\/(teck-[a-z-]+)/g)];
     if (!modelRefs.length || modelRefs.some(([, id]) => !models[id])) throw Error('Shared OMP model roles changed; review Multica model routing');
     const enabled = text.match(/^enabledModels:\r?\n(?:  - [^\r\n]+\r?\n)+/m);
     if (!enabled) throw Error('Shared OMP enabled models changed; review Multica model routing');
-    const config = text.replace(enabled[0], `enabledModels:${nl}${['gpt-6.2-sol', 'gpt-6.2-astra', 'deepseek-v4.1-flash', 'gpt-6-luna'].map(id => `  - litellm/${id}${nl}`).join('')}`)
+    const config = text.replace(enabled[0], `enabledModels:${nl}${['gpt-6.2-sol', 'gpt-6.3-astra', 'deepseek-v4.1-flash', 'gpt-6-luna'].map(id => `  - litellm/${id}${nl}`).join('')}`)
       .replaceAll(/omniroute\/(teck-[a-z-]+)/g, (_, id) => `litellm/${models[id]}`)
       .replace(match[0], `task:${nl}  agentModelOverrides:${nl}    reviewer: litellm/gpt-6.2-sol${nl}    security-reviewer: litellm/gpt-6.2-sol${nl}  eager: preferred${nl}  isolation:${nl}    enabled: true`)
       .replace('    omniroute: 4', '    litellm: 4')
