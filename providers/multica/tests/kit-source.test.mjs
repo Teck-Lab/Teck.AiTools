@@ -105,6 +105,11 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     const lifecycle = mixin.capabilities.find(capability => capability.type === 'com.docker.sandbox/lifecycle@1');
     assert.match(lifecycle.config.install[0].command, /install -d -o agent -g agent -m 700 .*\/home\/agent\/\.agents \/home\/agent\/\.agents\/skills/);
     assert.equal(lifecycle.config.install[0].user, '0');
+    // The sandbox home can be root-owned. The agent must own both levels.
+    const cache = '/home/agent/.cache';
+    const directories = lifecycle.config.install[0].command.split(' ');
+    assert.ok(directories.includes(cache));
+    assert.ok(directories.includes(`${cache}/teck-cloud-coverage`));
     assert.match(lifecycle.config.install[1].command, /models\.yml \/home\/agent\/\.omp\/agent\/models\.yml/);
     assert.match(lifecycle.config.install[2].command, /config\.yml \/home\/agent\/\.omp\/agent\/config\.yml/);
     assert.match(lifecycle.config.install[3].command, /WATCHDOG\.md.*WATCHDOG\.yml/);

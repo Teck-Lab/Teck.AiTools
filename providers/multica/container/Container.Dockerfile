@@ -34,6 +34,7 @@ ENV DOCKER_HOST=unix:///run/multica-docker/docker.sock \
 USER agent
 RUN set -eux; \
     umask 077; \
+    install -d -m 700 ~/.cache ~/.cache/teck-cloud-coverage; \
     mkdir -p ~/.multica ~/multica_workspaces ~/.omp/agent/sessions \
         ~/.omp/run ~/.bun/install/cache ~/.claude/skills ~/.config/rtk ~/.local/share/agent-office; \
     cp -R /usr/local/share/teck-multica/agents /usr/local/share/teck-multica/extensions \
