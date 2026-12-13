@@ -1,13 +1,19 @@
 #!/bin/sh
 set -eu
 
+# Managed Coolify Compose injects the application's .env into every service.
+if [ -n "${MULTICA_WORKER_PAT+x}${MULTICA_WORKER_LITELLM_API_KEY+x}${MULTICA_WORKER_HINDSIGHT_API_TOKEN+x}" ]; then
+    echo 'Use Raw Compose on the separate Multica Worker application. Credentials belong only in the proxy.' >&2
+    exit 1
+fi
+
 if [ "$(id -u)" -eq 0 ]; then
     # Initialize volume roots only. Nested containers can own workspace files.
     install -d -m 700 -o agent -g agent /home/agent/.multica /home/agent/multica_workspaces /home/agent/.omp/agent/sessions
     # Refuse an old Compose definition that still mounts credentials here.
     for secret in multica_pat litellm_key hindsight_token; do
         if [ -e "/run/secrets/$secret" ]; then
-            echo 'Upgrade the Compose worker profile before starting this image.' >&2
+            echo 'Use the separate Multica Worker application with proxy-only secret mounts.' >&2
             exit 1
         fi
     done
