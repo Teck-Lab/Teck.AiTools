@@ -11,7 +11,8 @@ const publicationTools = new Set([
   'mcp__github_create_or_update_file',
   'mcp__github_delete_file',
 ]);
-const coverageInput = /^(?:src\/|tests\/|tools\/coverage(?:-lib)?\.mjs$|tools\/coverage-baseline\.json$|\.github\/workflows\/ci\.yml$|(?:package\.json|bun\.lock|global\.json|Directory\.(?:Build\.props|Packages\.props)|Teck\.Cloud\.slnx|nx\.json|nuget\.config)$)/;
+const coverageInput = /^(?:src\/|tests\/|tools\/(?:coverage(?:-lib|-cache)?|ci-scope)\.mjs$|tools\/coverage-baseline\.json$|\.github\/workflows\/ci\.yml$|(?:package\.json|bun\.lock|global\.json|Directory\.(?:Build\.props|Packages\.props)|Teck\.Cloud\.slnx|nx\.json|nuget\.config)$)/;
+const webInput = /^src\/(?:apps\/keycloak-theme\/(?:src\/|public\/|tailwind\.)|packages\/(?:ui|styles|design-tokens)\/)/;
 
 export const proofDirectory = () => process.env.TECK_CLOUD_COVERAGE_PROOFS_DIR ?? join(homedir(), '.cache', 'teck-cloud-coverage');
 const proofPath = branch => join(proofDirectory(), `${createHash('sha256').update(branch).digest('hex')}.json`);
@@ -45,13 +46,15 @@ export function fingerprint(root) {
   return hash.digest('hex');
 }
 
-export function recordCoverage(root, branch) {
+export function recordCoverage(root, branch, mode = 'full') {
   if (typeof branch !== 'string' || !branch || branch.includes('..') || branch.startsWith('-')) throw Error('An explicit target branch is required');
   root = assertTeckCloud(resolve(root));
-  const summary = JSON.parse(readFileSync(join(root, '.artifacts', 'coverage', 'summary.json'), 'utf8'));
-  const baseline = JSON.parse(readFileSync(join(root, 'tools', 'coverage-baseline.json'), 'utf8'));
-  if (!isDeepStrictEqual(summary, baseline)) throw Error('Coverage summary differs from the committed baseline');
-  const proof = { repository, branch, root, fingerprint: fingerprint(root) };
+  if (mode === 'full') {
+    const summary = JSON.parse(readFileSync(join(root, '.artifacts', 'coverage', 'summary.json'), 'utf8'));
+    const baseline = JSON.parse(readFileSync(join(root, 'tools', 'coverage-baseline.json'), 'utf8'));
+    if (!isDeepStrictEqual(summary, baseline)) throw Error('Coverage summary differs from the committed baseline');
+  } else if (mode !== 'web') throw Error('Unknown verification mode');
+  const proof = { repository, branch, root, mode, fingerprint: fingerprint(root) };
   mkdirSync(proofDirectory(), { recursive: true, mode: 0o700 });
   writeFileSync(proofPath(branch), `${JSON.stringify(proof)}\n`, { mode: 0o600 });
   return proof;
@@ -78,11 +81,14 @@ export function checkPublication(tool, input) {
   const files = tool === 'mcp__github_push_files' ? input.files : [input];
   if (!Array.isArray(files) || !files.some(file => typeof file?.path === 'string' && coverageInput.test(file.path.replaceAll('\\', '/')))) return null;
   const branch = input.branch;
-  const reason = 'Teck.Cloud publication requires a fresh coverage preflight against the full baseline for this branch. Run node /usr/local/share/teck-multica/coverage-preflight.mjs <checkout> <branch>, fix regressions, then retry the GitHub MCP call.';
+  const webOnly = files.every(file => typeof file?.path === 'string' && !file.path.split('/').includes('..') &&
+    (webInput.test(file.path) || /^(?:docs|openspec)\//.test(file.path)) && !file.path.includes('\\'));
+  const reason = 'Teck.Cloud publication requires a fresh coverage preflight for this branch. Run node /usr/local/share/teck-multica/coverage-preflight.mjs <checkout> <branch>' + (webOnly ? ' --web' : '') + ', fix regressions, then retry the GitHub MCP call.';
   if (typeof branch !== 'string' || !branch) return reason;
   try {
     const proof = JSON.parse(readFileSync(proofPath(branch), 'utf8'));
     if (proof.repository !== repository || proof.branch !== branch) return reason;
+    if (proof.mode !== 'full' && !(webOnly && proof.mode === 'web')) return reason;
     const root = assertTeckCloud(proof.root);
     if (fingerprint(root) !== proof.fingerprint || !localContentMatches(root, tool, input)) return reason;
     return null;

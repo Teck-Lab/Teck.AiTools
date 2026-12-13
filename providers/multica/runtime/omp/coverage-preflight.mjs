@@ -4,9 +4,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { assertTeckCloud, clearCoverage, recordCoverage } from './extensions/lib/teck-cloud-coverage.mjs';
 
-const [checkout, branch] = process.argv.slice(2);
-if (!checkout || !branch) {
-  console.error('Usage: node coverage-preflight.mjs <Teck.Cloud checkout> <target GitHub branch>');
+const [checkout, branch, option] = process.argv.slice(2);
+if (!checkout || !branch || (option && option !== '--web')) {
+  console.error('Usage: node coverage-preflight.mjs <Teck.Cloud checkout> <target GitHub branch> [--web]');
   process.exit(2);
 }
 const root = assertTeckCloud(resolve(checkout));
@@ -20,6 +20,15 @@ const run = (command, args) => {
 };
 if (!existsSync(resolve(root, 'node_modules', '.bin', 'nx')) && !run('bun', ['install', '--frozen-lockfile'])) process.exit(1);
 const scripts = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')).scripts ?? {};
+if (option === '--web') {
+  for (const project of ['design-tokens', 'ui', 'keycloak-theme']) {
+    if (!run('bun', ['run', 'nx', 'run', project + ':test'])) process.exit(1);
+  }
+  if (!run('bun', ['run', 'nx', 'run-many', '-t', 'typecheck', 'lint', '--projects=design-tokens,styles,ui,keycloak-theme'])) process.exit(1);
+  recordCoverage(root, branch, 'web');
+  console.log('Web preflight passed. This proof applies only to shared web and theme files on ' + branch);
+  process.exit(0);
+}
 const coverageCommand = scripts['coverage:incremental'] ? 'coverage:incremental' : 'coverage';
 const passed = run('bun', ['run', coverageCommand]);
 if (!passed) {

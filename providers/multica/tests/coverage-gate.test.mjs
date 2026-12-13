@@ -39,6 +39,18 @@ test('Teck.Cloud MCP source publication requires current branch and matching loc
     assert.match(checkPublication('mcp__github_push_files', { ...call, files: [{ path: 'src/Orders.cs', content: readFileSync(source, 'utf8') }] }), /preflight/);
     assert.equal(checkPublication('mcp__github_push_files', { ...call, files: [{ path: 'docs/coverage.md', content: 'docs' }] }), null);
     assert.equal(checkPublication('mcp__github_push_files', { ...call, repo: 'Other.Repo' }), null);
+    const uiPath = 'src/packages/ui/button.tsx';
+    mkdirSync(join(root, 'src/packages/ui'), { recursive: true });
+    writeFileSync(join(root, uiPath), 'export const label = "Save";');
+    const ui = { ...call, files: [{ path: uiPath, content: readFileSync(join(root, uiPath), 'utf8') }] };
+    const backend = { path: 'src/Orders.cs', content: readFileSync(source, 'utf8') };
+    recordCoverage(root, branch, 'web');
+    assert.equal(checkPublication('mcp__github_push_files', ui), null);
+    assert.match(checkPublication('mcp__github_push_files', { ...ui, files: [...ui.files, backend] }), /preflight/);
+    assert.match(checkPublication('mcp__github_create_or_update_file', { ...call, ...backend }), /preflight/);
+    assert.match(checkPublication('mcp__github_push_files', { ...ui, files: [{ ...backend, path: 'src/packages/ui/../../Orders.cs' }] }), /preflight/);
+    writeFileSync(join(root, uiPath), 'export const label = "Updated";');
+    assert.match(checkPublication('mcp__github_push_files', ui), /preflight/);
     const routed = publicationCall({ toolName: 'write', input: { path: 'xd://mcp__github_push_files', content: JSON.stringify(call) } });
     assert.equal(routed.tool, 'mcp__github_push_files');
     assert.deepEqual(routed.input, call);

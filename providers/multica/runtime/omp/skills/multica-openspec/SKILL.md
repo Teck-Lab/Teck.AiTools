@@ -9,6 +9,8 @@ Use this skill when a Multica issue benefits from a durable behavior specificati
 
 ## Planning
 
+For Teck.Cloud, map criteria to existing tests, missing assertions and the smallest useful test layer. Explain why any new browser or cluster test needs that environment. Check the actual target branch policy in docs/ci.md, name local child checks and reserve assembled acceptance for the parent where appropriate. Flag baseline changes explicitly.
+
 1. Inspect the repository and its existing `openspec/` configuration. If it has no OpenSpec root and the issue warrants one, run `openspec init --tools none` from the repository root. This creates only the repo's OpenSpec structure; the agent skills are already installed globally in the sandbox. Do not initialize unrelated repositories.
 2. Create one named change under `openspec/changes/<change>/` for the scoped outcome. Use the OpenSpec proposal, behavior deltas, design, and tasks to make contracts, examples, alternatives, proposed child outcomes, and feasible verification explicit. Run `openspec status --change <change> --json` and `openspec validate <change> --strict --no-interactive` before calling it review-ready. Structural validation does not establish that the proof can run or that the design is accepted.
 3. Keep the change on the issue's working or parent integration branch. Publish it through the assigned GitHub MCP when the workflow authorizes repository writes. Never put a proposed spec on the default branch before review. Record its path, branch, exact commit, acceptance mapping, open decisions, and reviewer verdict briefly on the Multica parent. Do not copy the full proposal, design, specs, tasks, or evidence log into either issue.
