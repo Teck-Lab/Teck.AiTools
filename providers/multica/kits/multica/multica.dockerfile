@@ -66,6 +66,7 @@ RUN npm install --global --prefix /opt/teck-openspec --no-audit --no-fund @fissi
     && ln -s /opt/teck-openspec/bin/openspec /out/usr/local/bin/openspec
 
 FROM headroom AS headroom-service
+ENV HEADROOM_UPSTREAM=http://worker-credentials:8081
 COPY start-headroom.sh /usr/local/lib/teck-multica/start-headroom.sh
 USER agent
 ENTRYPOINT ["tini", "--", "/bin/sh", "/usr/local/lib/teck-multica/start-headroom.sh"]
@@ -80,6 +81,7 @@ COPY --from=openspec /out/ /
 COPY start-daemon.sh /usr/local/lib/teck-multica/start-daemon.sh
 COPY start-headroom.sh /usr/local/lib/teck-multica/start-headroom.sh
 COPY install-openspec.sh /usr/local/lib/teck-multica/install-openspec.sh
+COPY install-claude-skills.sh /usr/local/lib/teck-multica/install-claude-skills.sh
 COPY rtk-config.toml /usr/local/share/teck-multica/rtk-config.toml
 COPY models.yml /usr/local/share/teck-multica/models.yml
 COPY config.yml /usr/local/share/teck-multica/config.yml

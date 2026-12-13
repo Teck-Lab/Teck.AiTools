@@ -4,18 +4,18 @@ set -eu
 if [ "$(id -u)" -eq 0 ]; then
     # Initialize volume roots only. Nested containers can own workspace files.
     install -d -m 700 -o agent -g agent /home/agent/.multica /home/agent/multica_workspaces /home/agent/.omp/agent/sessions
-    install -d -m 700 -o agent -g agent /run/multica-worker
+    # Refuse an old Compose definition that still mounts credentials here.
     for secret in multica_pat litellm_key hindsight_token; do
-        if [ ! -s "/run/secrets/$secret" ]; then
-            echo "Missing Multica worker secret: $secret" >&2
+        if [ -e "/run/secrets/$secret" ]; then
+            echo 'Upgrade the Compose worker profile before starting this image.' >&2
             exit 1
         fi
-        install -m 400 -o agent -g agent "/run/secrets/$secret" "/run/multica-worker/$secret"
     done
     exec setpriv --reuid agent --regid agent --init-groups --no-new-privs /bin/sh "$0"
 fi
 
 umask 077
+install -m 644 /usr/local/share/teck-multica/workspaces-AGENTS.md "$HOME/multica_workspaces/AGENTS.md"
 # Sidecars join this container's network namespace once it exists.
 for attempt in $(seq 1 60); do
     if curl -fsS --max-time 2 http://127.0.0.1:8787/readyz >/dev/null 2>&1 &&
@@ -31,18 +31,16 @@ for attempt in $(seq 1 60); do
     sleep 2
 done
 
-: "${MULTICA_SERVER_URL:?Set the Multica server URL}"
-multica config set app_url "${MULTICA_APP_URL:-$MULTICA_SERVER_URL}"
-multica config set server_url "$MULTICA_SERVER_URL"
-if ! multica auth status 2>/dev/null | grep -q 'User: '; then
-    multica login --token < /run/multica-worker/multica_pat
-fi
+multica config set app_url "${MULTICA_APP_URL:?Set the public Multica app URL}"
+multica config set server_url "${MULTICA_SERVER_URL:?Set the internal Multica proxy URL}"
+# Replace any previous login in the persistent profile. Only the sidecar knows the PAT.
+multica login --token=mul_worker_proxy
 if [ -n "${MULTICA_WORKER_WORKSPACE:-}" ]; then
     multica workspace switch "$MULTICA_WORKER_WORKSPACE"
 fi
 
-export LITELLM_API_KEY="$(cat /run/multica-worker/litellm_key)"
-export HINDSIGHT_API_TOKEN="$(cat /run/multica-worker/hindsight_token)"
+export LITELLM_API_KEY=proxy-managed
+export HINDSIGHT_API_TOKEN=proxy-managed
 
 if [ -r "${AGENT_OFFICE_CONFIG:-/home/agent/.config/agent-office/producer.json}" ]; then
     node /home/agent/.local/share/agent-office/omp/resources.mjs &

@@ -20,6 +20,7 @@ COPY --from=teck-browser /opt/paseo-browser/browsers/ /opt/paseo-browser/browser
 COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker
 COPY --from=docker-cli /usr/local/libexec/docker/cli-plugins/ /usr/local/libexec/docker/cli-plugins/
 COPY worker.sh /usr/local/lib/teck-multica/worker.sh
+COPY configure-omp.mjs /usr/local/lib/teck-multica/configure-omp.mjs
 COPY --chmod=0755 agent-browser.sh /usr/local/bin/agent-browser
 RUN groupadd --gid 2375 teck-docker \
     && usermod --append --groups teck-docker agent \
@@ -37,12 +38,10 @@ RUN set -eux; \
         ~/.omp/run ~/.bun/install/cache ~/.claude/skills ~/.config/rtk ~/.local/share/agent-office; \
     cp -R /usr/local/share/teck-multica/agents /usr/local/share/teck-multica/extensions \
         /usr/local/share/teck-multica/skills /usr/local/share/teck-multica/WATCHDOG.* ~/.omp/agent/; \
-    cp /usr/local/share/teck-multica/models.yml ~/.omp/agent/models.yml; \
-    cp /usr/local/share/teck-multica/config.yml ~/.omp/agent/config.yml; \
-    printf '\nbrowser:\n  cdpUrl: http://127.0.0.1:9222\n' >> ~/.omp/agent/config.yml; \
+    node /usr/local/lib/teck-multica/configure-omp.mjs; \
     cp /usr/local/share/teck-multica/rtk-config.toml ~/.config/rtk/config.toml; \
     cp -R /usr/local/share/teck-multica/agent-office/omp ~/.local/share/agent-office/; \
-    cp -R ~/.omp/agent/skills/ui-sdk ~/.omp/agent/skills/ui-ux-pro-max ~/.omp/agent/skills/unslop ~/.omp/agent/skills/diagram-design ~/.omp/agent/skills/multica-openspec ~/.claude/skills/; \
+    /bin/sh /usr/local/lib/teck-multica/install-claude-skills.sh; \
     /bin/sh /usr/local/lib/teck-multica/install-openspec.sh; \
     claude plugin marketplace add /opt/teck-claude-marketplace; \
     claude plugin install teck-code-tools@teck-sandbox --scope user; \

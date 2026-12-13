@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -109,14 +110,9 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.match(lifecycle.config.install[3].command, /WATCHDOG\.md.*WATCHDOG\.yml/);
     assert.match(lifecycle.config.install[4].command, /\/home\/agent\/\.omp\/agent\/agents/);
     assert.match(lifecycle.config.install[5].command, /\/home\/agent\/\.omp\/agent\/skills/);
-    assert.match(lifecycle.config.install[6].command, /cp -R \/home\/agent\/\.omp\/agent\/skills\/ui-sdk \/home\/agent\/\.claude\/skills\//);
-    assert.match(lifecycle.config.install[6].command, /cp -R \/home\/agent\/\.omp\/agent\/skills\/ui-ux-pro-max \/home\/agent\/\.claude\/skills\//);
-    assert.match(lifecycle.config.install[6].command, /cp -R \/home\/agent\/\.omp\/agent\/skills\/i-have-adhd \/home\/agent\/\.claude\/skills\//);
-    assert.match(lifecycle.config.install[6].command, /cp -R \/home\/agent\/\.omp\/agent\/skills\/unslop \/home\/agent\/\.claude\/skills\//);
-    assert.match(lifecycle.config.install[6].command, /cp -R \/home\/agent\/\.omp\/agent\/skills\/diagram-design \/home\/agent\/\.claude\/skills\//);
-    assert.match(lifecycle.config.install[6].command, /cp -R \/home\/agent\/\.omp\/agent\/skills\/multica-openspec \/home\/agent\/\.claude\/skills\//);
-    for (const skill of ['csharp-wolverinefx', 'efcore-patterns', 'http-client-resilience', 'background-services', 'dotnet-best-practices', 'dotnet-xunit', 'dotnet-integration-testing', 'otel-dotnet', 'aspire', 'aspireify']) {
-      assert.match(lifecycle.config.install[6].command, new RegExp(`\\b${skill}\\b`));
+    const claudeSkills = readFileSync(join(root, 'kits', 'multica', 'install-claude-skills.sh'), 'utf8');
+    for (const skill of ['ui-sdk', 'ui-ux-pro-max', 'i-have-adhd', 'unslop', 'diagram-design', 'multica-openspec', 'csharp-wolverinefx', 'efcore-patterns', 'http-client-resilience', 'background-services', 'dotnet-best-practices', 'dotnet-xunit', 'dotnet-integration-testing', 'otel-dotnet', 'aspire', 'aspireify']) {
+      assert.match(claudeSkills, new RegExp(`\\b${skill}\\b`));
     }
     assert.equal(lifecycle.config.install[6].user, 'agent');
     assert.match(lifecycle.config.install[7].command, /install-openspec\.sh/);
@@ -186,9 +182,6 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.equal(judge.baseUrl, 'https://litellm.tecklab.dk');
     assert.deepEqual(judge.input, ['text']);
     assert.equal(modelProvider.headers['x-headroom-base-url'], 'https://litellm.tecklab.dk');
-    const headroom = readFileSync(join(root, 'kits', 'multica', 'start-headroom.sh'), 'utf8');
-    assert.match(headroom, /HEADROOM_ALLOWED_BASE_URLS=https:\/\/litellm\.tecklab\.dk/);
-    assert.match(headroom, /--openai-api-url https:\/\/litellm\.tecklab\.dk/);
     const configText = readFileSync(join(root, 'kits', 'multica', 'config.yml'), 'utf8');
     const sharedText = readFileSync(join(import.meta.dirname, '../../../shared/runtime/omp/config.yml'), 'utf8');
     const config = YAML.parseDocument(configText);
@@ -228,6 +221,20 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.equal(configValues.memory.backend, 'hindsight');
     assert.equal(configValues.hindsight.apiUrl, 'https://hindsight-api.tecklab.dk');
     assert.ok(!configValues.hindsight.apiToken);
+    const worker = join(root, '.omp', 'agent');
+    mkdirSync(worker, { recursive: true });
+    execFileSync(process.execPath, [
+      join(import.meta.dirname, '../container/configure-omp.mjs'), join(root, 'kits', 'multica'),
+    ], { env: { ...process.env, HOME: root, USERPROFILE: root } });
+    const remoteConfig = YAML.parse(readFileSync(join(worker, 'config.yml'), 'utf8'));
+    const remoteProvider = YAML.parse(readFileSync(join(worker, 'models.yml'), 'utf8')).providers.litellm;
+    assert.deepEqual(remoteConfig.modelRoles, configValues.modelRoles);
+    assert.equal(remoteConfig.hindsight.apiUrl, 'http://worker-credentials:8082');
+    assert.equal(remoteConfig.browser.cdpUrl, 'http://127.0.0.1:9222');
+    assert.equal(remoteProvider.baseUrl, modelProvider.baseUrl);
+    assert.equal(remoteProvider.headers['x-headroom-base-url'], 'http://worker-credentials:8081');
+    assert.deepEqual(remoteProvider.models, modelProvider.models.map(model =>
+      model === judge ? { ...model, baseUrl: 'http://worker-credentials:8081' } : model));
     assert.ok(!readFileSync(join(root, 'kits', 'multica', 'multica.dockerfile'), 'utf8').includes('mcp.json'));
     assert.match(readFileSync(join(root, 'kits', 'multica', 'multica.dockerfile'), 'utf8'), /COPY skills\/ /);
     assert.match(readFileSync(join(root, 'kits', 'multica', 'multica.dockerfile'), 'utf8'), /COPY WATCHDOG\.yml /);
