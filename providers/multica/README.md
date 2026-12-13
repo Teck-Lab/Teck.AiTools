@@ -17,7 +17,9 @@ cp -R providers/multica/container "$stage/container"
 (cd "$stage" && docker buildx bake --file container/docker-bake.hcl --load)
 ```
 
-Use `MULTICA_WORKER_IMAGE_TAG=local` on the same Docker Engine to try these images. Configure the worker credentials and activation in the Coolify stack.
+Use `MULTICA_WORKER_IMAGE_TAG=local` on the same Docker Engine to try these images. Use the matching [Coolify worker profile](https://github.com/Teck-Lab/Teck.Coolify/tree/main/src/multica#enable-the-docker-worker). It supplies a private Caddy service named `worker-credentials` that holds the Multica PAT, LiteLLM virtual key and Hindsight token. The worker refuses to start with the old secret mounts. The Multica profile saves a placeholder and each agent keeps its own task token.
+
+The worker uses the same OMP model roles, advisor roster, extensions, workspace instructions, OpenSpec and Claude skill selection as the sandbox kit. Chat runs through loopback Headroom, while the Jev 1.14 judge uses LiteLLM's `/v1/systemone` directly. Both paths use the credential proxy on port 8081. Multica API traffic uses port 8080 and Hindsight uses port 8082. The local sandbox continues using Docker Sandbox secret injection.
 
 ## Create directly from the published image
 
