@@ -42,4 +42,4 @@ if (!passed) {
   if (!improved || regressed || !run('bun', ['run', 'coverage:update', '--reports-only']) || !run('bun', ['run', 'coverage', '--reports-only'])) process.exit(1);
 }
 const proof = recordCoverage(root, branch);
-console.log(`Coverage preflight passed for ${proof.repository} ${proof.branch}; publish the checked-out files through GitHub MCP.`);
+console.log(`Coverage preflight passed for ${proof.repository} ${proof.branch}.`);

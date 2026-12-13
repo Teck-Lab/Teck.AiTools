@@ -133,7 +133,6 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     const checkoutRules = readFileSync(join(root, 'kits', 'multica', 'workspaces-AGENTS.md'), 'utf8');
     assert.match(checkoutRules, /multica repo checkout <repository-url>/);
     assert.match(checkoutRules, /GitHub App MCP/);
-    assert.match(checkoutRules, /Do not use `git commit`, `git push`, `gh`/);
     assert.match(lifecycle.config.install[11].command, /\/home\/agent\/\.omp\/agent\/extensions\/hide-secret-scanning-values\.js/);
     assert.equal(lifecycle.config.startup[0].background, true);
     assert.equal(lifecycle.config.startup[0].user, 'agent');
@@ -203,11 +202,16 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     });
     assert.equal(configValues.task.eager, 'preferred');
     assert.equal(configValues.task.isolation.enabled, true);
-    assert.equal(configValues.github.enabled, false);
-    assert.deepEqual(configValues.bash.patterns, [
-      'git commit*', 'git push*', 'git -C * commit*', 'git -C * push*',
-      'git -c * commit*', 'git -c * push*', 'gh *', 'rtk git commit*',
-      'rtk git push*', 'rtk gh *', 'rtk run*', 'rtk bypass*', 'rtk proxy*',
+    assert.equal(configValues.github.enabled, true);
+    assert.equal(configValues.git.enabled, true);
+    assert.equal(configValues.commit.enabled, true);
+    assert.equal(configValues.bash.gitGuard, false);
+    const [extraArgs, child, ...denied] = configValues.bash.patterns;
+    assert.deepEqual(extraArgs, { match: 'git push origin HEAD:refs/heads/agent/* *', approval: 'deny' });
+    assert.deepEqual(child, { match: 'git push origin HEAD:refs/heads/agent/*', approval: 'allow' });
+    assert.deepEqual(denied, [
+      'git push*', 'git -C * push*', 'git -c * push*', 'rtk git push*',
+      'gh *', 'rtk gh *', 'rtk run*', 'rtk bypass*', 'rtk proxy*',
     ].map(match => ({ match, approval: 'deny' })));
     assert.equal(shared.toJS().github.enabled, true);
     assert.equal(configValues.modelRoles.default, 'litellm/gpt-6.2-sol');
