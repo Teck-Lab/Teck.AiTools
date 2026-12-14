@@ -19,7 +19,7 @@ COPY --from=teck-browser /usr/local/bin/agent-browser /usr/local/lib/teck-multic
 COPY --from=teck-browser /opt/paseo-browser/browsers/ /opt/paseo-browser/browsers/
 COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker
 COPY --from=docker-cli /usr/local/libexec/docker/cli-plugins/ /usr/local/libexec/docker/cli-plugins/
-COPY worker.sh /usr/local/lib/teck-multica/worker.sh
+COPY worker-init.sh worker.sh /usr/local/lib/teck-multica/
 COPY configure-omp.mjs /usr/local/lib/teck-multica/configure-omp.mjs
 COPY --chmod=0755 agent-browser.sh /usr/local/bin/agent-browser
 RUN groupadd --gid 2375 teck-docker \
@@ -51,5 +51,5 @@ RUN set -eux; \
 
 USER root
 WORKDIR /home/agent
-ENTRYPOINT ["tini", "-g", "--", "/bin/sh", "/usr/local/lib/teck-multica/worker.sh"]
-CMD []
+ENTRYPOINT ["/bin/sh", "/usr/local/lib/teck-multica/worker-init.sh"]
+CMD ["/bin/sh", "/usr/local/lib/teck-multica/worker.sh"]
