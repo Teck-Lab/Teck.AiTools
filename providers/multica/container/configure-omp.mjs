@@ -11,6 +11,11 @@ for (const [file, upstream, proxy] of [
 ]) {
   const template = readFileSync(join(source, file), 'utf8');
   if (!template.includes(upstream)) throw new Error(`Missing worker upstream in ${file}`);
-  const browser = file === 'config.yml' ? '\nbrowser:\n  cdpUrl: http://127.0.0.1:9222\n' : '';
-  writeFileSync(join(destination, file), template.replaceAll(upstream, proxy) + browser, { mode: 0o600 });
+  const workerSettings = file === 'config.yml' ? `
+browser:
+  cdpUrl: http://127.0.0.1:9222
+isolation:
+  backend: rcopy
+` : '';
+  writeFileSync(join(destination, file), template.replaceAll(upstream, proxy) + workerSettings, { mode: 0o600 });
 }

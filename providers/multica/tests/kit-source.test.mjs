@@ -234,6 +234,9 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     const remoteConfig = YAML.parse(readFileSync(join(worker, 'config.yml'), 'utf8'));
     const remoteProvider = YAML.parse(readFileSync(join(worker, 'models.yml'), 'utf8')).providers.litellm;
     assert.deepEqual(remoteConfig.modelRoles, configValues.modelRoles);
+    assert.equal(configValues.isolation?.backend ?? 'auto', 'auto');
+    assert.equal(remoteConfig.task.isolation.enabled, true);
+    assert.equal(remoteConfig.isolation.backend, 'rcopy');
     assert.equal(remoteConfig.hindsight.apiUrl, 'http://worker-credentials:8082');
     assert.equal(remoteConfig.browser.cdpUrl, 'http://127.0.0.1:9222');
     assert.equal(remoteProvider.baseUrl, modelProvider.baseUrl);

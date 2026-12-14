@@ -13,17 +13,8 @@ for secret in multica_pat litellm_key hindsight_token; do
     fi
 done
 
-if [ ! -c /dev/fuse ]; then
-    echo 'Multica Worker requires /dev/fuse for ovnfs. Check the host and worker Compose device mapping.' >&2
-    exit 1
-fi
-
 # Initialize volume roots only. Nested containers can own workspace files.
 install -d -m 700 -o agent -g agent /home/agent/.multica /home/agent/multica_workspaces /home/agent/.omp/agent/sessions
 
-# Only the startup mount needs the setuid fusermount3 helper. Keep the mount
-# alive across idle periods because OMP cannot remount after the privilege drop.
-setpriv --reuid agent --regid agent --init-groups --reset-env \
-    env OVNFS_IDLE_EXIT=0 /usr/local/bin/ovnfs start
 exec setpriv --reuid agent --regid agent --init-groups --bounding-set=-all --no-new-privs \
     tini -g -- "$@"

@@ -22,7 +22,9 @@ COPY --from=docker-cli /usr/local/libexec/docker/cli-plugins/ /usr/local/libexec
 COPY worker-init.sh worker.sh /usr/local/lib/teck-multica/
 COPY configure-omp.mjs /usr/local/lib/teck-multica/configure-omp.mjs
 COPY --chmod=0755 agent-browser.sh /usr/local/bin/agent-browser
-RUN groupadd --gid 2375 teck-docker \
+# OMP advertises ovnfs when it is on PATH, even with a different isolation backend.
+RUN rm /usr/local/bin/ovnfs \
+    && groupadd --gid 2375 teck-docker \
     && usermod --append --groups teck-docker agent \
     && chown -R agent:agent /home/agent
 
