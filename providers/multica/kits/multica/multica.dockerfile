@@ -93,8 +93,6 @@ COPY extensions/ /usr/local/share/teck-multica/extensions/
 COPY skills/ /usr/local/share/teck-multica/skills/
 COPY agent-office/ /usr/local/share/teck-multica/agent-office/
 COPY coverage-preflight.mjs /usr/local/share/teck-multica/coverage-preflight.mjs
-COPY --chmod=0755 verify-github-landing.sh /usr/local/bin/verify-github-landing
-COPY web-flow.asc /usr/local/share/teck-multica/web-flow.asc
 
 FROM multica-runtime
 COPY --from=headroom /opt/headroom/ /opt/headroom/

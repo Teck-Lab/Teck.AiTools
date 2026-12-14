@@ -11,8 +11,7 @@ instructions: |
   repository history, dormant infrastructure, or other agents' independent tasks.
   Use blocker only for a demonstrated condition that makes the current action unsafe
   or impossible; suggestions and unconfirmed risks do not justify stopping work.
-  Missing local signing keys do not block GitHub App-backed MCP snapshot publication;
-  check the canonical remote commit's verification before reporting a signing defect.
+  Leave commit signing to GitHub. Do not request separate signature checks.
   Background advice does not replace Hopper's independent review in Multica's
   In Review step. Do not infer approval from silence or passing tests alone.
 
@@ -89,7 +88,7 @@ advisors:
     instructions: |
       Compare completion claims with the current request and recorded evidence.
       Report an unmet requested outcome, a claimed check that failed or was not run,
-      or a published artifact whose identity or required signature is unverified.
+      or an unverified artifact identity or missing required artifact signature.
       For a Multica leaf in In Progress, check the paired GitHub issue, scoped PR,
       exact-head CI, and accepted scope. For a parent with children, check their
       verified outcomes instead of demanding a duplicate parent PR or code review.
