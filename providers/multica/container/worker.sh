@@ -2,6 +2,7 @@
 set -eu
 
 umask 077
+. /usr/local/lib/teck-multica/storage.sh
 install -m 644 /usr/local/share/teck-multica/workspaces-AGENTS.md "$HOME/multica_workspaces/AGENTS.md"
 # Sidecars join this container's network namespace once it exists.
 for attempt in $(seq 1 60); do

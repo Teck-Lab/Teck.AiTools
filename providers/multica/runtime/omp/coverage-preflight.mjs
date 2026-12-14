@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statfsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { assertTeckCloud, clearCoverage, prepareProofDirectory, recordCoverage } from './extensions/lib/teck-cloud-coverage.mjs';
 
@@ -14,6 +14,11 @@ const expectedNode = readFileSync(resolve(root, '.node-version'), 'utf8').trim()
 if (process.version !== `v${expectedNode}`) throw Error(`Teck.Cloud requires Node ${expectedNode}; found ${process.version}`);
 console.log(`Coverage receipt directory for ${branch}: ${prepareProofDirectory()}`);
 clearCoverage(branch);
+const { bavail, bsize } = statfsSync(root);
+const freeGiB = bavail * bsize / 1024 ** 3;
+if (freeGiB < 8) {
+  console.warn(`Low disk space at ${root} (${freeGiB.toFixed(1)} GiB available). Check task scratch space before large builds. Preview cleanup with multica daemon gc --dry-run --artifacts-only.`);
+}
 const run = (command, args) => {
   const result = spawnSync(command, args, { cwd: root, stdio: 'inherit', timeout: 30 * 60_000 });
   if (result.error) throw result.error;

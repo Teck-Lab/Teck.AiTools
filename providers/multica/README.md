@@ -79,6 +79,14 @@ Check `sbx exec -u agent teck-multica-omp-1 multica daemon status`. Multica **Ru
 
 Before switching agent models, check `sbx exec -u agent teck-multica-omp-1 curl -fsS http://127.0.0.1:8787/readyz`, `sbx exec -u agent teck-multica-omp-1 curl -fsS http://127.0.0.1:8787/debug/warmup` (Kompress status must be `loaded`), `sbx exec -u agent teck-multica-omp-1 rtk --version`, and one OMP request each on `litellm/gpt-6.2-sol`, `litellm/gpt-6.3-astra`, and `litellm/deepseek-v4.1-flash`. After an OMP bash call that RTK recognizes, `rtk gain` should record the rewrite. Check Headroom and LiteLLM logs for actual forwarding and the OpenCode Go session header. Existing Multica agent **Model** fields are explicit; update them to the direct `litellm/<model-id>` values in the setup guide. An image replacement alone does not change those fields.
 
+## Workspace storage
+
+The local sandbox and remote worker source `kits/multica/storage.sh` before starting Multica. The daemon checks every 30 minutes, with a 60 GiB soft quota for its workspace root. Inactive tasks become eligible for artifact cleanup after 2 hours and clean unchanged checkouts after 6 hours. Quota pressure can reclaim eligible files earlier. The whole-task expiry rules stay at the Multica defaults of 14 days for completed tasks and 24 hours after a closed issue's last update. Preserve unpublished work before those deadlines.
+
+Run `multica daemon gc --dry-run` to preview cleanup. The quota excludes the rest of the filesystem. Use the task's `$TMPDIR` for scratch data and reuse the per-runtime NuGet, Trivy and Playwright directories. Nx stores generated cache data in `.nx/.cache` so Multica can reclaim it without clearing the entire `.nx` directory. Clean disposable .NET builds by project. Generic `bin` and `obj` directory matches could remove unrelated files.
+
+Coverage preflight warns below 8 GiB available on the checkout filesystem. Check the workspace and scratch filesystems before other large jobs. The remote worker uses its host's storage limits. The 100 GiB creation setting applies only to new local sandboxes.
+
 ## OMP configuration and credentials
 
 The sandbox kit and Docker worker provision `/home/agent/.cache/teck-cloud-coverage` for `agent` with mode `0700`. Preflight and OMP use that directory even when the sandbox home is root-owned. Leave `TECK_CLOUD_COVERAGE_PROOFS_DIR` unset unless both processes inherit the same private path. After correcting a mismatch, rerun preflight for the target branch.

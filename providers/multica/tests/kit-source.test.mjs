@@ -10,6 +10,32 @@ import { kitNames, stageKitSources } from '../scripts/kit-source.mjs';
 const require = createRequire(import.meta.url);
 const YAML = require('../../../shared/runtime/kubernetes/vendor/yaml');
 
+test('Multica storage defaults are exported and allow operator overrides', { skip: process.platform === 'win32' }, () => {
+  const load = overrides => {
+    const output = execFileSync('/bin/sh', ['-eu', '-c', '. ./storage.sh; env'], {
+      cwd: new URL('../kits/multica/', import.meta.url),
+      env: { HOME: '/home/agent', TMPDIR: '/tmp/multica-task-example', ...overrides },
+      encoding: 'utf8',
+    });
+    return Object.fromEntries(output.trim().split('\n').map(line => line.split('=')));
+  };
+  const defaults = load({});
+  assert.equal(defaults.MULTICA_GC_ENABLED, 'true');
+  assert.equal(defaults.MULTICA_GC_INTERVAL, '30m');
+  assert.equal(defaults.MULTICA_GC_MAX_BYTES, '60GiB');
+  assert.equal(defaults.MULTICA_GC_ARTIFACT_TTL, '2h');
+  assert.equal(defaults.MULTICA_GC_UNCHANGED_CHECKOUT_TTL, '6h');
+  assert.equal(defaults.MULTICA_GC_ARTIFACT_PATTERNS, undefined);
+  assert.equal(defaults.TMPDIR, '/tmp/multica-task-example');
+  assert.equal(defaults.NX_CACHE_DIRECTORY, '.nx/.cache');
+  assert.equal(defaults.NUGET_PACKAGES, '/home/agent/.nuget/packages');
+  assert.equal(defaults.TRIVY_CACHE_DIR, '/home/agent/.cache/trivy');
+  assert.equal(defaults.PLAYWRIGHT_BROWSERS_PATH, '/opt/paseo-browser/browsers');
+  const custom = load({ MULTICA_GC_MAX_BYTES: '20GiB', NUGET_PACKAGES: '/shared/packages' });
+  assert.equal(custom.MULTICA_GC_MAX_BYTES, '20GiB');
+  assert.equal(custom.NUGET_PACKAGES, '/shared/packages');
+});
+
 test('Multica kit routes LiteLLM through Docker-managed credentials and stages reusable OMP skills', () => {
   const root = mkdtempSync(join(tmpdir(), 'teck-multica-mcp-kit-'));
   try {
@@ -157,6 +183,13 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.deepEqual(lifecycle.config.startup[2].command, ['node', '/home/agent/.local/share/agent-office/omp/resources.mjs']);
     assert.equal(lifecycle.config.startup[2].background, true);
     const script = readFileSync(join(root, 'kits', 'multica', 'start-daemon.sh'), 'utf8');
+    const storage = '/usr/local/lib/teck-multica/storage.sh';
+    const workerScript = readFileSync(new URL('../container/worker.sh', import.meta.url), 'utf8');
+    assert.ok(manifest.provenance.some(row => row.destination === 'multica/storage.sh'));
+    assert.ok(readFileSync(join(root, 'kits', 'multica', 'multica.dockerfile'), 'utf8').includes('COPY storage.sh ' + storage));
+    for (const launcher of [script, workerScript]) {
+      assert.ok(launcher.split('multica daemon start')[0].includes('. ' + storage));
+    }
     assert.match(script, /multica config set app_url "https:\/\/\$app_host"/);
     assert.match(script, /multica config set server_url "https:\/\/\$server_host"/);
     assert.match(script, /\. \/etc\/sandbox-persistent\.sh/);

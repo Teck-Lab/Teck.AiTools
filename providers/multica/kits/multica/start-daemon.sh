@@ -6,6 +6,7 @@ set -eu
 if [ -r /etc/sandbox-persistent.sh ]; then
     . /etc/sandbox-persistent.sh
 fi
+. /usr/local/lib/teck-multica/storage.sh
 
 app_host="${1:?Multica app host is required}"
 server_host="${2:?Multica server host is required}"

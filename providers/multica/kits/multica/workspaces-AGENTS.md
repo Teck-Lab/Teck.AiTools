@@ -10,3 +10,9 @@ The generic Git publication examples in `/home/agent/AGENTS.md` do not apply to 
 - Keep preflight and the OMP publication guard on the shared default receipt directory `~/.cache/teck-cloud-coverage`. If it is unwritable, report the path and error to the runtime owner. Setting `TECK_CLOUD_COVERAGE_PROOFS_DIR` in a task shell alone leaves the running guard looking elsewhere.
 
 Follow each checked-out repository's own instructions for its code and tests.
+
+## Disk use
+
+- Before a large restore, build or coverage run, check `df -h . "$TMPDIR"`. Below 8 GiB available, reclaim your own disposable files first. Report insufficient space if the job will not fit.
+- Use `mktemp -d "$TMPDIR/teck.XXXXXXXX"` for scratch work. Keep deliverables and evidence outside that temporary directory. Reuse `NUGET_PACKAGES`, `TRIVY_CACHE_DIR` and `PLAYWRIGHT_BROWSERS_PATH` across checkouts. Avoid private copies and duplicate browser downloads.
+- After final verification, clean generated .NET outputs in disposable builds you alone own with `dotnet clean <project> -c <configuration>`. Preserve outputs needed for incremental checks, handoff or reproduction. Never recursively delete directories by name, prune shared caches or touch another run's files.
