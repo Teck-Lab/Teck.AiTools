@@ -37,12 +37,25 @@ Use the digest-pinned OCI set from the successful [kit release](https://github.c
 
 ```powershell
 sbx settings set kit.allowedSources '[\"docker.io/\",\"dhi.io/\",\"ghcr.io/teck-lab/\"]'
-& { $name = 'teck-multica-omp-1'; $daemonId = '<stable-uuid>'; sbx create --name $name --skills off --env "TECK_MULTICA_SANDBOX_NAME=$name" --env "MULTICA_DAEMON_ID=$daemonId" --kit-arg appHost=multica.tecklab.dk --kit-arg serverHost=multica.tecklab.dk 'ghcr.io/teck-lab/teck-aitools-multica@sha256:<published-digest>'; if ($LASTEXITCODE -ne 0) { throw 'Sandbox creation failed' }; sbx run --detach --name $name; if ($LASTEXITCODE -ne 0) { throw 'Sandbox start failed' } }
+& {
+    $name = 'teck-multica-omp-1'
+    $daemonId = '<stable-uuid>'
+    $previousSize = $env:DOCKER_SANDBOXES_ROOT_SIZE
+    try {
+        $env:DOCKER_SANDBOXES_ROOT_SIZE = '100g'
+        sbx create --name $name --skills off --env "TECK_MULTICA_SANDBOX_NAME=$name" --env "MULTICA_DAEMON_ID=$daemonId" --kit-arg appHost=multica.tecklab.dk --kit-arg serverHost=multica.tecklab.dk 'ghcr.io/teck-lab/teck-aitools-multica@sha256:<published-digest>'
+        if ($LASTEXITCODE -ne 0) { throw 'Sandbox creation failed' }
+    } finally {
+        $env:DOCKER_SANDBOXES_ROOT_SIZE = $previousSize
+    }
+    sbx run --detach --name $name
+    if ($LASTEXITCODE -ne 0) { throw 'Sandbox start failed' }
+}
 ```
 
-Replace `<published-digest>` with the digest from the release summary and `<stable-uuid>` with a UUID generated once per sandbox (or the existing value from `multica daemon status --output json` when replacing a sandbox). Reuse that UUID for every replacement. Multica keys the runtime by daemon ID, not device display name; retaining the ID preserves existing agent runtime bindings. The second line is one PowerShell command: it creates one long-lived sandbox without a host workspace mount or `sbx-kit-builder` and starts it. The startup hook signs in through the Docker-managed placeholder without an `sbx exec` login. The real PAT does not appear in the command, OCI image, or guest config. To create a second sandbox, use a different name and UUID. To reuse one, run `sbx run --detach --name teck-multica-omp-1`. If the GHCR package is private, configure an `sbx` registry credential before creation.
+Replace `<published-digest>` with the digest from the release summary and `<stable-uuid>` with a UUID generated once per sandbox (or the existing value from `multica daemon status --output json` when replacing a sandbox). Reuse that UUID for every replacement to preserve agent runtime bindings. The PowerShell block creates and starts one long-lived sandbox without a host workspace mount or `sbx-kit-builder`. The startup hook signs in through the Docker-managed placeholder without an `sbx exec` login. The real PAT does not appear in the command, OCI image, or guest config. To create a second sandbox, use a different name and UUID. To reuse one, run `sbx run --detach --name teck-multica-omp-1`. If the GHCR package is private, configure an `sbx` registry credential before creation.
 
-Optional `--cpus 8 --memory 16g` sets size at creation. The image still takes disk space when pulled and each sandbox has its own writable state.
+The PowerShell block and `pool.mjs ensure` request a 100 GiB root filesystem per new Multica sandbox. Both leave the host default and the separate Docker data disk unchanged. Reusing an existing sandbox preserves its original size. Add `--cpus 8 --memory 16g` to `sbx create` to set CPU and memory limits.
 
 ## Developer-only local source build
 
@@ -65,6 +78,14 @@ The image configures the Multica app and server URLs from the two kit arguments 
 Check `sbx exec -u agent teck-multica-omp-1 multica daemon status`. Multica **Runtimes** should show the sandbox computer with OMP. Create or edit Multica agents and bind them to that runtime. Project resources select the repository; Multica's run directories and caches live in each sandbox and follow [Multica's retention rules](https://multica.ai/docs/daemon-runtimes).
 
 Before switching agent models, check `sbx exec -u agent teck-multica-omp-1 curl -fsS http://127.0.0.1:8787/readyz`, `sbx exec -u agent teck-multica-omp-1 curl -fsS http://127.0.0.1:8787/debug/warmup` (Kompress status must be `loaded`), `sbx exec -u agent teck-multica-omp-1 rtk --version`, and one OMP request each on `litellm/gpt-6.2-sol`, `litellm/gpt-6.3-astra`, and `litellm/deepseek-v4.1-flash`. After an OMP bash call that RTK recognizes, `rtk gain` should record the rewrite. Check Headroom and LiteLLM logs for actual forwarding and the OpenCode Go session header. Existing Multica agent **Model** fields are explicit; update them to the direct `litellm/<model-id>` values in the setup guide. An image replacement alone does not change those fields.
+
+## Workspace storage
+
+The local sandbox and remote worker source `kits/multica/storage.sh` before starting Multica. The daemon checks every 30 minutes, with a 60 GiB soft quota for its workspace root. Inactive tasks become eligible for artifact cleanup after 2 hours and clean unchanged checkouts after 6 hours. Quota pressure can reclaim eligible files earlier. The whole-task expiry rules stay at the Multica defaults of 14 days for completed tasks and 24 hours after a closed issue's last update. Preserve unpublished work before those deadlines.
+
+Run `multica daemon gc --dry-run` to preview cleanup. The quota excludes the rest of the filesystem. Use the task's `$TMPDIR` for scratch data and reuse the per-runtime NuGet, Trivy and Playwright directories. Nx stores generated cache data in `.nx/.cache` so Multica can reclaim it without clearing the entire `.nx` directory. Clean disposable .NET builds by project. Generic `bin` and `obj` directory matches could remove unrelated files.
+
+Coverage preflight warns below 8 GiB available on the checkout filesystem. Check the workspace and scratch filesystems before other large jobs. The remote worker uses its host's storage limits. The 100 GiB creation setting applies only to new local sandboxes.
 
 ## OMP configuration and credentials
 

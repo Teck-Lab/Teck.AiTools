@@ -79,6 +79,7 @@ COPY --from=build /out/ /
 COPY --from=openspec /opt/teck-openspec/ /opt/teck-openspec/
 COPY --from=openspec /out/ /
 COPY start-daemon.sh /usr/local/lib/teck-multica/start-daemon.sh
+COPY storage.sh /usr/local/lib/teck-multica/storage.sh
 COPY start-headroom.sh /usr/local/lib/teck-multica/start-headroom.sh
 COPY install-openspec.sh /usr/local/lib/teck-multica/install-openspec.sh
 COPY install-claude-skills.sh /usr/local/lib/teck-multica/install-claude-skills.sh
