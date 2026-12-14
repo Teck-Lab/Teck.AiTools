@@ -216,6 +216,16 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.equal(configValues.modelRoles.slow, 'litellm/gpt-6.3-astra');
     assert.equal(configValues.modelRoles.advisor, 'litellm/gpt-6.2-sol');
     assert.equal(configValues.modelRoles.task, 'litellm/deepseek-v4.1-flash:max');
+    for (const [agent, model] of [
+      ['backend-implementer', 'litellm/gpt-6.2-sol'],
+      ['frontend-implementer', 'litellm/gpt-6.2-sol'],
+      ['senior-implementer', 'litellm/gpt-6.3-astra'],
+    ]) {
+      const source = readFileSync(join(root, 'kits', 'multica', 'agents', agent + '.md'), 'utf8');
+      const definition = YAML.parse(source.split(/^---\r?$/m)[1]);
+      assert.equal(definition.model, model, agent);
+      assert.equal(definition['thinking-level'], 'high', agent);
+    }
     assert.equal(configValues.modelRoles.designer, 'litellm/deepseek-v4.1-flash:max');
     assert.equal(configValues.modelRoles.judge, 'litellm/jev-1.14');
     assert.equal(configValues.modelRoles.smol, 'litellm/gpt-6-luna');
