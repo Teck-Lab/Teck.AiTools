@@ -2,7 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { assertTeckCloud, clearCoverage, recordCoverage } from './extensions/lib/teck-cloud-coverage.mjs';
+import { assertTeckCloud, clearCoverage, prepareProofDirectory, recordCoverage } from './extensions/lib/teck-cloud-coverage.mjs';
 
 const [checkout, branch, option] = process.argv.slice(2);
 if (!checkout || !branch || (option && option !== '--web')) {
@@ -12,6 +12,7 @@ if (!checkout || !branch || (option && option !== '--web')) {
 const root = assertTeckCloud(resolve(checkout));
 const expectedNode = readFileSync(resolve(root, '.node-version'), 'utf8').trim();
 if (process.version !== `v${expectedNode}`) throw Error(`Teck.Cloud requires Node ${expectedNode}; found ${process.version}`);
+console.log(`Coverage receipt directory for ${branch}: ${prepareProofDirectory()}`);
 clearCoverage(branch);
 const run = (command, args) => {
   const result = spawnSync(command, args, { cwd: root, stdio: 'inherit', timeout: 30 * 60_000 });

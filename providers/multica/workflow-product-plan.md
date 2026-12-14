@@ -1,3 +1,5 @@
+For a sync, identify source, target, intended paths, conflict decisions and existing checks. Preserve inherited behavior. A reviewer suggestion alone cannot authorize an amendment. Keep optional improvements outside the approved plan.
+
 Teck.Cloud test selection
 In OpenSpec, map each acceptance criterion to an existing or missing test and the smallest boundary that exposes the failure. Justify browser or cluster coverage by the gap below it. Use integration/<issue>-<slug> for new parent branches. Check docs/ci.md on the actual revision and distinguish child checks from final PR checks. Flag coverage impact and structural refactors before implementation.
 

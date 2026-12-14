@@ -9,7 +9,8 @@ RUN npm install --global --prefix /opt/paseo-bun --no-audit --no-fund bun@1.4.4 
     && mkdir -p /out/usr/local/bin \
     && ln -s /opt/paseo-bun/bin/bun /out/usr/local/bin/bun \
     && ln -s /opt/paseo-bun/bin/bunx /out/usr/local/bin/bunx \
-    && ln -s /opt/paseo-omp/bin/omp /out/usr/local/bin/omp
+    && printf '%s\n' '#!/bin/sh' 'exec /opt/paseo-bun/bin/bun /opt/paseo-omp/bin/omp "$@"' > /out/usr/local/bin/omp \
+    && chmod 0755 /out/usr/local/bin/omp
 RUN npm install --global --prefix /opt/teck-claude --no-audit --no-fund --include=optional @anthropic-ai/claude-code@2.1.330 \
     && npm install --global --prefix /opt/teck-mcp-debugger --no-audit --no-fund --omit=optional @debugmcp/mcp-debugger@0.26.0 \
     && test -s /opt/teck-claude/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe \
@@ -20,7 +21,7 @@ COPY claude-marketplace/ /opt/teck-claude-marketplace/
 ENV PATH=/opt/paseo-omp/bin:/opt/teck-claude/bin:/opt/teck-mcp-debugger/bin:/usr/local/bin:/usr/bin:/bin
 RUN set -x; test "$(node --version)" = v24.18.0 \
     && test "$(bun --version)" = 1.4.4 \
-    && test "$(omp --version)" = omp/19.0.1 \
+    && test "$(/out/usr/local/bin/omp --version)" = omp/19.0.1 \
     && claude --version | grep -q '^2\.1\.330' \
     && test -x /opt/teck-mcp-debugger/bin/mcp-debugger \
     && claude plugin validate /opt/teck-claude-marketplace

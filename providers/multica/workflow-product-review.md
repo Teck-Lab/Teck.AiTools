@@ -1,3 +1,7 @@
+Keep the approved outcome fixed. A finding blocks delivery only if it demonstrates an introduced defect, prevents acceptance or violates a mandatory security, CI or repository requirement. Compare inherited findings with the source revision. Report other concerns once as advisory. Obtain explicit project-lead approval before expanding scope or reopening planning for additional work.
+
+For a sync, compare the selected paths against the specified source and target, check preservation of target-only changes and require the existing gates. Give each reviewer this same boundary. A possible issue with inherited code needs evidence of impact before it can block the sync. Do not prescribe new verification infrastructure.
+
 Teck.Cloud test evidence
 Review behavior against OpenSpec and the actual PR target and head. Check the planned required jobs. A skipped job cannot prove a behavior. Separate failures in application behavior from environment or test failures using logs. Require the smallest missing proof and do not demand a second run of a passing suite without a concrete reason.
 

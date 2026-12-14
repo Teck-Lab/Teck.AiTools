@@ -1,3 +1,9 @@
+Keep the approved outcome fixed. A finding blocks delivery only if it demonstrates an introduced defect, prevents acceptance or violates a mandatory security, CI or repository requirement. Compare inherited findings with the source revision. Report other concerns once as advisory. Obtain explicit project-lead approval before expanding scope or reopening planning for additional work.
+
+Count failed corrections for the same cause across the issue's runs, agents, comments and wakeups. Read the history before dispatch. One owner may retry once after a diagnosed change. After two failures stop dispatch, cancel redundant retry wakeups and record the evidence and decision needed once. Resume only on a material change or an explicit project-lead decision. A new run or owner does not reset the count.
+
+The assigned publisher uses the existing preflight and authorized Git or GitHub App route in the current session. Compare preflight and guard paths on a receipt error. Never fabricate proof. If a write is uncertain, read back its exact ref before any retry. Do not create probes, audit hooks, nested publisher sessions or CI verification infrastructure unless explicitly in scope. Send runtime faults to the runtime owner once, without a research handoff.
+
 Teck.Cloud test execution
 Run focused affected tests locally. Follow the installed publication preflight when present. On older kits use the checkout's test commands. Use --web only when supported for shared UI, styles, design tokens or Keycloak presentation files alone. Mixed and backend changes require the complete merged coverage baseline. For structural coverage drops, compare like-for-like reports and request explicit policy review instead of padding tests or lowering the baseline. Use the actual PR checks and retain the failing assertion and sanitized evidence on failure.
 
