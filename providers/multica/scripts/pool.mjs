@@ -9,8 +9,8 @@ export const sandboxNames = Object.freeze(['teck-multica-omp-1', 'teck-multica-o
 const GiB = 1024 ** 3;
 const publishedKit = /^ghcr\.io\/teck-lab\/teck-aitools-multica(?::[A-Za-z0-9_][A-Za-z0-9_.-]{0,127})?(?:@sha256:[a-f0-9]{64})?$/;
 
-function command(binary, args, { capture = false } = {}) {
-  return execFileSync(binary, args, { encoding: 'utf8', stdio: capture ? 'pipe' : 'inherit' }) ?? '';
+function command(binary, args, { capture = false, env } = {}) {
+  return execFileSync(binary, args, { encoding: 'utf8', stdio: capture ? 'pipe' : 'inherit', env }) ?? '';
 }
 
 export function validateConfig(config) {
@@ -96,7 +96,7 @@ export async function ensurePool(input, { run = command, root = defaultRoot, sta
         const args = ['create', '--no-progress', '--name', name, '--cpus', String(config.cpus), '--memory', config.memory, '--skills', 'off', '--env', `TECK_MULTICA_SANDBOX_NAME=${name}`, config.kitRef ?? join(staged, 'base'),
           ...(config.kitRef ? [] : kitNames.filter(kit => kit !== 'base').flatMap(kit => ['--kit', join(staged, kit)])),
           '--kit-arg', `appHost=${config.appHost}`, '--kit-arg', `serverHost=${config.serverHost}`];
-        run('sbx', args);
+        run('sbx', args, { env: { ...process.env, DOCKER_SANDBOXES_ROOT_SIZE: '100g' } });
         const created = inventory(run).find(row => row.name === name);
         if (!created) throw Error(`${name} create returned without an inventory identity`);
         state = { ...state, sandboxId: created.id, phase: 'created' };

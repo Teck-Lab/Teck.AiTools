@@ -55,14 +55,22 @@ test('ensure reuses both owned sandboxes without creating or building', () => wi
 }));
 
 test('first use creates exactly two fixed sandboxes from shared kits and records ownership', () => withTemporaryDirectory(async root => {
-  const rows = [{ name: 'sbx-kit-builder', id: 'builder-1', agent: 'sbx-kit-builder' }];
+  const rows = [];
   const calls = [];
-  const run = (binary, args) => {
+  const run = (binary, args, options) => {
     assert.equal(binary, 'sbx');
+    const builder = args.includes('sbx-kit-builder');
+    if (args[0] !== 'create' || builder) assert.equal(options?.env?.DOCKER_SANDBOXES_ROOT_SIZE, undefined);
+    if (args[0] === 'create' && builder) {
+      rows.push({ name: 'sbx-kit-builder', id: 'builder-1', agent: 'sbx-kit-builder' });
+      return '';
+    }
     calls.push(args);
     if (args[0] === 'ls') return JSON.stringify(rows);
     if (args[0] === 'exec' && args.includes('df')) return 'Size Avail\n53687091200 32212254720\n';
     if (args[0] === 'create') {
+      assert.equal(options.env.DOCKER_SANDBOXES_ROOT_SIZE, '100g');
+      assert.equal(options.env.DOCKER_SANDBOXES_DOCKER_SIZE, process.env.DOCKER_SANDBOXES_DOCKER_SIZE);
       const name = args[args.indexOf('--name') + 1];
       rows.push({ name, id: `sbx-${rows.length}` });
     }
@@ -92,8 +100,9 @@ test('published kit creates and reuses sandboxes without local kit sources or bu
   const { ensurePool: ensureStandalone } = await import(pathToFileURL(standalone));
   const rows = [];
   const calls = [];
-  const run = (binary, args) => {
+  const run = (binary, args, options) => {
     assert.equal(binary, 'sbx');
+    assert.equal(options?.env?.DOCKER_SANDBOXES_ROOT_SIZE, args[0] === 'create' ? '100g' : undefined);
     calls.push(args);
     if (args[0] === 'ls') return JSON.stringify(rows);
     if (args[0] === 'create') rows.push({ name: args[args.indexOf('--name') + 1], id: `remote-${rows.length + 1}` });
