@@ -28,12 +28,13 @@ Multica agent settings or workflows.
 | Frontend agent | `aspire`, `aspire-orchestration`, `aspire-monitoring`, `aspire-terminals`, `building-admin-dashboard-customizations`, `building-storefronts`, `next-*`, `nx-*`, `storefront-best-practices`, `ui-*`, `unslop`, `vercel-react-*` |
 | Anders Hejlsberg | `aspire*`, `building-with-medusa`, `cms-migration`, `crap-score`, `dotnet-*`, `keycloak-*`, `nx-*`, `optimizing-ef-core-queries`, `payload` |
 
-The named OMP agents are packaged in `runtime/omp/agents/`. Routine bounded
-frontend and backend implementation goes to `frontend-implementer` or
-`backend-implementer` on Sol 6.2. An OpenSpec task with a concrete senior risk
-goes to `senior-implementer` on Astra 6.3. Brunel uses the read-only
-`architecture-analyst` on Astra 6.3 for material architecture decisions before
-Plan Review. Generic `task` stays on DeepSeek/Luna for small bounded work.
+Set the generalist, backend and frontend owners in both Multica runtimes to
+`litellm/deepseek-v4.1-flash` with `max` thinking. Generic `task` uses DeepSeek
+max for routine work. LiteLLM handles fallback to Luna. For complex changes in
+any domain, including platform and CI/CD, use `implementer` on Sol 6.2 high. For high-risk
+slices marked senior in the plan use `senior-implementer` on Astra 6.3 high.
+Brunel uses the read-only `architecture-analyst` on Astra 6.3 high before Plan
+Review for material architecture decisions.
 The helpers have explicit tool lists without Multica or GitHub MCP access and
 cannot delegate further. The primary Multica agent retains integration, issue
 actions, and publication. Every writing helper uses `isolated: true` and
