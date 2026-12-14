@@ -75,7 +75,7 @@ test('Multica kit routes LiteLLM through Docker-managed credentials and stages r
       assert.ok(manifest.provenance.some(row => row.destination === `multica/skills/${path}` &&
         row.source === `shared/runtime/omp/skills/${path}`), path);
     }
-    for (const path of ['multica/WATCHDOG.md', 'multica/WATCHDOG.yml', 'multica/agents/quality-reviewer.md', 'multica/agents/backend-implementer.md', 'multica/agents/frontend-implementer.md', 'multica/agents/senior-implementer.md', 'multica/agents/architecture-analyst.md']) {
+    for (const path of ['multica/WATCHDOG.md', 'multica/WATCHDOG.yml', 'multica/agents/quality-reviewer.md', 'multica/agents/implementer.md', 'multica/agents/senior-implementer.md', 'multica/agents/architecture-analyst.md']) {
       assert.ok(manifest.provenance.some(row => row.destination === path && row.source.startsWith('provider/runtime/omp/')), path);
     }
     for (const path of ['multica/coverage-preflight.mjs', 'multica/extensions/teck-cloud-coverage.mjs', 'multica/extensions/lib/teck-cloud-coverage.mjs']) {
@@ -217,14 +217,16 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.equal(configValues.modelRoles.advisor, 'litellm/gpt-6.2-sol');
     assert.equal(configValues.modelRoles.task, 'litellm/deepseek-v4.1-flash:max');
     for (const [agent, model] of [
-      ['backend-implementer', 'litellm/gpt-6.2-sol'],
-      ['frontend-implementer', 'litellm/gpt-6.2-sol'],
+      ['implementer', 'litellm/gpt-6.2-sol'],
       ['senior-implementer', 'litellm/gpt-6.3-astra'],
     ]) {
       const source = readFileSync(join(root, 'kits', 'multica', 'agents', agent + '.md'), 'utf8');
       const definition = YAML.parse(source.split(/^---\r?$/m)[1]);
+      assert.equal(definition.name, agent);
       assert.equal(definition.model, model, agent);
       assert.equal(definition['thinking-level'], 'high', agent);
+      assert.deepEqual(definition.spawns, [], agent);
+      assert.equal(definition.advisor, false, agent);
     }
     assert.equal(configValues.modelRoles.designer, 'litellm/deepseek-v4.1-flash:max');
     assert.equal(configValues.modelRoles.judge, 'litellm/jev-1.14');

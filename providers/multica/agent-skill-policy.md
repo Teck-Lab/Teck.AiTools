@@ -30,8 +30,8 @@ Multica agent settings or workflows.
 
 Set the generalist, backend and frontend owners in both Multica runtimes to
 `litellm/deepseek-v4.1-flash` with `max` thinking. Generic `task` uses DeepSeek
-max for routine work. LiteLLM handles fallback to Luna. For complex changes use
-`frontend-implementer` or `backend-implementer` on Sol 6.2 high. For high-risk
+max for routine work. LiteLLM handles fallback to Luna. For complex changes in
+any domain, including platform and CI/CD, use `implementer` on Sol 6.2 high. For high-risk
 slices marked senior in the plan use `senior-implementer` on Astra 6.3 high.
 Brunel uses the read-only `architecture-analyst` on Astra 6.3 high before Plan
 Review for material architecture decisions.
