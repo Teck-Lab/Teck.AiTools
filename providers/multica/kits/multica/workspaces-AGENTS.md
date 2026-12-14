@@ -1,5 +1,9 @@
 # Multica-managed checkouts
 
+The assigned publisher uses the existing preflight and authorized Git or GitHub App route in the current session. Compare preflight and guard paths on a receipt error. Never fabricate proof. If a write is uncertain, read back its exact ref before any retry. Do not create probes, audit hooks, nested publisher sessions or CI verification infrastructure unless explicitly in scope. Send runtime faults to the runtime owner once, without a research handoff.
+
+Check signatures where required for the exact revision. For an integration squash, read the landing SHA through the assigned Github MCP. Prefer GitHub's verification verdict. If omitted, verify the fetched commit with `verify-github-landing <checkout> <full-sha>` where local cryptographic proof is permitted. A negative verdict, missing required GitHub verdict or failed verification stops delivery. Never substitute author attribution or demand a future landing signature on an unsigned-permitted child.
+
 The generic Git publication examples in `/home/agent/AGENTS.md` do not apply to work under this directory.
 
 - Fetch or refresh code with `multica repo checkout <repository-url>` from the assigned issue workdir. The local Multica daemon performs the Git fetch; the Multica server does not relay repository contents.

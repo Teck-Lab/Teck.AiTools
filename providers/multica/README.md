@@ -147,3 +147,9 @@ The local source build of the full devtools/browser/Kubernetes kit needs substan
 The GitHub Actions release builds each component from `scripts/kit-source.mjs` in CI, records its GHCR digest, and uses `scripts/oci-release.mjs set --tag sha-<commit> --receipts <directory> --out <file>` to generate a digest-pinned v3 kit set. The set exposes `appHost` and `serverHost` so the network policy matches the self-hosted Multica domain supplied to `pool.mjs`.
 
 References: [Docker Sandboxes kits](https://docs.docker.com/ai/sandboxes/kits/), [Multica daemon](https://multica.ai/docs/daemon-runtimes), [Multica self-hosting](https://multica.ai/docs/self-host-quickstart), [official OMP support](https://multica.ai/docs/install-agent-runtime).
+
+## Publication troubleshooting
+
+The Multica launcher at `/usr/local/bin/omp` uses its bundled Bun. A repository can keep its own Bun first on PATH for project commands. Preflight prints the private receipt directory before running checks. Compare it with the path in any missing-receipt error. Set overrides at session startup and use the same absolute directory for both processes. For a payload mismatch, compare the proposed bytes with the tested files before considering another test run.
+
+For a GitHub squash, first read back the exact landing SHA through the assigned MCP. If the response omits signature metadata and local verification is acceptable, run `verify-github-landing <checkout> <full-sha>` after fetching the landing. It checks the commit against the [GitHub web-flow public key](https://github.com/web-flow.gpg) in a temporary GPG home. It cannot certify a GitHub account-level verdict or verify developer signing keys. If GitHub rotates its key, independently confirm its fingerprint before updating both `web-flow.asc` and the verifier. Never override a negative GitHub verdict.

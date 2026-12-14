@@ -25,7 +25,7 @@ test('Teck.Cloud MCP source publication requires current branch and matching loc
     writeFileSync(join(root, '.artifacts', 'coverage', 'summary.json'), baseline);
     const branch = 'agent/backend/teccl-12-orders';
     const call = { owner: 'Teck-Lab', repo: 'Teck.Cloud', branch, files: [{ path: 'src/Orders.cs', content: readFileSync(source, 'utf8') }] };
-    assert.match(checkPublication('mcp__github_push_files', call), /fresh coverage preflight/);
+    assert.match(checkPublication('mcp__github_push_files', call), /Missing receipt.*proofs/);
     let hook;
     teckCloudCoverageGate({ on(name, callback) { if (name === 'tool_call') hook = callback; } });
     const event = { toolName: 'write', input: { path: 'xd://mcp__github_push_files', content: JSON.stringify(call) } };
@@ -33,10 +33,16 @@ test('Teck.Cloud MCP source publication requires current branch and matching loc
     recordCoverage(root, branch);
     assert.equal(checkPublication('mcp__github_push_files', call), null);
     assert.equal(hook(event), undefined);
+    process.env.TECK_CLOUD_COVERAGE_PROOFS_DIR = join(scratch, 'other-session');
+    assert.match(hook(event).reason, /Missing receipt.*other-session/);
+    process.env.TECK_CLOUD_COVERAGE_PROOFS_DIR = 'relative';
+    assert.match(hook(event).reason, /absolute path/);
+    process.env.TECK_CLOUD_COVERAGE_PROOFS_DIR = join(scratch, 'proofs');
+    assert.equal(hook(event), undefined);
     assert.equal(checkPublication('mcp__github_push_files', { ...call, branch: 'agent/backend/other' })?.includes('preflight'), true);
-    assert.match(checkPublication('mcp__github_push_files', { ...call, files: [{ ...call.files[0], content: 'untested change' }] }), /preflight/);
+    assert.match(checkPublication('mcp__github_push_files', { ...call, files: [{ ...call.files[0], content: 'untested change' }] }), /payload differs/);
     writeFileSync(source, 'public class Orders { public int Id { get; set; } }\n');
-    assert.match(checkPublication('mcp__github_push_files', { ...call, files: [{ path: 'src/Orders.cs', content: readFileSync(source, 'utf8') }] }), /preflight/);
+    assert.match(checkPublication('mcp__github_push_files', { ...call, files: [{ path: 'src/Orders.cs', content: readFileSync(source, 'utf8') }] }), /inputs changed/);
     assert.equal(checkPublication('mcp__github_push_files', { ...call, files: [{ path: 'docs/coverage.md', content: 'docs' }] }), null);
     assert.equal(checkPublication('mcp__github_push_files', { ...call, repo: 'Other.Repo' }), null);
     const uiPath = 'src/packages/ui/button.tsx';

@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { accessSync, constants, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { isAbsolute, join, resolve, sep } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
@@ -14,7 +14,22 @@ const publicationTools = new Set([
 const coverageInput = /^(?:src\/|tests\/|tools\/(?:coverage(?:-lib|-cache)?|ci-scope)\.mjs$|tools\/coverage-baseline\.json$|\.github\/workflows\/ci\.yml$|(?:package\.json|bun\.lock|global\.json|Directory\.(?:Build\.props|Packages\.props)|Teck\.Cloud\.slnx|nx\.json|nuget\.config)$)/;
 const webInput = /^src\/(?:apps\/keycloak-theme\/(?:src\/|public\/|tailwind\.)|packages\/(?:ui|styles|design-tokens)\/)/;
 
-export const proofDirectory = () => process.env.TECK_CLOUD_COVERAGE_PROOFS_DIR ?? join(homedir(), '.cache', 'teck-cloud-coverage');
+export function proofDirectory() {
+  const dir = process.env.TECK_CLOUD_COVERAGE_PROOFS_DIR ?? join(homedir(), '.cache', 'teck-cloud-coverage');
+  if (!isAbsolute(dir)) throw Error('TECK_CLOUD_COVERAGE_PROOFS_DIR must be an absolute path');
+  return dir;
+}
+
+export function prepareProofDirectory() {
+  const dir = proofDirectory();
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const stat = lstatSync(dir);
+  if (!stat.isDirectory() || (process.platform !== 'win32' && (stat.uid !== process.getuid() || (stat.mode & 0o077)))) {
+    throw Error(`Coverage receipt directory must be private and owned by the current user: ${dir}`);
+  }
+  accessSync(dir, constants.R_OK | constants.W_OK | constants.X_OK);
+  return dir;
+}
 const proofPath = branch => join(proofDirectory(), `${createHash('sha256').update(branch).digest('hex')}.json`);
 const git = (root, args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
 
@@ -55,7 +70,7 @@ export function recordCoverage(root, branch, mode = 'full') {
     if (!isDeepStrictEqual(summary, baseline)) throw Error('Coverage summary differs from the committed baseline');
   } else if (mode !== 'web') throw Error('Unknown verification mode');
   const proof = { repository, branch, root, mode, fingerprint: fingerprint(root) };
-  mkdirSync(proofDirectory(), { recursive: true, mode: 0o700 });
+  prepareProofDirectory();
   writeFileSync(proofPath(branch), `${JSON.stringify(proof)}\n`, { mode: 0o600 });
   return proof;
 }
@@ -83,17 +98,30 @@ export function checkPublication(tool, input) {
   const branch = input.branch;
   const webOnly = files.every(file => typeof file?.path === 'string' && !file.path.split('/').includes('..') &&
     (webInput.test(file.path) || /^(?:docs|openspec)\//.test(file.path)) && !file.path.includes('\\'));
-  const reason = 'Teck.Cloud publication requires a fresh coverage preflight for this branch. Run node /usr/local/share/teck-multica/coverage-preflight.mjs <checkout> <branch>' + (webOnly ? ' --web' : '') + ', fix regressions, then retry the GitHub MCP call.';
-  if (typeof branch !== 'string' || !branch) return reason;
+  const reason = detail => 'Teck.Cloud coverage preflight blocked publication. ' + detail;
+  if (typeof branch !== 'string' || !branch) return reason('Specify the target branch.');
+  let directory;
   try {
-    const proof = JSON.parse(readFileSync(proofPath(branch), 'utf8'));
-    if (proof.repository !== repository || proof.branch !== branch) return reason;
-    if (proof.mode !== 'full' && !(webOnly && proof.mode === 'web')) return reason;
+    directory = prepareProofDirectory();
+  } catch (error) {
+    return reason(error.message);
+  }
+  let proof;
+  try {
+    proof = JSON.parse(readFileSync(proofPath(branch), 'utf8'));
+  } catch (error) {
+    const problem = error.code === 'ENOENT' ? 'Missing receipt' : 'Unreadable receipt';
+    return reason(`${problem} in ${directory}. Compare the branch and startup directory with the preflight output before rerunning.`);
+  }
+  if (proof?.repository !== repository || proof.branch !== branch) return reason('Receipt repository or branch mismatch.');
+  if (proof.mode !== 'full' && !(webOnly && proof.mode === 'web')) return reason('These paths require full coverage.');
+  try {
     const root = assertTeckCloud(proof.root);
-    if (fingerprint(root) !== proof.fingerprint || !localContentMatches(root, tool, input)) return reason;
+    if (fingerprint(root) !== proof.fingerprint) return reason('Coverage inputs changed. Run a fresh coverage preflight on the final checkout.');
+    if (!localContentMatches(root, tool, input)) return reason('Publication payload differs from the tested files. Compare paths and bytes before sending.');
     return null;
-  } catch {
-    return reason;
+  } catch (error) {
+    return reason(`Cannot validate the tested checkout (${error.code ?? 'invalid checkout or input'}). Check its location, origin and file access.`);
   }
 }
 
