@@ -78,10 +78,10 @@ export function stageKitSources({ destination, sharedRoot = shared, providerRoot
       .replace(match[0], `task:${nl}  agentModelOverrides:${nl}    reviewer: litellm/gpt-6.2-sol${nl}    security-reviewer: litellm/gpt-6.2-sol${nl}  eager: preferred${nl}  isolation:${nl}    enabled: true`)
       .replace('    omniroute: 4', '    litellm: 4');
     // OMP matches the first rule and '*' includes whitespace. Reject extra refspecs and flags first.
-    const childPush = 'git push origin HEAD:refs/heads/agent/*';
+    // Let Git report structured results directly, without a shell pipeline or redirection.
+    const childPushes = ['git push', 'git push --porcelain'].map(cmd => `${cmd} origin HEAD:refs/heads/agent/*`);
     const patterns = [
-      [`${childPush} *`, 'deny'],
-      [childPush, 'allow'],
+      ...childPushes.flatMap(push => [[`${push} *`, 'deny'], [push, 'allow']]),
       ...['git push*', 'git -C * push*', 'git -c * push*', 'rtk git push*',
         'gh *', 'rtk gh *', 'rtk run*', 'rtk bypass*', 'rtk proxy*'].map(pattern => [pattern, 'deny']),
     ];
