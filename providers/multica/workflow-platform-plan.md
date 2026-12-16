@@ -7,3 +7,5 @@ For a sync, identify source, target, intended paths, conflict decisions and exis
 Use the simplest sufficient verification for each criterion. Reuse existing checks and distinguish temporary evidence from permanent regression coverage. Justify new test infrastructure only where a specific gap warrants its ongoing cost.
 
 Before approval, name the owner, environment, dependencies and available fixtures for each live check. Put acceptance that requires multiple children on the assembled parent before its final merge. Keep child-local checks and required CI on each PR. Preserve explicit child and direct-to-main gates unless the project lead approves a change.
+
+Separate dependencies for preparation, testing and publication. Name the exact prerequisite for each. Keep independent work moving on its approved branch. A held sibling or pending merge alone does not require another planning cycle. Preserve explicit sequencing, review and branch rules.
