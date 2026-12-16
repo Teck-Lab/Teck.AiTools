@@ -62,9 +62,9 @@ capabilities:
         - command: multica config set app_url "https://${{ kit.args.appHost }}" && multica config set server_url "https://${{ kit.args.serverHost }}"
           user: agent
           description: Configure the self-hosted Multica server before the first login.
-        - command: install -d -o agent -g agent -m 700 /home/agent/.omp/agent/extensions && install -o agent -g agent -m 600 /usr/local/share/teck-multica/extensions/hide-secret-scanning-values.js /home/agent/.omp/agent/extensions/hide-secret-scanning-values.js
+        - command: install -d -o agent -g agent -m 700 /home/agent/.omp/agent/extensions && install -o agent -g agent -m 600 /usr/local/share/teck-multica/extensions/hide-secret-scanning-values.js /home/agent/.omp/agent/extensions/hide-secret-scanning-values.js && install -o agent -g agent -m 600 /usr/local/share/teck-multica/extensions/protect-credentials.js /home/agent/.omp/agent/extensions/protect-credentials.js
           user: "0"
-          description: Redact matched secret values in OMP GitHub alert reads.
+          description: Protect MCP connection files and mask credentials and GitHub secret scanning values.
         - command: install -d -o agent -g agent -m 700 /home/agent/.local/share/agent-office && cp -R /usr/local/share/teck-multica/agent-office/omp /home/agent/.local/share/agent-office/ && chown -R agent:agent /home/agent/.local/share/agent-office/omp
           user: "0"
           description: Install the Agent Office OMP observer bundle at the agents' existing extension path.

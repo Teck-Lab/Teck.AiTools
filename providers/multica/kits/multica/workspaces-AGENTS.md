@@ -1,5 +1,9 @@
 # Multica-managed checkouts
 
+Use the assigned MCP tool catalog and schemas for discovery. Never inspect MCP connection files, dump credentials or print the process environment. For push identity, use the authorized GitHub activity tool if available. If absent, report the missing capability once to Coordination without exposing configuration or guessing the actor. A blocked read alone is not credential exposure.
+
+Regenerating stale tracked clients during reconciliation is in scope when the approved target already contains the inputs and the existing generator is unchanged. For Teck.Cloud run `bun run generate:commerce-api`, verify the diff is confined to the expected Storefront and Admin Commerce `api.generated.ts` outputs, rerun generation to confirm stability and rerun affected checks and publication preflight. No new planning or human approval for this alone. Preserve unrelated edits. Stop for unexpected outputs, contract or generator changes, or a required behavior decision.
+
 The assigned publisher uses the existing preflight and authorized Git or GitHub App route in the current session. Compare preflight and guard paths on a receipt error. Never fabricate proof. If a write is uncertain, read back its exact ref before any retry. Do not create probes, audit hooks, nested publisher sessions or CI verification infrastructure unless explicitly in scope. Send runtime faults to the runtime owner once, without a research handoff.
 
 The generic Git publication examples in `/home/agent/AGENTS.md` do not apply to work under this directory.

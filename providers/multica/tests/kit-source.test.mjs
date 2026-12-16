@@ -237,6 +237,9 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.equal(configValues.git.enabled, true);
     assert.equal(configValues.commit.enabled, true);
     assert.equal(configValues.bash.gitGuard, false);
+    assert.equal(configValues.secrets.enabled, true);
+    assert.ok(manifest.provenance.some(row => row.destination === 'multica/extensions/protect-credentials.js'));
+    assert.match(lifecycle.config.install[11].command, /extensions\/protect-credentials\.js/);
     const { patterns } = configValues.bash;
     for (const [index, command] of ['git push', 'git push --porcelain'].entries()) {
       const target = `${command} origin HEAD:refs/heads/agent/*`;
