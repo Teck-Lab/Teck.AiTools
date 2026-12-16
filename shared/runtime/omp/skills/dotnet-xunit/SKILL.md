@@ -11,7 +11,7 @@ xUnit v3 testing framework features for .NET. Covers `[Fact]` and `[Theory]` att
 
 **Out of scope:** Follow the repository's existing conventions for test project scaffolding and test type selection. Use [dotnet-integration-testing](../dotnet-integration-testing/SKILL.md) for WebApplicationFactory, Testcontainers, and Aspire application tests.
 
-**Prerequisites:** Inspect the existing test project, target framework, and package pins before choosing xUnit v3 APIs. Preserve the repository's assertion and mocking conventions.
+**Prerequisites:** Inspect the existing test project, target framework, and package pins before choosing xUnit v3 APIs. Preserve the repository's assertion conventions and choose the smallest test that observes the real contract. Test pure logic without infrastructure; use real dependencies when claiming durable writes, messaging, authorization, tenant isolation, or replication. Test doubles cannot establish those guarantees.
 
 Cross-reference: [dotnet-integration-testing](../dotnet-integration-testing/SKILL.md) for combining xUnit with WebApplicationFactory, Testcontainers, and Aspire.
 
@@ -165,7 +165,9 @@ public void Convert_KnownPairs_ReturnsExpectedRate(
 
 ## Fixtures: Shared Setup and Teardown
 
-Fixtures provide shared, expensive resources across tests while maintaining test isolation.
+Reuse existing fixtures and xUnit's async lifecycle before adding a custom harness. Share expensive startup only when each test's state stays isolated. For durable writes, assert committed state from a fresh connection, not a tracked object or startup signal.
+
+For replica claims, corroborate committed or replayed state with an independent connection to a real standby or replica. A direct connection proves stored state, not service routing, projection behavior, or whether a read fell back to the primary. Assert no primary fallback, stale reads while replay is paused, and tenant scope through the configured service read path.
 
 ### `IClassFixture<T>` -- Shared Per Test Class
 
@@ -362,7 +364,7 @@ public class DiagnosticTests
     }
 
     [Fact]
-    public async Task ProcessBatch_LargeDataset_CompletesWithinTimeout()
+    public async Task ProcessBatch_ReturnsOneResultPerInput()
     {
         var sw = Stopwatch.StartNew();
 
@@ -370,7 +372,7 @@ public class DiagnosticTests
 
         sw.Stop();
         _output.WriteLine($"Processed {result.Count} items in {sw.ElapsedMilliseconds}ms");
-        Assert.True(sw.Elapsed < TimeSpan.FromSeconds(5));
+        Assert.Equal(largeDataset.Count, result.Count);
     }
 }
 ```
@@ -490,15 +492,10 @@ The `xunit.analyzers` package (included with xUnit v3) catches common test autho
 | `xUnit2013` | Do not use equality check to check collection size | Warning |
 | `xUnit2017` | Do not use `Contains()` to check if value exists in a set | Warning |
 
-### Suppressing Specific Rules
-
-In `.editorconfig` for test projects:
-
-```ini
-[tests/**.cs]
-# Allow skipped tests during development
-dotnet_diagnostic.xUnit1004.severity = suggestion
-```
+Do not skip cases, weaken observable assertions, or narrow required tests or
+coverage to hit a runtime target. Use elapsed time to diagnose slow tests, not
+as a timing-only gate. A focused rerun is useful feedback, not a substitute for
+the required suite.
 
 ---
 

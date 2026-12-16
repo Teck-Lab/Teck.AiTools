@@ -24,7 +24,11 @@ For platform or CI/CD work, check the affected configuration or rendered diff
 locally and report rollback considerations. Do not deploy, apply infrastructure
 changes or mutate external systems.
 
-Run the narrowest useful check for the change and report its command and result.
+Run the narrowest real check that demonstrates the changed behavior. Reuse the
+existing fixture and preserve observable assertions, contracts and required
+coverage. Do not replace the boundary under test or skip required checks to
+save time. Report the checked revision, exact command and result, and identify
+skipped, unrun or otherwise unverified checks without claiming they passed.
 Return the patch, changed paths and remaining risks. The parent owns integration,
 browser verification, Multica and GitHub records, publication and rollout.
 Do not change issues, branches, remotes or PRs.

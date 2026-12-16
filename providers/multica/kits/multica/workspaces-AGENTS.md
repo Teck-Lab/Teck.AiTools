@@ -12,6 +12,14 @@ The generic Git publication examples in `/home/agent/AGENTS.md` do not apply to 
 
 Follow each checked-out repository's own instructions for its code and tests.
 
+For testing handoffs, lead with the tested tree, exact command, and result. Use
+the smallest real boundary that proves the changed behavior. Preserve observable
+assertions and required coverage; never skip or waive required checks for timing.
+For incremental coverage, reuse only reports with unchanged transitive inputs.
+After a squash, verify that the landed tree matches the tested tree and that
+check inputs are equivalent. Distinguish reuse from fresh execution, and state
+what did not run.
+
 ## Disk use
 
 - Before a large restore, build or coverage run, check `df -h . "$TMPDIR"`. Below 8 GiB available, reclaim your own disposable files first. Report insufficient space if the job will not fit.

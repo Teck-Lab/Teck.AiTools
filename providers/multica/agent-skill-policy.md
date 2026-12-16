@@ -48,3 +48,10 @@ skills visible to a normal launched session when verifying a filter.
 The frontend owner uses Aspire to start the AppHost, wait for readiness, inspect
 logs and telemetry, and work with Aspire terminals. AppHost setup, resource
 wiring, migration, and deployment remain outside this frontend filter.
+
+When applying the available testing skills, use the smallest real boundary that
+proves the change; readiness is startup evidence only. Preserve observable
+assertions and required coverage, and do not skip or waive checks for timing.
+In helper handoffs, report the tested revision, exact command and result first;
+name unrun checks and verify the tested tree and equivalent inputs before
+claiming reused evidence.

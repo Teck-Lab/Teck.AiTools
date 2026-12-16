@@ -1,9 +1,9 @@
 # Aspire application E2E fixtures
 
 This reference belongs to assembled application E2E, including API-only journeys.
-New service integration tests use Testcontainers for dependencies and, where
-needed, WebApplicationFactory; do not start Aspire at that layer. Keep an existing
-repository harness intact unless a migration is part of the task.
+New service integration tests use Testcontainers for dependencies and an
+app-owned harness for HTTP where needed; do not start Aspire at that layer.
+Keep an existing repository harness intact unless a migration is part of the task.
 
 Aspire orchestrates processes and dependencies; it does not replace the test
 framework or browser driver. Inspect the project's SDK/package pins and existing
@@ -15,9 +15,16 @@ see [Nx, Bun and Aspire](../../browser-end-to-end-testing/references/nx-bun-aspi
 
 ## Choose the smallest useful environment
 
-- One service and real persistence: WebApplicationFactory plus a Testcontainers
-  database/broker is usually sufficient. Verify committed state using a fresh
-  connection/DbContext, not merely the entity still tracked by the request.
+- One service with persistence, messaging, cache, or authorization: use its
+  existing Testcontainers fixture with real PostgreSQL, RabbitMQ, Redis, or
+  Keycloak as applicable. Verify committed state via a fresh connection or
+  DbContext. For auth or tenancy claims, exercise the real identity and policy
+  and assert allowed and denied outcomes.
+- In-process HTTP application behavior: use FastEndpoints.Testing or
+  WebApplicationFactory with TestServer. This does not prove wire behavior.
+- Real wire or transport behavior: use a real listener (for example Kestrel)
+  and a network client when HTTP/2, gRPC trailers/status, TLS, or listener
+  behavior is part of the contract.
 - Assembled API E2E across services/gateway: a .NET-owned suite can use
   Aspire.Hosting.Testing to build and start the intended AppHost. Assert actual
   HTTP/message outcomes; do not replace the
@@ -30,6 +37,13 @@ see [Nx, Bun and Aspire](../../browser-end-to-end-testing/references/nx-bun-aspi
   Kubernetes resources, CNPG reconciliation, Istio or gateway manifests.
   Aspire can also own the cluster through its optional
   [KIND testing integration](aspire-kind-testing.md).
+  Static manifest checks do not prove live CRDs or reconciliation.
+
+For replica claims, corroborate committed or replayed state with an independent
+connection to a real standby or replica. A direct connection proves stored
+state, not service routing, projection behavior, or whether a read fell back to
+the primary. Assert no primary fallback, stale reads while replay is paused,
+and tenant scope through the configured service read path.
 
 ## Fixture lifecycle
 
@@ -62,8 +76,11 @@ concurrency across workers to the sandbox's resources; unit tests can stay paral
 
 ## Evidence and scope
 
-Record candidate revision, selected AppHost, test command/counts, resource
-readiness and relevant failures. Use the repository's test and coverage targets.
+Record candidate revision, selected AppHost, test command/counts, observable
+outcomes and relevant failures. Readiness is startup evidence only. Preserve
+assertions and coverage; do not skip or narrow required checks for timing or
+add a timing-only gate. State which checks did not run. Keep tenant data,
+credentials and tokens out of shared logs, traces and artifacts.
 Coverage of the test harness does not establish coverage of
 out-of-process services; configure collection for those processes or report the
 limitation. MCP inspection is useful diagnosis, not a substitute for test assertions.
