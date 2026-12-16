@@ -7,6 +7,42 @@ import test from 'node:test';
 import { checkPublication, publicationCall, recordCoverage } from '../runtime/omp/extensions/lib/teck-cloud-coverage.mjs';
 import teckCloudCoverageGate from '../runtime/omp/extensions/teck-cloud-coverage.mjs';
 
+test('only the current task can snapshot ordinary files without a delivery receipt', () => {
+  const task = '01234567-89ab-cdef-0123-456789abcdef';
+  const previous = process.env.MULTICA_TASK_ID;
+  const previousDir = process.env.TECK_CLOUD_COVERAGE_PROOFS_DIR;
+  const dir = mkdtempSync(join(tmpdir(), 'teck-recovery-'));
+  const branch = `checkpoint/${task}`;
+  const file = { path: 'src/Orders.cs', content: 'work in progress' };
+  const call = { owner: 'Teck-Lab', repo: 'Teck.Cloud', branch, files: [file] };
+  const push = overrides => checkPublication('mcp__github_push_files', { ...call, ...overrides });
+  try {
+    process.env.TECK_CLOUD_COVERAGE_PROOFS_DIR = dir;
+    delete process.env.MULTICA_TASK_ID;
+    assert.match(push({}), /Recovery requires/);
+    process.env.MULTICA_TASK_ID = task;
+    assert.equal(push({}), null);
+    for (const target of ['main', 'integration/commerce', 'agent/backend/child']) {
+      assert.match(push({ branch: target }), /Missing receipt/);
+    }
+    for (const target of [branch + '/child', branch + '0', branch.slice(0, -1) + '0']) {
+      assert.match(push({ branch: target }), /Recovery requires/);
+    }
+    for (const path of ['.github/workflows/ci.yml', 'src/../other', 'src\\other', '/src/test']) {
+      assert.match(push({ files: [{ ...file, path }] }), /Recovery requires/);
+    }
+    assert.match(checkPublication('mcp__github_create_or_update_file', { ...call, ...file }), /Recovery requires/);
+    process.env.MULTICA_TASK_ID = '../main';
+    assert.match(push({ branch: 'checkpoint/../main' }), /Recovery requires/);
+  } finally {
+    if (previous === undefined) delete process.env.MULTICA_TASK_ID;
+    else process.env.MULTICA_TASK_ID = previous;
+    if (previousDir === undefined) delete process.env.TECK_CLOUD_COVERAGE_PROOFS_DIR;
+    else process.env.TECK_CLOUD_COVERAGE_PROOFS_DIR = previousDir;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('Teck.Cloud MCP source publication requires current branch and matching local files', () => {
   const scratch = mkdtempSync(join(tmpdir(), 'teck-cloud-coverage-gate-'));
   const root = join(scratch, 'Teck.Cloud');

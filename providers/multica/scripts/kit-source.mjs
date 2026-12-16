@@ -59,7 +59,7 @@ export function stageKitSources({ destination, sharedRoot = shared, providerRoot
     const match = text.match(/^task:(\r?\n)  isolation:\r?\n    enabled: false$/m);
     if (!match || text.match(/^task:(\r?\n)  isolation:/gm)?.length !== 1) throw Error('Shared OMP task settings changed; review Multica task isolation');
     const nl = match[1];
-    if (/^(?:git|commit|bash):/m.test(text)) throw Error('Shared OMP Git or bash settings changed; review Multica Git policy');
+    if (/^(?:git|commit|bash|secrets):/m.test(text)) throw Error('Shared OMP Git, secrets or bash settings changed; review Multica Git policy');
     const models = {
       'teck-orchestrator': 'gpt-6.2-sol',
       'teck-advisor': 'gpt-6.2-sol',
@@ -86,7 +86,7 @@ export function stageKitSources({ destination, sharedRoot = shared, providerRoot
         'gh *', 'rtk gh *', 'rtk run*', 'rtk bypass*', 'rtk proxy*'].map(pattern => [pattern, 'deny']),
     ];
     const rules = patterns.map(([pattern, approval]) => `    - match: "${pattern}"${nl}      approval: ${approval}`);
-    return [config.trimEnd(), 'git:', '  enabled: true', 'commit:', '  enabled: true',
+    return [config.trimEnd(), 'secrets:', '  enabled: "on"', 'git:', '  enabled: true', 'commit:', '  enabled: true',
       'bash:', '  gitGuard: false', '  patterns:', ...rules, ''].join(nl);
   });
   for (const file of ['WATCHDOG.md', 'WATCHDOG.yml']) copy(providerRoot, `runtime/omp/${file}`, `multica/${file}`);

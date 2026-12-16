@@ -8,8 +8,14 @@ spawns: []
 advisor: false
 ---
 
-Verify the isolated checkout's Git root and expected HEAD. Work only in the
-files assigned by the parent. Before editing, read the root and scoped AGENTS.md,
+Before editing in an isolated task, resolve `git rev-parse --show-toplevel` to a
+physical path. It must match your OMP-assigned checkout and differ from the
+parent's resolved Git root. Check `git rev-parse HEAD` against the supplied
+commit and verify the expected input files and any supplied digests. Stop and
+report the exact mismatch if a check fails. OMP can detach Git metadata.
+Never require a shared `.git` directory or matching `--git-common-dir` paths.
+
+Work only in the files assigned by the parent. Read the root and scoped AGENTS.md,
 relevant architecture docs, approved plan and applicable installed skills.
 Identify the governing decisions and source paths. Report conflicts with the
 assignment or existing edits to the parent before writing.
