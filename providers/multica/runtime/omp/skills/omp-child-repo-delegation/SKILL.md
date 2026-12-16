@@ -11,4 +11,15 @@ Use this skill when a Multica task starts OMP outside the Git checkout and the w
 2. Keep the existing session as integration owner. Start a separate headless session with `omp --cwd "$repo_root" -p --wait-async --max-time 5m`, passing it the already-scoped helper tasks. Give writing helpers nonoverlapping file ownership and set `isolated: true` on each task. The new session must start at `repo_root`; running `cd` through a shell tool in the original session is insufficient.
 3. Have the original session inspect the returned patches and integrate them against the expected checkout and commit. If OMP cannot create an isolated workspace or capture a patch, report the exact error and preserve the evidence. Do not switch to shared writes or retry in a loop.
 
+## Subagent checkout verification
+
+Pass the parent Git root, expected commit, input files and any supplied digests to each isolated subagent. Include these checks in the task prompt.
+
+Before editing in an isolated task, resolve `git rev-parse --show-toplevel` to a
+physical path. It must match your OMP-assigned checkout and differ from the
+parent's resolved Git root. Check `git rev-parse HEAD` against the supplied
+commit and verify the expected input files and any supplied digests. Stop and
+report the exact mismatch if a check fails. OMP can detach Git metadata.
+Never require a shared `.git` directory or matching `--git-common-dir` paths.
+
 Keep concurrency at `32`, `autoParallel` off and the configured isolation backend unchanged (`auto` in the local sandbox, `rcopy` on the remote Docker worker). Do not add a static `--cwd` argument to Multica agents or change the daemon or delegation policy.

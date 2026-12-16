@@ -21,12 +21,12 @@ Multica agent settings or workflows.
 | Agent | Additional OMP skill patterns |
 | --- | --- |
 | Columbo | None; coordinates and routes domain work. |
-| Curie | `aspire*`, `building-*`, `cms-migration`, `crap-score`, `dotnet-*`, `keycloak-*`, `next-*`, `nx-*`, `optimizing-ef-core-queries`, `payload`, `storefront-best-practices`, `ui-*`, `vercel-react-*` |
+| Curie | `aspire*`, `building-*`, `cms-migration`, `crap-score`, `dotnet-*`, `csharp-wolverinefx`, `efcore-patterns`, `background-services`, `http-client-resilience`, `otel-dotnet`, `keycloak-*`, `next-*`, `nx-*`, `optimizing-ef-core-queries`, `payload`, `storefront-best-practices`, `ui-*`, `vercel-react-*` |
 | Lovelace | Curie's patterns plus `unslop`; handles general implementation. |
 | Hopper | Curie's patterns; reviews plans and changes across domains. |
 | Brunel | Curie's patterns; plans across domains. |
 | Frontend agent | `aspire`, `aspire-orchestration`, `aspire-monitoring`, `aspire-terminals`, `building-admin-dashboard-customizations`, `building-storefronts`, `next-*`, `nx-*`, `storefront-best-practices`, `ui-*`, `unslop`, `vercel-react-*` |
-| Anders Hejlsberg | `aspire*`, `building-with-medusa`, `cms-migration`, `crap-score`, `dotnet-*`, `keycloak-*`, `nx-*`, `optimizing-ef-core-queries`, `payload` |
+| Anders Hejlsberg | `aspire*`, `building-with-medusa`, `cms-migration`, `crap-score`, `dotnet-*`, `csharp-wolverinefx`, `efcore-patterns`, `background-services`, `http-client-resilience`, `otel-dotnet`, `keycloak-*`, `nx-*`, `optimizing-ef-core-queries`, `payload` |
 
 Set the generalist, backend and frontend owners in both Multica runtimes to
 `litellm/deepseek-v4.1-flash` with `max` thinking. Generic `task` uses DeepSeek
@@ -35,6 +35,8 @@ any domain, including platform and CI/CD, use `implementer` on Sol 6.2 high. For
 slices marked senior in the plan use `senior-implementer` on Astra 6.3 high.
 Brunel uses the read-only `architecture-analyst` on Astra 6.3 high before Plan
 Review for material architecture decisions.
+Use `--wait-async` for both planners without Plan YOLO. For substantive implementation planning, give the read-only implementation-planner (Astra 6.3 high) the scoped design, checkout revision and acceptance criteria. Integrate its grounded recommendations directly into tasks.md. Reuse unchanged findings for corrections. Keep architecture-analyst focused on material design risks. Neither subagent approves the plan.
+
 The helpers have explicit tool lists without Multica or GitHub MCP access and
 cannot delegate further. The primary Multica agent retains integration, issue
 actions, and publication. Every writing helper uses `isolated: true` and

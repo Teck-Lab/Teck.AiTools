@@ -9,6 +9,12 @@ Use this skill when a Multica issue benefits from a durable behavior specificati
 
 ## Planning
 
+Use normal OMP execution with --wait-async. Investigate before editing. Write only authorized planning artifacts and tracker records. Use the repository's OpenSpec schema and keep one technical plan in the change. Do not draft a second OMP plan or require a mode transition. Product implementation starts only after the configured review and approval.
+
+For substantive implementation planning, give the read-only implementation-planner (Astra 6.3 high) the scoped design, checkout revision and acceptance criteria. Integrate its grounded recommendations directly into tasks.md. Reuse unchanged findings for corrections. Keep architecture-analyst focused on material design risks. Neither subagent approves the plan.
+
+Check for concurrent edits to records you will write. Preserve unrelated edits. Reopen review only for material changes to approved scope, contracts, relevant dependencies or evidence. An unrelated sibling status, comment or metadata change alone does not invalidate approval. Record the current reference and continue. Never carry PR approval across a changed head.
+
 For Teck.Cloud, map criteria to existing tests, missing assertions and the smallest useful test layer. Explain why any new browser or cluster test needs that environment. Check the actual target branch policy in docs/ci.md, name local child checks and reserve assembled acceptance for the parent where appropriate. Flag baseline changes explicitly.
 
 Plan each required check once. For child merges, reuse passing PR CI on the same tested and landed Git tree when inputs still match. Specify a separate post-merge check only for an uncovered requirement, changed inputs or a mandatory gate. Preserve the final parent PR's own CI.

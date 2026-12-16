@@ -91,9 +91,25 @@ function localContentMatches(root, tool, input) {
   });
 }
 
+// Only this run's dedicated snapshot can skip delivery preflight. Never mint a receipt.
+function isRecoverySnapshot(tool, branch, files) {
+  const task = process.env.MULTICA_TASK_ID;
+  return tool === 'mcp__github_push_files' &&
+    /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(task ?? '') &&
+    branch === `checkpoint/${task}` &&
+    Array.isArray(files) && files.length > 0 &&
+    files.every(file => typeof file?.path === 'string' && typeof file.content === 'string' &&
+      !file.path.includes('\\') && !file.path.toLowerCase().startsWith('.github/') &&
+      !file.path.split('/').some(part => !part || part === '.' || part === '..'));
+}
+
 export function checkPublication(tool, input) {
   if (!publicationTools.has(tool) || input?.owner?.toLowerCase() !== 'teck-lab' || input?.repo?.toLowerCase() !== 'teck.cloud') return null;
   const files = tool === 'mcp__github_push_files' ? input.files : [input];
+  if (typeof input.branch === 'string' && input.branch.startsWith('checkpoint/')) {
+    return isRecoverySnapshot(tool, input.branch, files) ? null :
+      'Recovery requires push_files on this task’s checkpoint/<MULTICA_TASK_ID> with ordinary files only.';
+  }
   if (!Array.isArray(files) || !files.some(file => typeof file?.path === 'string' && coverageInput.test(file.path.replaceAll('\\', '/')))) return null;
   const branch = input.branch;
   const webOnly = files.every(file => typeof file?.path === 'string' && !file.path.split('/').includes('..') &&
