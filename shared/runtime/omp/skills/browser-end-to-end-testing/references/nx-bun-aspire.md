@@ -92,21 +92,33 @@ timing or add a timing-only gate. For live cluster behavior see
 
 ## Teck.Cloud CI evidence
 
-Check the target revision's `docs/ci.md` for selection and required evidence.
+The target revision's `docs/ci.md` and workflow policy remain authoritative for
+selection and required evidence.
 When fresh coverage is selected, execute the tests rather than replaying reports.
 Incremental coverage may reuse reports only for unchanged transitive inputs;
 run affected projects or those without valid reports. After a squash, compare the
 landed tree with the tree actually tested and verify equivalent inputs. Report
 reused proof as reuse, not a rerun, and name checks that did not run.
 
+Apply this Sprint 1 summary only if the target Cloud workflow has adopted it.
+Otherwise, follow the workflow's actual gates.
+
 - PRs into `integration/*` run the child fast manifest/security checks, without
-  KIND. Selected PRs targeting `main` run the required KIND mode(s). API-only
-  Commerce changes do not select KIND unless they affect deployed inputs.
-- A push to `main` may reuse only a provenance-verified successful PR execution
-  from the same repository, with the same tested tree and equivalent inputs for
-  that exact KIND mode. Otherwise provision a fresh cluster for the selected mode.
-- A manual `kind_mode` override changes only KIND selection. A passing static
-  manifest check does not prove live CRDs, reconciliation, or deployed behavior.
+  KIND. Selected PRs targeting `main` run the required KIND mode(s) fresh.
+  API-only Commerce changes do not select KIND unless they affect deployed inputs.
+- A push to `main` may reuse only verified evidence of a successful run with
+  nonzero test results for that exact KIND mode, from the same-repository PR
+  targeting `main` that produced the landing. The tested tree must match the
+  landed tree, and the inputs must be equivalent. Otherwise, provision a fresh
+  cluster and run that selected mode. Matrix jobs remain selected and fail if
+  required verification fails.
+- Manual `kind_mode` choices `sandbox`, `full` (default), and `both` (or the
+  target workflow's equivalents) run the chosen mode(s) fresh. They change only
+  KIND selection, independent of the diff. Manual runs never substitute for
+  required PR or push checks.
+
+A passing static manifest check does not prove live CRDs, reconciliation, or
+deployed behavior.
 
 Sources:
 - https://aspire.dev/integrations/frameworks/nodejs-extensions/

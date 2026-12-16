@@ -165,7 +165,9 @@ public void Convert_KnownPairs_ReturnsExpectedRate(
 
 ## Fixtures: Shared Setup and Teardown
 
-Reuse existing fixtures and xUnit's async lifecycle before adding a custom harness. Share expensive startup only when each test's state stays isolated. For durable writes, assert committed state from a fresh connection, not a tracked object or startup signal. For replication, read from an independent real standby or replica, not a projection.
+Reuse existing fixtures and xUnit's async lifecycle before adding a custom harness. Share expensive startup only when each test's state stays isolated. For durable writes, assert committed state from a fresh connection, not a tracked object or startup signal.
+
+For replica claims, corroborate committed or replayed state with an independent connection to a real standby or replica. A direct connection proves stored state, not service routing, projection behavior, or whether a read fell back to the primary. Assert no primary fallback, stale reads while replay is paused, and tenant scope through the configured service read path.
 
 ### `IClassFixture<T>` -- Shared Per Test Class
 
