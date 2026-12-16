@@ -80,11 +80,33 @@ still establish that the intended tests ran rather than selecting zero tests.
 Expose separate discoverable targets for unit, service integration, browser E2E
 and Kubernetes deployment tests. Testcontainers owns real dependencies for new
 service integration tests; Aspire owns application E2E and the KIND test profile.
-Do not start Aspire for the service integration lane. Names follow repository conventions. Run fast
-checks for each implementation slice, affected integration as boundaries change,
-and relevant E2E once the feature is assembled. Use the optional Aspire KIND
-profile only when cluster behavior is part of acceptance; see
+Do not start Aspire for the service integration lane. Use the smallest real
+boundary that proves the contract; use a browser only for behavior that requires
+one. Assert a user-visible outcome backed by actual application behavior, not
+page load or resource readiness. Do not stub the boundary under test to claim
+durability, authorization, or tenant isolation. Run fast checks for each slice,
+affected integration as boundaries change, and relevant E2E once assembled.
+Keep assertions and required coverage intact; never skip or narrow checks for
+timing or add a timing-only gate. For live cluster behavior see
 [KIND deployment testing](../../dotnet-integration-testing/references/aspire-kind-testing.md).
+
+## Teck.Cloud CI evidence
+
+Check the target revision's `docs/ci.md` for selection and required evidence.
+When fresh coverage is selected, execute the tests rather than replaying reports.
+Incremental coverage may reuse reports only for unchanged transitive inputs;
+run affected projects or those without valid reports. After a squash, compare the
+landed tree with the tree actually tested and verify equivalent inputs. Report
+reused proof as reuse, not a rerun, and name checks that did not run.
+
+- PRs into `integration/*` run the child fast manifest/security checks, without
+  KIND. Selected PRs targeting `main` run the required KIND mode(s). API-only
+  Commerce changes do not select KIND unless they affect deployed inputs.
+- A push to `main` may reuse only a provenance-verified successful PR execution
+  from the same repository, with the same tested tree and equivalent inputs for
+  that exact KIND mode. Otherwise provision a fresh cluster for the selected mode.
+- A manual `kind_mode` override changes only KIND selection. A passing static
+  manifest check does not prove live CRDs, reconciliation, or deployed behavior.
 
 Sources:
 - https://aspire.dev/integrations/frameworks/nodejs-extensions/

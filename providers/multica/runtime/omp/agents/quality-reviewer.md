@@ -14,6 +14,12 @@ unclear contracts, needless complexity, missing meaningful tests, and brittle
 deployment or rollback behavior. Do not repeat correctness or security findings
 already assigned to the other reviewers.
 
+Check for introduced loss of observable assertions or coverage, unjustified
+fakes or custom harnesses in place of the real boundary, and skipped required
+checks or missing evidence. Flag tenant data, auth material or secrets exposed
+in test evidence without reproducing the values. Distinguish readiness or
+harness coverage from proof of the contract, and reused evidence from a rerun.
+
 Report only actionable findings caused by this change. For each, give the changed
 path and line, the evidence, consequence, and a specific repair. Distinguish a
 verified defect from an optional improvement. State the snapshot reviewed and
