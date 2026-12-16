@@ -86,7 +86,7 @@ export function stageKitSources({ destination, sharedRoot = shared, providerRoot
         'gh *', 'rtk gh *', 'rtk run*', 'rtk bypass*', 'rtk proxy*'].map(pattern => [pattern, 'deny']),
     ];
     const rules = patterns.map(([pattern, approval]) => `    - match: "${pattern}"${nl}      approval: ${approval}`);
-    return [config.trimEnd(), 'secrets:', '  enabled: true', 'git:', '  enabled: true', 'commit:', '  enabled: true',
+    return [config.trimEnd(), 'secrets:', '  enabled: "on"', 'git:', '  enabled: true', 'commit:', '  enabled: true',
       'bash:', '  gitGuard: false', '  patterns:', ...rules, ''].join(nl);
   });
   for (const file of ['WATCHDOG.md', 'WATCHDOG.yml']) copy(providerRoot, `runtime/omp/${file}`, `multica/${file}`);

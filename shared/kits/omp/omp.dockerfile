@@ -1,6 +1,6 @@
 FROM docker.io/library/node:24.18.0-bookworm-slim@sha256:6f7b03f7c2c8e2e784dcf9295400527b9b1270fd37b7e9a7285cf83b6951452d AS build
 RUN npm install --global --prefix /opt/paseo-bun --no-audit --no-fund bun@1.4.4 \
-    && ONNXRUNTIME_NODE_INSTALL_CUDA=skip npm install --global --prefix /opt/paseo-omp --no-audit --no-fund --include=optional @oh-my-pi/pi-coding-agent@19.0.1 \
+    && ONNXRUNTIME_NODE_INSTALL_CUDA=skip npm install --global --prefix /opt/paseo-omp --no-audit --no-fund --include=optional @oh-my-pi/pi-coding-agent@19.7.0 \
     && omp_modules=/opt/paseo-omp/lib/node_modules/@oh-my-pi/pi-coding-agent/node_modules \
     && rm -rf "$omp_modules/@huggingface" "$omp_modules"/sherpa-onnx-* "$omp_modules/onnxruntime-node" "$omp_modules/onnxruntime-web" \
     && find "$omp_modules/@oh-my-pi" -mindepth 1 -maxdepth 1 -type d -name 'pi-natives-*' ! -name "pi-natives-linux-$(node -p 'process.arch')" -exec rm -rf {} + \
@@ -21,7 +21,7 @@ COPY claude-marketplace/ /opt/teck-claude-marketplace/
 ENV PATH=/opt/paseo-omp/bin:/opt/teck-claude/bin:/opt/teck-mcp-debugger/bin:/usr/local/bin:/usr/bin:/bin
 RUN set -x; test "$(node --version)" = v24.18.0 \
     && test "$(bun --version)" = 1.4.4 \
-    && test "$(/out/usr/local/bin/omp --version)" = omp/19.0.1 \
+    && test "$(/out/usr/local/bin/omp --version)" = omp/19.7.0 \
     && claude --version | grep -q '^2\.1\.330' \
     && test -x /opt/teck-mcp-debugger/bin/mcp-debugger \
     && claude plugin validate /opt/teck-claude-marketplace

@@ -5,7 +5,7 @@ displayName: Multica daemon
 description: Pinned Multica CLI, OpenSpec, and ovnfs, local Headroom and RTK, OMP skills, and Hindsight memory.
 requires:
   - dk.tecklab/base >= 1
-  - omp >= 19.0.1
+  - omp >= 19.7.0
 provides:
   - dk.tecklab/multica@0.16.1
 args:
@@ -68,7 +68,7 @@ capabilities:
         - command: install -d -o agent -g agent -m 700 /home/agent/.local/share/agent-office && cp -R /usr/local/share/teck-multica/agent-office/omp /home/agent/.local/share/agent-office/ && chown -R agent:agent /home/agent/.local/share/agent-office/omp
           user: "0"
           description: Install the Agent Office OMP observer bundle at the agents' existing extension path.
-        - command: install -d -o agent -g agent -m 700 /home/agent/.omp/agent/extensions/lib && install -o agent -g agent -m 600 /usr/local/share/teck-multica/extensions/teck-cloud-coverage.mjs /home/agent/.omp/agent/extensions/teck-cloud-coverage.mjs && install -o agent -g agent -m 600 /usr/local/share/teck-multica/extensions/lib/teck-cloud-coverage.mjs /home/agent/.omp/agent/extensions/lib/teck-cloud-coverage.mjs
+        - command: install -d -o agent -g agent -m 700 /home/agent/.omp/agent/extensions/lib && install -o agent -g agent -m 600 /usr/local/share/teck-multica/extensions/teck-cloud-coverage.js /home/agent/.omp/agent/extensions/teck-cloud-coverage.js && install -o agent -g agent -m 600 /usr/local/share/teck-multica/extensions/teck-cloud-coverage.mjs /home/agent/.omp/agent/extensions/teck-cloud-coverage.mjs && install -o agent -g agent -m 600 /usr/local/share/teck-multica/extensions/lib/teck-cloud-coverage.mjs /home/agent/.omp/agent/extensions/lib/teck-cloud-coverage.mjs
           user: "0"
           description: Guard Teck.Cloud source publication through GitHub MCP with current coverage evidence.
         - command: command -v ovnfs && ovnfs version && command -v fusermount3

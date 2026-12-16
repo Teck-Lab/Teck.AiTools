@@ -225,29 +225,50 @@ export default function activate(pi, dependencies = {}) {
   const wake = ctx => { if (retired) { retired = false; refresh(ctx); } };
   on('before_agent_start', (_e, ctx) => { wake(ctx); emit('prompt', ctx); });
   on('agent_start', (_e, ctx) => { wake(ctx); emit('thinking', ctx); });
-  on('tool_execution_start', (e, ctx) => {
+  // OMP 19.1+ emits execution events for Bash and call/result events for its
+  // nested tool commands. Observe names only, never shell text or MCP payloads.
+  function startTool(e, ctx) {
+    if (tools.has(e.toolCallId)) return;
     ensure(ctx);
-    if (planYolo && ctx.agent?.kind === 'main' && e.toolName === 'write' && e.args?.path === 'xd://propose')
+    const path = e.toolName === 'write' ? e.args?.path : undefined;
+    const route = typeof path === 'string' && path.startsWith('xd://') ? path.slice(5) : undefined;
+    const name = route && pi.getAllTools?.().some(t => t.name === route) ? route : e.toolName;
+    if (planYolo && ctx.agent?.kind === 'main' && (name === 'propose' || route === 'propose'))
       planYoloProposals.add(e.toolCallId);
-    let name=e.toolName;
-    const route=name==='write'&&typeof e.args?.path==='string'?/^xd:\/\/([A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*)$/.exec(e.args.path):null;
-    // The virtual route is tool metadata. Never inspect or publish its JSON content.
-    if(route&&pi.getAllTools?.().some(t=>t.name===route[1]))name=route[1];
-    const tool = safe(name) ?? 'tool', messaging=name==='write'&&e.args?.path?.startsWith('agent://');
-    const data = { tool, category: messaging?'agent':isOfficeTool(name)?'mcp':category(tool), summary: messaging?'Messaging helper':`Executing ${tool}` };
-    tools.set(e.toolCallId, data); emit('tool_start', ctx, data);
-  });
-  on('tool_execution_end', (e, ctx) => {
-    const data = tools.get(e.toolCallId) ?? { tool: safe(e.toolName) ?? 'tool' };
-    tools.delete(e.toolCallId); emit('tool_end', ctx, { ...data, isError: e.isError === true });
-    if (planYoloProposals.delete(e.toolCallId) && e.isError === false && e.result?.details?.planExists === true) {
+    const tool = safe(name) ?? 'tool', messaging = path?.startsWith('agent://');
+    const data = { tool, category: messaging ? 'agent' : isOfficeTool(name) ? 'mcp' : category(tool),
+      summary: messaging ? 'Messaging helper' : `Executing ${tool}` };
+    tools.set(e.toolCallId, { data, parent: e.parentToolCallId });
+    emit('tool_start', ctx, data);
+  }
+  function finishTool(id, ctx, result, isError) {
+    const active = tools.get(id);
+    if (!active) return;
+    tools.delete(id);
+    const { data } = active;
+    emit('tool_end', ctx, { ...data, isError: isError === true });
+    if (planYoloProposals.delete(id) && isError === false && result?.details?.planExists === true) {
       planYoloCompleted = true;
       setPlanReview('auto_approved', ctx);
     }
-    const signal = !e.isError ? officeSignalFromResult(data.tool, e.result) : null;
+    const signal = !isError ? officeSignalFromResult(data.tool, result) : null;
     if (signal) emit(signal.kind, ctx, {
       ...(signal.summary ? { summary: signal.summary } : {}), ...(signal.tool ? { tool: signal.tool } : {}) });
     if (!tools.size) emit('thinking', ctx);
+  }
+  on('tool_execution_start', startTool);
+  on('tool_call', (e, ctx) => {
+    if (e.parentToolCallId) startTool(e, ctx);
+  });
+  on('tool_result', (e, ctx) => {
+    if (e.parentToolCallId) finishTool(e.toolCallId, ctx, e, e.isError);
+  });
+  on('tool_execution_end', (e, ctx) => {
+    // A denied or interrupted command can lack its own result.
+    for (const [id, active] of tools) {
+      if (active.parent === e.toolCallId) finishTool(id, ctx, undefined, true);
+    }
+    finishTool(e.toolCallId, ctx, e.result, e.isError);
   });
   on('tool_approval_requested', (_e, ctx) => emit('waiting', ctx, { summary: 'Awaiting approval' }));
   on('tool_approval_resolved', (_e, ctx) => emit(tools.size ? 'thinking' : 'idle', ctx));

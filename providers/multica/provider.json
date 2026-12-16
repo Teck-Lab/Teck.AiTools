@@ -7,6 +7,6 @@
   "sandboxNames": ["teck-multica-omp-1", "teck-multica-omp-2"],
   "upstream": {
     "multica": "v0.16.1",
-    "ohMyPi": "v19.0.1"
+    "ohMyPi": "v19.7.0"
   }
 }

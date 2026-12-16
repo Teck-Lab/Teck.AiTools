@@ -104,7 +104,7 @@ test('Multica kit routes LiteLLM through Docker-managed credentials and stages r
     for (const path of ['multica/WATCHDOG.md', 'multica/WATCHDOG.yml', 'multica/agents/quality-reviewer.md', 'multica/agents/implementer.md', 'multica/agents/senior-implementer.md', 'multica/agents/architecture-analyst.md']) {
       assert.ok(manifest.provenance.some(row => row.destination === path && row.source.startsWith('provider/runtime/omp/')), path);
     }
-    for (const path of ['multica/coverage-preflight.mjs', 'multica/extensions/teck-cloud-coverage.mjs', 'multica/extensions/lib/teck-cloud-coverage.mjs']) {
+    for (const path of ['multica/coverage-preflight.mjs', 'multica/extensions/teck-cloud-coverage.js', 'multica/extensions/teck-cloud-coverage.mjs', 'multica/extensions/lib/teck-cloud-coverage.mjs']) {
       assert.ok(manifest.provenance.some(row => row.destination === path && row.source.startsWith('provider/runtime/omp/')), path);
     }
     for (const path of ['omp/.mcp.json', 'omp/agent-office.mjs', 'omp/resources.mjs', 'omp/lib/office-mcp-server.mjs', 'LICENSE']) {
@@ -237,9 +237,11 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.equal(configValues.git.enabled, true);
     assert.equal(configValues.commit.enabled, true);
     assert.equal(configValues.bash.gitGuard, false);
-    assert.equal(configValues.secrets.enabled, true);
+    assert.equal(configValues.secrets.enabled, 'on');
     assert.ok(manifest.provenance.some(row => row.destination === 'multica/extensions/protect-credentials.js'));
     assert.match(lifecycle.config.install[11].command, /extensions\/protect-credentials\.js/);
+    assert.ok(lifecycle.config.install.some(step => typeof step.command === 'string' &&
+      step.command.includes('/home/agent/.omp/agent/extensions/teck-cloud-coverage.js ')));
     const { patterns } = configValues.bash;
     for (const [index, command] of ['git push', 'git push --porcelain'].entries()) {
       const target = `${command} origin HEAD:refs/heads/agent/*`;
