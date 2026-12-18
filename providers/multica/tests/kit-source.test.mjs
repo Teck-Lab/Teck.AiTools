@@ -240,6 +240,8 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.equal(configValues.secrets.enabled, 'on');
     assert.ok(manifest.provenance.some(row => row.destination === 'multica/extensions/protect-credentials.js'));
     assert.match(lifecycle.config.install[11].command, /extensions\/protect-credentials\.js/);
+    assert.ok(manifest.provenance.some(row => row.destination === 'multica/extensions/managed-git-push.js'));
+    assert.match(lifecycle.config.install[11].command, /extensions\/managed-git-push\.js/);
     assert.ok(lifecycle.config.install.some(step => typeof step.command === 'string' &&
       step.command.includes('/home/agent/.omp/agent/extensions/teck-cloud-coverage.js ')));
     const { patterns } = configValues.bash;
@@ -252,6 +254,8 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     }
     const denied = patterns.slice(4);
     assert.match(checkoutRules, /standalone.*`cwd`/);
+    assert.match(checkoutRules, /managed_git_push.*checkout.*branch.*commit/);
+    assert.doesNotMatch(checkoutRules, /Set `cwd` to the verified checkout/);
     assert.match(checkoutRules, /git push --porcelain origin HEAD:refs\/heads\/agent\//);
     assert.match(checkoutRules, /Never.*`push_files`.*merge ancestry/);
     assert.deepEqual(denied, [
