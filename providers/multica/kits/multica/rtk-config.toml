@@ -1,2 +1,2 @@
 [hooks]
-exclude_commands = ["git commit", "git push", "gh"]
+exclude_commands = ["git commit", "git push", "git -C Teck.Cloud push", "gh"]

@@ -243,19 +243,21 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.ok(lifecycle.config.install.some(step => typeof step.command === 'string' &&
       step.command.includes('/home/agent/.omp/agent/extensions/teck-cloud-coverage.js ')));
     const { patterns } = configValues.bash;
-    for (const [index, command] of ['git push', 'git push --porcelain'].entries()) {
+    const allowed = ['git push', 'git push --porcelain', 'git -C Teck.Cloud push', 'git -C Teck.Cloud push --porcelain'];
+    for (const [index, command] of allowed.entries()) {
       const target = `${command} origin HEAD:refs/heads/agent/*`;
       assert.deepEqual(patterns.slice(index * 2, index * 2 + 2), [
         { match: `${target} *`, approval: 'deny' },
         { match: target, approval: 'allow' },
       ]);
     }
-    const denied = patterns.slice(4);
-    assert.match(checkoutRules, /standalone.*`cwd`/);
-    assert.match(checkoutRules, /git push --porcelain origin HEAD:refs\/heads\/agent\//);
+    const denied = patterns.slice(allowed.length * 2);
+    assert.match(checkoutRules, /git -C Teck\.Cloud push origin HEAD:refs\/heads\/agent\//);
+    assert.doesNotMatch(checkoutRules, /Set `cwd`/);
+    assert.match(checkoutRules, /git push origin HEAD:refs\/heads\/agent\//);
     assert.match(checkoutRules, /Never.*`push_files`.*merge ancestry/);
     assert.deepEqual(denied, [
-      'git push*', 'git -C * push*', 'git -c * push*', 'rtk git push*',
+      'git push*', 'git -C * push*', 'git -c * push*', 'rtk git -C * push*', 'rtk git push*',
       'gh *', 'rtk gh *', 'rtk run*', 'rtk bypass*', 'rtk proxy*',
     ].map(match => ({ match, approval: 'deny' })));
     assert.equal(shared.toJS().github.enabled, true);
@@ -314,7 +316,7 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.match(readFileSync(join(root, 'kits', 'multica', 'multica.dockerfile'), 'utf8'), /COPY WATCHDOG\.yml /);
     assert.match(readFileSync(join(root, 'kits', 'multica', 'multica.dockerfile'), 'utf8'), /COPY agents\/ /);
     assert.match(readFileSync(join(root, 'kits', 'multica', 'multica.dockerfile'), 'utf8'), /COPY extensions\/ /);
-    assert.match(readFileSync(join(root, 'kits', 'multica', 'rtk-config.toml'), 'utf8'), /exclude_commands = \["git commit", "git push", "gh"\]/);
+    assert.match(readFileSync(join(root, 'kits', 'multica', 'rtk-config.toml'), 'utf8'), /exclude_commands = \["git commit", "git push", "git -C Teck.Cloud push", "gh"\]/);
     const watchdog = YAML.parseDocument(readFileSync(join(root, 'kits', 'multica', 'WATCHDOG.yml'), 'utf8'));
     const reviewer = readFileSync(join(root, 'kits', 'multica', 'agents', 'quality-reviewer.md'), 'utf8');
     assert.deepEqual(watchdog.errors, []);

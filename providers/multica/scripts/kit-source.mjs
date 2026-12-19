@@ -79,10 +79,12 @@ export function stageKitSources({ destination, sharedRoot = shared, providerRoot
       .replace('    omniroute: 4', '    litellm: 4');
     // OMP matches the first rule and '*' includes whitespace. Reject extra refspecs and flags first.
     // Let Git report structured results directly, without a shell pipeline or redirection.
-    const childPushes = ['git push', 'git push --porcelain'].map(cmd => `${cmd} origin HEAD:refs/heads/agent/*`);
+    // Keep the nested checkout literal. A wildcard after -C would also allow extra Git options.
+    const childPushes = ['git push', 'git -C Teck.Cloud push'].flatMap(cmd =>
+      [cmd, `${cmd} --porcelain`].map(push => `${push} origin HEAD:refs/heads/agent/*`));
     const patterns = [
       ...childPushes.flatMap(push => [[`${push} *`, 'deny'], [push, 'allow']]),
-      ...['git push*', 'git -C * push*', 'git -c * push*', 'rtk git push*',
+      ...['git push*', 'git -C * push*', 'git -c * push*', 'rtk git -C * push*', 'rtk git push*',
         'gh *', 'rtk gh *', 'rtk run*', 'rtk bypass*', 'rtk proxy*'].map(pattern => [pattern, 'deny']),
     ];
     const rules = patterns.map(([pattern, approval]) => `    - match: "${pattern}"${nl}      approval: ${approval}`);

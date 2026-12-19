@@ -112,8 +112,35 @@ export function checkPublication(tool, input) {
   }
   if (!Array.isArray(files) || !files.some(file => typeof file?.path === 'string' && coverageInput.test(file.path.replaceAll('\\', '/')))) return null;
   const branch = input.branch;
-  const webOnly = files.every(file => typeof file?.path === 'string' && !file.path.split('/').includes('..') &&
-    (webInput.test(file.path) || /^(?:docs|openspec)\//.test(file.path)) && !file.path.includes('\\'));
+  return checkReceipt(branch, () => files.every(file => webPath(file?.path)), root =>
+    localContentMatches(root, tool, input) ? null : 'Publication payload differs from the tested files. Compare paths and bytes before sending.');
+}
+
+const webPath = path => typeof path === 'string' && !path.split('/').includes('..') &&
+  (webInput.test(path) || /^(?:docs|openspec)\//.test(path)) && !path.includes('\\');
+
+// Bash rules constrain the command shape. The existing preflight knows which
+// checkout and child ref were tested. This hook only vetoes, it never runs a push.
+export function checkNestedPush(command, cwd) {
+  if (!/^git\s+-C\s+Teck\.Cloud\s+push\b/.test(command)) return null;
+  const match = /^git -C Teck\.Cloud push (?:--porcelain )?origin HEAD:refs\/heads\/(agent\/[\w.-]+\/[\w.-]+)$/.exec(command);
+  if (!match || !cwd) return 'Expected one standalone managed child push.';
+  const branch = match[1];
+  const root = join(cwd, 'Teck.Cloud');
+  return checkReceipt(branch, () => {
+    const changed = git(root, ['diff', '--no-renames', '--name-only', '-z', 'refs/remotes/origin/' + branch, 'HEAD', '--']);
+    return changed.split('\0').filter(Boolean).every(webPath);
+  }, tested => {
+    if (tested !== root) return 'The nested checkout differs from the preflight checkout.';
+    const dir = git(root, ['rev-parse', '--absolute-git-dir']);
+    const managed = git(root, ['config', '--file', join(dir, 'multica-identity.config'), '--get', 'remote.origin.pushurl']);
+    if (!managed || git(root, ['remote', 'get-url', '--push', '--all', 'origin']) !== managed) return 'Wrong managed destination.';
+    if (git(root, ['status', '--porcelain'])) return 'Publish only from a clean checkout.';
+    return null;
+  });
+}
+
+function checkReceipt(branch, webOnly, validate) {
   const reason = detail => 'Teck.Cloud coverage preflight blocked publication. ' + detail;
   if (typeof branch !== 'string' || !branch) return reason('Specify the target branch.');
   let directory;
@@ -130,11 +157,12 @@ export function checkPublication(tool, input) {
     return reason(`${problem} in ${directory}. Compare the branch and startup directory with the preflight output before rerunning.`);
   }
   if (proof?.repository !== repository || proof.branch !== branch) return reason('Receipt repository or branch mismatch.');
-  if (proof.mode !== 'full' && !(webOnly && proof.mode === 'web')) return reason('These paths require full coverage.');
   try {
     const root = assertTeckCloud(proof.root);
+    const mismatch = validate(root);
+    if (mismatch) return reason(mismatch);
+    if (proof.mode !== 'full' && !(proof.mode === 'web' && webOnly())) return reason('These paths require full coverage.');
     if (fingerprint(root) !== proof.fingerprint) return reason('Coverage inputs changed. Run a fresh coverage preflight on the final checkout.');
-    if (!localContentMatches(root, tool, input)) return reason('Publication payload differs from the tested files. Compare paths and bytes before sending.');
     return null;
   } catch (error) {
     return reason(`Cannot validate the tested checkout (${error.code ?? 'invalid checkout or input'}). Check its location, origin and file access.`);
