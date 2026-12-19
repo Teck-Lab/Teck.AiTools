@@ -7,7 +7,7 @@ requires:
   - dk.tecklab/base >= 1
   - omp >= 19.7.0
 provides:
-  - dk.tecklab/multica@0.16.1
+  - dk.tecklab/multica@0.17.0
 args:
   appHost:
     required: true
