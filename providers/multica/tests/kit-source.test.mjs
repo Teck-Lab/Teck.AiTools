@@ -10,6 +10,14 @@ import { kitNames, stageKitSources } from '../scripts/kit-source.mjs';
 const require = createRequire(import.meta.url);
 const YAML = require('../../../shared/runtime/kubernetes/vendor/yaml');
 
+test('Multica sandbox exports the worker runtime and Headroom as final-stage layers', () => {
+  const dockerfile = readFileSync(new URL('../kits/multica/multica.dockerfile', import.meta.url), 'utf8');
+  const finalStage = dockerfile.split(/^FROM /m).at(-1);
+  assert.match(finalStage, /^scratch\s/);
+  assert.match(finalStage, /^COPY --from=multica-runtime \/ \/\s*$/m);
+  assert.match(finalStage, /^COPY --from=headroom \/opt\/headroom\/ \/opt\/headroom\/\s*$/m);
+});
+
 test('Multica storage defaults are exported and allow operator overrides', { skip: process.platform === 'win32' }, () => {
   const load = overrides => {
     const output = execFileSync('/bin/sh', ['-eu', '-c', '. ./storage.sh; env'], {

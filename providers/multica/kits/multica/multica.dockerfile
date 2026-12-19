@@ -95,5 +95,7 @@ COPY skills/ /usr/local/share/teck-multica/skills/
 COPY agent-office/ /usr/local/share/teck-multica/agent-office/
 COPY coverage-preflight.mjs /usr/local/share/teck-multica/coverage-preflight.mjs
 
-FROM multica-runtime
+# The sandbox kit exports only the final stage's own layers.
+FROM scratch
+COPY --from=multica-runtime / /
 COPY --from=headroom /opt/headroom/ /opt/headroom/
