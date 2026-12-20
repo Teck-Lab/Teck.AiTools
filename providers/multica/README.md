@@ -81,7 +81,9 @@ Before switching agent models, check `sbx exec -u agent teck-multica-omp-1 curl 
 
 ## Workspace storage
 
-The local sandbox and remote worker source `kits/multica/storage.sh` before starting Multica. The daemon checks every 30 minutes, with a 60 GiB soft quota for its workspace root. Inactive tasks become eligible for artifact cleanup after 2 hours and clean unchanged checkouts after 6 hours. Quota pressure can reclaim eligible files earlier. The whole-task expiry rules stay at the Multica defaults of 14 days for completed tasks and 24 hours after a closed issue's last update. Preserve unpublished work before those deadlines.
+The local sandbox and remote worker source `kits/multica/storage.sh` before starting Multica. The daemon checks every 2 hours, with a 60 GiB soft quota for its workspace root. Inactive tasks become eligible for artifact cleanup after 6 hours and clean unchanged checkouts after 24 hours. Quota pressure can reclaim eligible files earlier. The whole-task expiry rules stay at the Multica defaults of 14 days for completed tasks and 24 hours after a closed issue's last update.
+
+Multica 0.17.0 can delete a local `agent/*` branch at the next cleanup if no worktree has it checked out, even with unpushed commits. The checkout retention period provides no grace period for those branches. Preserve unpublished work before switching branches.
 
 Run `multica daemon gc --dry-run` to preview cleanup. The quota excludes the rest of the filesystem. Use the task's `$TMPDIR` for scratch data and reuse the per-runtime NuGet, Trivy and Playwright directories. Nx stores generated cache data in `.nx/.cache` so Multica can reclaim it without clearing the entire `.nx` directory. Clean disposable .NET builds by project. Generic `bin` and `obj` directory matches could remove unrelated files.
 

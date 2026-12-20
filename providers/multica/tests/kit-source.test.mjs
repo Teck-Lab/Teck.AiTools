@@ -80,19 +80,25 @@ test('Multica storage defaults are exported and allow operator overrides', { ski
   };
   const defaults = load({});
   assert.equal(defaults.MULTICA_GC_ENABLED, 'true');
-  assert.equal(defaults.MULTICA_GC_INTERVAL, '30m');
+  assert.equal(defaults.MULTICA_GC_INTERVAL, '2h');
   assert.equal(defaults.MULTICA_GC_MAX_BYTES, '60GiB');
-  assert.equal(defaults.MULTICA_GC_ARTIFACT_TTL, '2h');
-  assert.equal(defaults.MULTICA_GC_UNCHANGED_CHECKOUT_TTL, '6h');
+  assert.equal(defaults.MULTICA_GC_ARTIFACT_TTL, '6h');
+  assert.equal(defaults.MULTICA_GC_UNCHANGED_CHECKOUT_TTL, '24h');
   assert.equal(defaults.MULTICA_GC_ARTIFACT_PATTERNS, undefined);
   assert.equal(defaults.TMPDIR, '/tmp/multica-task-example');
   assert.equal(defaults.NX_CACHE_DIRECTORY, '.nx/.cache');
   assert.equal(defaults.NUGET_PACKAGES, '/home/agent/.nuget/packages');
   assert.equal(defaults.TRIVY_CACHE_DIR, '/home/agent/.cache/trivy');
   assert.equal(defaults.PLAYWRIGHT_BROWSERS_PATH, '/opt/paseo-browser/browsers');
-  const custom = load({ MULTICA_GC_MAX_BYTES: '20GiB', NUGET_PACKAGES: '/shared/packages' });
-  assert.equal(custom.MULTICA_GC_MAX_BYTES, '20GiB');
-  assert.equal(custom.NUGET_PACKAGES, '/shared/packages');
+  const overrides = {
+    MULTICA_GC_INTERVAL: '30m',
+    MULTICA_GC_MAX_BYTES: '20GiB',
+    MULTICA_GC_ARTIFACT_TTL: '2h',
+    MULTICA_GC_UNCHANGED_CHECKOUT_TTL: '6h',
+    NUGET_PACKAGES: '/shared/packages',
+  };
+  const custom = load(overrides);
+  for (const [key, value] of Object.entries(overrides)) assert.equal(custom[key], value, key);
 });
 
 test('Multica kit routes LiteLLM through Docker-managed credentials and stages reusable OMP skills', () => {

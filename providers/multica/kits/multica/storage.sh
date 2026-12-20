@@ -1,9 +1,9 @@
 # Sourced by the sandbox and worker before launching the Multica daemon.
 export MULTICA_GC_ENABLED="${MULTICA_GC_ENABLED:-true}"
-export MULTICA_GC_INTERVAL="${MULTICA_GC_INTERVAL:-30m}"
+export MULTICA_GC_INTERVAL="${MULTICA_GC_INTERVAL:-2h}"
 export MULTICA_GC_MAX_BYTES="${MULTICA_GC_MAX_BYTES:-60GiB}"
-export MULTICA_GC_ARTIFACT_TTL="${MULTICA_GC_ARTIFACT_TTL:-2h}"
-export MULTICA_GC_UNCHANGED_CHECKOUT_TTL="${MULTICA_GC_UNCHANGED_CHECKOUT_TTL:-6h}"
+export MULTICA_GC_ARTIFACT_TTL="${MULTICA_GC_ARTIFACT_TTL:-6h}"
+export MULTICA_GC_UNCHANGED_CHECKOUT_TTL="${MULTICA_GC_UNCHANGED_CHECKOUT_TTL:-24h}"
 
 # Multica already reclaims .cache directories in inactive workdirs. Keep
 # the shared package and scanner caches outside those workdirs.
