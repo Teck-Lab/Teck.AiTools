@@ -82,6 +82,25 @@ test('Multica sandbox exports the worker runtime and Headroom as final-stage lay
   assert.match(dockerfile, /FROM scratch AS multica-runtime\s+[\s\S]*COPY --from=build \/out\/ \//);
 });
 
+test('Multica assigns each CDP task a pinned CLI session and preserves local launch settings', { skip: process.platform === 'win32' }, () => {
+  const launcher = readFileSync(new URL('../container/agent-browser.sh', import.meta.url), 'utf8');
+  const probe = launcher.replace('/usr/local/lib/teck-multica/agent-browser', '/usr/bin/env');
+  const settings = env => Object.fromEntries(execFileSync('/bin/sh', ['-eu', '-c', probe], { env, encoding: 'utf8' })
+    .trim().split('\n').map(line => line.split('=')));
+  const local = { AGENT_BROWSER_EXECUTABLE_PATH: '/usr/local/bin/chromium', AGENT_BROWSER_CA_CERT: 'ca', AGENT_BROWSER_ARGS: '--no-sandbox' };
+  const remote = { ...local, AGENT_BROWSER_CDP: '19222' };
+  for (const id of ['one', 'two', 'one']) {
+    const task = settings({ ...remote, MULTICA_TASK_ID: id });
+    assert.equal(task.AGENT_BROWSER_SESSION, 'multica-' + id);
+    assert.equal(task.AGENT_BROWSER_PIN_TAB, '1');
+    assert.equal(task.AGENT_BROWSER_CDP, '19222');
+    for (const key of Object.keys(local)) assert.equal(task[key], undefined);
+  }
+  assert.equal(settings({ ...remote, MULTICA_TASK_ID: 'one', AGENT_BROWSER_SESSION: 'child' }).AGENT_BROWSER_SESSION, 'child');
+  assert.equal(settings(local).AGENT_BROWSER_SESSION, undefined);
+  for (const [key, value] of Object.entries(local)) assert.equal(settings(local)[key], value);
+});
+
 test('Multica storage defaults are exported and allow operator overrides', { skip: process.platform === 'win32' }, () => {
   const load = overrides => {
     const output = execFileSync('/bin/sh', ['-eu', '-c', '. ./storage.sh; env'], {
@@ -209,6 +228,29 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.ok(network.config.runtime.allow.every(host => host !== 'auth.openai.com:443'));
     const lifecycle = mixin.capabilities.find(capability => capability.type === 'com.docker.sandbox/lifecycle@1');
     assert.match(lifecycle.config.install[0].command, /install -d -o agent -g agent -m 700 .*\/home\/agent\/\.agents \/home\/agent\/\.agents\/skills/);
+    assert.ok(network.config.runtime.allow.includes('steel-cdp.tecklab.dk:443'));
+    const bridge = lifecycle.config.startup.find(step => step.command.join(' ').includes('cloudflared access tcp'));
+    assert.equal(bridge.user, 'agent');
+    assert.equal(bridge.background, true);
+    assert.deepEqual(bridge.env, ['TECK_STEEL_CLIENT_ID', 'TECK_STEEL_CLIENT_SECRET']);
+    assert.match(bridge.command[2], /--hostname steel-cdp\.tecklab\.dk --url 127\.0\.0\.1:19222/);
+    assert.deepEqual(lifecycle.config.startup[1].env.filter(name => name.startsWith('TECK_STEEL_')), ['TECK_STEEL_DEFAULT']);
+    const staged = name => readFileSync(join(root, 'kits', 'multica', name), 'utf8');
+    assert.deepEqual(YAML.parse(staged('steel.yml')), { browser: { cdpUrl: 'http://127.0.0.1:19222' } });
+    assert.ok(!YAML.parse(staged('config.yml')).browser?.cdpUrl);
+    assert.match(staged('multica.dockerfile'), /COPY steel.yml \/usr\/local\/share\/teck-multica\/steel.yml/);
+    assert.match(staged('multica.dockerfile'), /COPY live-preview\//);
+    assert.equal(staged('agent-browser.sh'), readFileSync(new URL('../container/agent-browser.sh', import.meta.url), 'utf8'));
+    assert.match(staged('multica.dockerfile'), /COPY agent-browser.sh \/usr\/local\/share\/teck-multica\/agent-browser.sh/);
+    const installBrowser = lifecycle.config.install.find(step => step.command.includes('agent-browser.sh'));
+    assert.equal(installBrowser.user, '0');
+    assert.match(installBrowser.command, /\/usr\/local\/bin\/agent-browser \/usr\/local\/lib\/teck-multica\/agent-browser/);
+    assert.match(installBrowser.command, /agent-browser.sh \/usr\/local\/bin\/agent-browser/);
+    assert.match(staged('live-preview/environments.toml'), /ttl = "8h"/);
+    assert.match(staged('start-daemon.sh'), /TECK_STEEL_DEFAULT:-0/);
+    assert.match(staged('start-daemon.sh'), /export PI_CONFIG_FILES=.*teck-multica\/steel.yml/);
+    assert.match(staged('start-daemon.sh'), /export AGENT_BROWSER_CDP=19222/);
+    assert.match(staged('start-daemon.sh'), /unset AGENT_BROWSER_EXECUTABLE_PATH AGENT_BROWSER_ARGS AGENT_BROWSER_CA_CERT/);
     assert.equal(lifecycle.config.install[0].user, '0');
     // The sandbox home can be root-owned. The agent must own the cache.
     const cache = '/home/agent/.cache';

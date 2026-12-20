@@ -1,6 +1,10 @@
 # Multica-managed checkouts
 
-For a requested Teck.Cloud login theme preview, use a dedicated issue checkout. When the operator's preview connector is running, run `bun run preview:prepare` once if `.multica/environments.toml` is absent, then `multica env start login`. Use the sidebar link. Stop with `multica env stop login`. Leave generated environment files out of commits. Never publish raw development ports, request account tokens or use real sign-in data in a preview.
+For shared Steel work use `agent-browser` with its automatic task session and pinned tab. Keep using the same tool within a task. OMP's native browser tool manages its own tabs. Never navigate or close another task's tab. Close your own tab when finished. Tabs in the same profile share login state, so use an isolated browser for independent accounts or sensitive tests.
+
+For a requested live preview, use Multica Environments in the dedicated issue checkout. Prefer the repository's .multica/environments.toml. If absent, use only a matching worker profile from ~/.local/share/teck/previews/ for this repository. Copy its three files into .multica/ without overwriting existing files and exclude these local files from commits. Install locked dependencies and run the actual app's production build first. Use `multica env start <name>`, verify the requested page, and share the Environments sidebar link. If the assigned hostname is busy, leave its owner running. Never start a substitute UI or publish raw ports.
+
+Only move a requested preview to In Preview once the requested scope works. Report unavailable dependencies explicitly. Leave the environment running for the reviewer, then end the run. Use `multica env stop <name>` on approval or before rework. If it expires after eight hours the reviewer can restart it from the sidebar. Never request account tokens or use production sign-in data.
 
 Use the assigned MCP tool catalog and schemas for discovery. Never inspect MCP connection files, dump credentials or print the process environment. A blocked read alone is not credential exposure.
 

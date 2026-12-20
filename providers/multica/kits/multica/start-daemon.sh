@@ -8,6 +8,14 @@ if [ -r /etc/sandbox-persistent.sh ]; then
 fi
 . /usr/local/lib/teck-multica/storage.sh
 
+# These are runtime defaults. Keep the local browser for workers without a remote slot.
+if [ "${TECK_STEEL_DEFAULT:-0}" = 1 ]; then
+    export PI_CONFIG_FILES="${PI_CONFIG_FILES:+$PI_CONFIG_FILES:}/usr/local/share/teck-multica/steel.yml"
+    export AGENT_BROWSER_CDP=19222
+    unset AGENT_BROWSER_EXECUTABLE_PATH AGENT_BROWSER_ARGS AGENT_BROWSER_CA_CERT
+fi
+unset TECK_STEEL_CLIENT_ID TECK_STEEL_CLIENT_SECRET
+
 app_host="${1:?Multica app host is required}"
 server_host="${2:?Multica server host is required}"
 multica config set app_url "https://$app_host"

@@ -4,7 +4,30 @@ This provider publishes an OCI kit for long-lived **Docker Sandboxes (`sbx`)** a
 
 Deploy the [Multica web/API stack](https://github.com/Teck-Lab/Teck.Coolify/tree/main/src/multica) and [Multica Worker](https://github.com/Teck-Lab/Teck.Coolify/tree/main/src/multica-worker) as separate Coolify applications on the same Docker Engine.
 
+## Remote interactive browser
+
+The sandbox kit supports switching the whole Multica daemon to a remote Chrome DevTools Protocol (CDP) endpoint at runtime. The default stays local until a worker has a provisioned browser. The human Steel viewer and the native Playwright test service are independent.
+
+1. Provide a dedicated `steel-cdp.tecklab.dk` TCP tunnel to a private browser discovery endpoint. Use a separate Access application limited to the worker's Service Auth token. Keep the viewer email-only. No host CDP port should be published. A CDP connection grants full browser control.
+2. Scope the two Docker Sandbox custom secrets `TECK_STEEL_CLIENT_ID` and `TECK_STEEL_CLIENT_SECRET` to that exact hostname and sandbox. The background `cloudflared access tcp` listener binds only to `127.0.0.1:19222` when both placeholders are supplied. Keep real credentials out of the kit and agent arguments.
+3. Before switching, check `curl -fsS http://127.0.0.1:19222/json/version` inside the sandbox. The advertised WebSocket URL must preserve `127.0.0.1:19222`. Test attachment with `omp --config=/usr/local/share/teck-multica/steel.yml`. Verify streaming in the human viewer. The connection must be denied without the service identity.
+4. Set `TECK_STEEL_DEFAULT=1` for the sandbox startup and restart the worker when idle. New daemon tasks use the OMP overlay and `AGENT_BROWSER_CDP`. Clear the flag and restart to restore local launching. Local browser files remain available for Playwright. No image rebuild is needed to change this flag.
+
+The sandbox and container launchers give each Multica task a pinned `agent-browser` session named `multica-$MULTICA_TASK_ID` by default. Repeated commands return to the same tab, even if another task takes focus. An explicit session name still overrides the default. If the tab disappears, create a new tab in that session instead of adopting a sibling's tab. OMP's native browser tool manages its tabs independently.
+
+Different tasks can share Steel for UI checks. Pinning prevents accidental navigation across tabs. It provides no security boundary. Cookies and origin storage are shared, so use separate browser contexts or instances for independent sign-ins and different trust levels.
+
 ## Private UI previews
+
+Use [Multica Environments](https://multica.ai/docs/environments) to supervise a real application after its issue run ends. [The example](examples/live-preview/) uses stock Compose, Node and Caddy on a trusted local Linux Docker Sandbox. Copy the three configuration files to `~/.local/share/teck/previews/<repository>/` on that worker. Set the hostname, port, app directory and readiness path in the TOML for each app. Keep the port unique on the host. For other runtimes use the application's existing foreground command and keep the same Multica lifecycle.
+
+1. The kit includes a template in `/usr/local/share/teck-multica/live-preview/`. Preserve worker-local profiles when replacing the sandbox. Assign an exact Access-protected hostname and connector per concurrent preview in Teck.Terraform. Forward only its gateway port to host loopback, e.g. `sbx port publish WORKER 127.0.0.1:48972:48972/tcp4`. The sandbox must be isolated. Only the operator's connector verifies the JWT. Never expose the gateway on a public interface.
+2. Copy the profile into `.multica/` in a dedicated issue checkout. Keep local settings untracked. Build the actual workspace app first. The example runs its existing start command from the read-only checkout. Use a disposable checkout without credentials or dotenv files.
+3. Run `multica env start web` inside the issue run. Confirm the page before handing it to the reviewer in **In Preview**. A second checkout cannot take the same gateway port. The daemon owns the eight-hour TTL and runs Compose down when stopped. A status change alone does not stop the environment.
+
+The isolated app has no external network. The gateway drops credentials and cookies. This supports reviewing unauthenticated pages. Authenticated flows need a separately configured identity and backend stack. Do not claim those flows were tested through this configuration.
+
+### Legacy static asset connector
 
 The Linux kit includes a checksum-pinned cloudflared and `/usr/local/lib/teck-multica/preview.mjs`. They stay idle until an operator starts the connector. Teck.Terraform's Windows `providers/previews/Preview.ps1` runs cloudflared on the host because Docker Sandbox DNS can reject tunnel service records. The host needs outbound TCP 7844. In this mode only asset paths and request IDs travel to the worker through `sbx exec -i`. The credential remains on the host. Do not publish port 48971.
 

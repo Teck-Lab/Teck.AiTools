@@ -1,0 +1,7 @@
+[environments.web]
+label = "Web"
+start = "APP_DIR=src/apps/web PREVIEW_HOST=preview-worker-1.example.org PREVIEW_PORT=48972 PREVIEW_BIND=$(hostname -I | cut -d' ' -f1) docker compose --project-directory . -p env-$MULTICA_PORT -f .multica/preview.compose.yaml up --abort-on-container-exit"
+stop = "APP_DIR=src/apps/web PREVIEW_HOST=preview-worker-1.example.org PREVIEW_PORT=48972 PREVIEW_BIND=$(hostname -I | cut -d' ' -f1) docker compose --project-directory . -p env-$MULTICA_PORT -f .multica/preview.compose.yaml down --timeout 5"
+url = "https://preview-worker-1.example.org/"
+ready = "http://127.0.0.1:$MULTICA_PORT/"
+ttl = "8h"

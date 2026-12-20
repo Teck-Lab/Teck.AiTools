@@ -22,6 +22,7 @@ capabilities:
         allow:
           - "${{ kit.args.appHost }}:443"
           - "${{ kit.args.serverHost }}:443"
+          - steel-cdp.tecklab.dk:443
           - api.anthropic.com:443
           - api.openai.com:443
           - api.openrouter.ai:443
@@ -74,6 +75,14 @@ capabilities:
         - command: gitleaks version && actionlint -version && CHECKPOINT_DISABLE=1 terraform version && command -v ovnfs && ovnfs version && command -v fusermount3
           user: agent
           description: Verify Git hook tools, ovnfs and its FUSE helper are available to Multica agents.
+        - command: |
+            set -eu
+            if [ ! -x /usr/local/lib/teck-multica/agent-browser ]; then
+              install -m 755 /usr/local/bin/agent-browser /usr/local/lib/teck-multica/agent-browser
+            fi
+            install -m 755 /usr/local/share/teck-multica/agent-browser.sh /usr/local/bin/agent-browser
+          user: "0"
+          description: Pin agent-browser commands to the current Multica task's tab.
         - command: install -o agent -g agent -m 644 /usr/local/share/teck-multica/workspaces-AGENTS.md /home/agent/multica_workspaces/AGENTS.md
           user: "0"
           description: Apply Multica GitHub publication rules to managed checkouts.
@@ -85,9 +94,21 @@ capabilities:
         - command: [/bin/sh, /usr/local/lib/teck-multica/start-daemon.sh, "${{ kit.args.appHost }}", "${{ kit.args.serverHost }}"]
           user: agent
           background: true
-          env: [TECK_MULTICA_SANDBOX_NAME, SANDBOX_NAME, MULTICA_DAEMON_ID, MULTICA_BOOTSTRAP_PAT]
+          env: [TECK_MULTICA_SANDBOX_NAME, SANDBOX_NAME, MULTICA_DAEMON_ID, MULTICA_BOOTSTRAP_PAT, TECK_STEEL_DEFAULT]
           description: Authenticate using Docker's host-managed Multica placeholder and start the daemon.
         - command: [node, /home/agent/.local/share/agent-office/omp/resources.mjs]
           user: agent
           background: true
           description: Report sandbox CPU, memory, and workspace disk usage to the configured Agent Office observer.
+        - command:
+            - /bin/sh
+            - -c
+            - |
+              [ -n "$TECK_STEEL_CLIENT_ID" ] && [ -n "$TECK_STEEL_CLIENT_SECRET" ] || exit 0
+              export TUNNEL_SERVICE_TOKEN_ID="$TECK_STEEL_CLIENT_ID"
+              export TUNNEL_SERVICE_TOKEN_SECRET="$TECK_STEEL_CLIENT_SECRET"
+              exec cloudflared access tcp --hostname steel-cdp.tecklab.dk --url 127.0.0.1:19222
+          user: agent
+          background: true
+          env: [TECK_STEEL_CLIENT_ID, TECK_STEEL_CLIENT_SECRET]
+          description: Connect a provisioned worker to the machine-only Steel Access route.
