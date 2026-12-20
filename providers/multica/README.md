@@ -6,9 +6,9 @@ Deploy the [Multica web/API stack](https://github.com/Teck-Lab/Teck.Coolify/tree
 
 ## Private UI previews
 
-The Linux kit includes a checksum-pinned cloudflared and `/usr/local/lib/teck-multica/preview.mjs`. They stay idle until an operator starts the worker connector with Teck.Terraform's `providers/previews/Preview.ps1`. No Cloudflare account credentials belong in the kit. The connector needs outbound HTTP/2 access to Cloudflare Tunnel on TCP 7844. Do not publish port 48971.
+The Linux kit includes a checksum-pinned cloudflared and `/usr/local/lib/teck-multica/preview.mjs`. They stay idle until an operator starts the connector. Teck.Terraform's Windows `providers/previews/Preview.ps1` runs cloudflared on the host because Docker Sandbox DNS can reject tunnel service records. The host needs outbound TCP 7844. In this mode only asset paths and request IDs travel to the worker through `sbx exec -i`. The credential remains on the host. Do not publish port 48971.
 
-The loopback gateway only accepts the configured hostname and an Access assertion from the trusted connector. Cloudflared validates the assertion against the team and application audience. The gateway strips credentials and forwards GET requests over checkout-specific Unix sockets. Same-user processes in the worker are trusted. Use separate workers for separate trust boundaries.
+On a Linux VM with working tunnel DNS, the helper can also run cloudflared directly with a dedicated tunnel token on stdin. The loopback gateway expects the configured hostname and an Access assertion from the trusted connector. Cloudflared validates the assertion against the team and application audience. The gateway strips credentials and forwards GET requests over checkout-specific Unix sockets. Same-user processes in the worker and processes with access to host loopback are trusted. Use separate workers for separate trust boundaries.
 
 For Teck.Cloud, run `bun run preview:prepare` once per issue checkout and `multica env start login` inside a run. Stop the environment before cleaning up its worktree. The tunnel can serve multiple live previews. Run `node --test providers/multica/tests/preview.test.mjs` on Linux to check routing, shutdown and header isolation.
 

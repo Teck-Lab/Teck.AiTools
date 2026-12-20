@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
-import { mkdtempSync, rmdirSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmdirSync } from 'node:fs';
+import { PassThrough } from 'node:stream';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { gateway } from '../kits/multica/preview.mjs';
+import { gateway, relay } from '../kits/multica/preview.mjs';
 
 test('route only live preview sockets, without passing through Access secrets', {skip: process.platform === 'win32'}, async t => {
   const dir = mkdtempSync(join(tmpdir(), 'pv-'));
@@ -58,4 +59,40 @@ test('route only live preview sockets, without passing through Access secrets', 
   await new Promise(resolve => targets[0].close(resolve));
   assert.equal((await request(path))[0],404);
   assert.equal((await request('/'+id+'/41010/'))[1],'41010');
+});
+
+test('host connector routes only scoped paths and removes its marker at EOF', {skip: process.platform === 'win32', timeout: 5000}, async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'pv-'));
+  const id = 'c'.repeat(32);
+  const host = 'preview-dev.example.org';
+  const marker = join(dir, 'hostname');
+  const stdin = new PassThrough();
+  const stdout = new PassThrough();
+  const calls = [];
+  const target = createServer((req, res) => {
+    calls.push(req.url);
+    res.setHeader('content-type', 'image/png');
+    res.end(Buffer.from([0, 7, 255]));
+  });
+  t.after(async () => {
+    stdin.end();
+    await new Promise(resolve => target.close(resolve));
+    rmdirSync(dir);
+  });
+  target.listen(join(dir, id+'-41000.sock'));
+  await once(target, 'listening');
+  const read = async () => JSON.parse((await once(stdout, 'data'))[0].toString());
+  const ready = read();
+  const running = relay(dir, marker, host, stdin, stdout);
+  assert.deepEqual(await ready, {ready:host});
+  assert.equal(existsSync(marker), true);
+  for (const [seq, path] of ['/etc/passwd', '/'+id+'/41000/../a', '/'+id+'/41001/', '/'+id+'/41000/icon.png'].entries()) {
+    const reply = read();
+    stdin.write(JSON.stringify({id:seq, path}) + '\n');
+    assert.deepEqual(await reply, seq === 3 ? {id:seq, type:'image/png', body:'AAf/'} : {id:seq});
+  }
+  assert.deepEqual(calls, ['/'+id+'/41000/icon.png']);
+  stdin.end();
+  await running;
+  assert.equal(existsSync(marker), false);
 });
