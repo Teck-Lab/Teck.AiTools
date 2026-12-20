@@ -172,7 +172,9 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.match(checkoutRules, /multica repo checkout <repository-url>/);
     assert.match(checkoutRules, /GitHub App MCP/);
     assert.match(checkoutRules, /bun run hooks:install/);
-    assert.ok(lifecycle.config.install.some(step => step.user === 'agent' && step.command.includes('gitleaks version')));
+    for (const command of ['gitleaks version', 'actionlint -version', 'terraform version']) {
+      assert.ok(lifecycle.config.install.some(step => step.user === 'agent' && step.command.includes(command)), command);
+    }
     assert.match(checkoutRules, /Never write directly to integration through Git or MCP/);
     assert.match(checkoutRules, /only the assigned coordination squad merges final and standalone PRs to main/);
     assert.match(checkoutRules, /merge_pull_request` with the approved head as `expectedHeadSha` and `merge_method: squash`/);

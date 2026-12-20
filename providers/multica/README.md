@@ -89,7 +89,7 @@ Coverage preflight warns below 8 GiB available on the checkout filesystem. Check
 
 ## OMP configuration and credentials
 
-Both the Docker sandbox and remote worker include checksum-pinned Gitleaks on PATH. Teck.Cloud owns Lefthook, Biome, Commitlint and the job definitions. In a trusted checkout that provides the script, run `bun install --frozen-lockfile` and `bun run hooks:install` before the first managed Git commit. GitHub App MCP file operations do not run local hooks. Required CI checks still apply.
+Both the Docker sandbox and remote worker include checksum-pinned Gitleaks, actionlint and Terraform on PATH. Teck.Cloud owns Lefthook, Biome, Commitlint, the YAML parser and the affected Nx checks. In a trusted checkout that provides the script, run `bun install --frozen-lockfile` and `bun run hooks:install` before the first managed Git commit. GitHub App MCP file operations do not run local hooks. Required CI checks still apply.
 
 Coverage runs locally for early feedback. Required GitHub checks enforce the merge policy. OMP retains managed Git destination and recovery snapshot checks independently of coverage.
 

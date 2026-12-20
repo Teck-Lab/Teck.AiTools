@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 FROM docker.io/library/debian:bookworm-slim AS build
 ARG MULTICA_VERSION=0.17.0
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl unzip \
     && rm -rf /var/lib/apt/lists/*
 RUN set -eu; \
     arch="$(dpkg --print-architecture)"; \
@@ -31,6 +31,27 @@ RUN set -eu; \
     tar -xzf /tmp/gitleaks.tar.gz -C /out/usr/local/bin gitleaks; \
     chmod 0755 /out/usr/local/bin/gitleaks; \
     test "$(/out/usr/local/bin/gitleaks version)" = "$GITLEAKS_VERSION"
+
+ARG ACTIONLINT_VERSION=1.7.12
+ARG TERRAFORM_VERSION=1.17.3
+RUN set -eu; \
+    arch="$(dpkg --print-architecture)"; \
+    case "$arch" in \
+      amd64) action_sha=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8; \
+             terraform_sha=c020da3e2b9e6ab1484119034bfe4233aa2b1669fc10e2455edded020ccd0510 ;; \
+      arm64) action_sha=325e971b6ba9bfa504672e29be93c24981eeb1c07576d730e9f7c8805afff0c6; \
+             terraform_sha=f776c79bfd8ab9c2ddef36a2a2c27b8b44f9cd0ab56f7e6ce1e39e5884a985db ;; \
+      *) echo 'Unsupported hook tooling architecture' >&2; exit 1 ;; \
+    esac; \
+    curl -fsSL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_${arch}.tar.gz" -o /tmp/actionlint.tar.gz; \
+    printf '%s  %s\n' "$action_sha" /tmp/actionlint.tar.gz | sha256sum -c -; \
+    tar -xzf /tmp/actionlint.tar.gz -C /out/usr/local/bin actionlint; \
+    curl -fsSL "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_${arch}.zip" -o /tmp/terraform.zip; \
+    printf '%s  %s\n' "$terraform_sha" /tmp/terraform.zip | sha256sum -c -; \
+    unzip -q /tmp/terraform.zip terraform -d /out/usr/local/bin; \
+    chmod 0755 /out/usr/local/bin/actionlint /out/usr/local/bin/terraform; \
+    /out/usr/local/bin/actionlint -version; \
+    CHECKPOINT_DISABLE=1 /out/usr/local/bin/terraform version
 
 FROM docker.io/sbx/shell-docker-image@sha256:ef7339e2a393b116314815788d02727c833207e4438e661462a2313ff4f2a3ff AS headroom
 USER root
