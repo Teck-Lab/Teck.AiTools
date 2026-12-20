@@ -27,6 +27,10 @@ assertions and required coverage; never skip or waive required checks for timing
 For incremental coverage, reuse only reports with unchanged transitive inputs.
 Distinguish reuse from fresh execution and state what did not run.
 
+## Implementation ownership
+
+For assigned Product implementation, reuse the original writer, runtime and checkout. Match the issue's Implementation owner, Execution runtime and Working branch to the prior writing run before resuming. A different local branch or directory requires reconciliation. Never discard local edits or unpushed commits.
+
 ## Disk use
 
 - Before a large restore, build or coverage run, check `df -h . "$TMPDIR"`. Below 8 GiB available, reclaim your own disposable files first. Report insufficient space if the job will not fit.

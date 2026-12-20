@@ -30,3 +30,7 @@ For corrections, pass the previous verdict, reviewed SHA and open IDs to the aut
 Within approved scope, the same author may regenerate stale clients from unchanged target contracts with the pinned generator. Inspect the diff and run affected tests. Replan only for material changes or explicit exclusions. A publication hold still permits safe local work. Keep the hold until verified clearance.
 
 In trusted Teck.Cloud checkouts run `bun install --frozen-lockfile` and `bun run hooks:install` once per clone and when hooks change. Restore locked .NET dependencies before affected builds. Managed commits and pushes run Lefthook. MCP writes skip local hooks. Keep applicable coverage preflight and required CI.
+
+## Implementation ownership
+
+For a repository leaf, prefer the existing Implementation owner, Execution runtime and Working branch. Follow the squad's ownership rules. Choose by role only on first dispatch. Mention one writer (frontend Håkon, backend/database Anders, other Lovelace). Anders owns shared contracts with Håkon read-only. Send an already ready scoped PR directly to In Review after Plan Review.
