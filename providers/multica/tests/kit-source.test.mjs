@@ -16,6 +16,8 @@ test('Multica sandbox exports the worker runtime and Headroom as final-stage lay
   assert.match(finalStage, /^scratch\s/);
   assert.match(finalStage, /^COPY --from=multica-runtime \/ \/\s*$/m);
   assert.match(finalStage, /^COPY --from=headroom \/opt\/headroom\/ \/opt\/headroom\/\s*$/m);
+  assert.match(dockerfile, /sha256sum -c -;[^;]+tar -xzf \/tmp\/gitleaks\.tar\.gz -C \/out\/usr\/local\/bin gitleaks/);
+  assert.match(dockerfile, /FROM scratch AS multica-runtime\s+[\s\S]*COPY --from=build \/out\/ \//);
 });
 
 test('Multica storage defaults are exported and allow operator overrides', { skip: process.platform === 'win32' }, () => {
@@ -112,7 +114,8 @@ test('Multica kit routes LiteLLM through Docker-managed credentials and stages r
     for (const path of ['multica/WATCHDOG.md', 'multica/WATCHDOG.yml', 'multica/agents/quality-reviewer.md', 'multica/agents/implementer.md', 'multica/agents/senior-implementer.md', 'multica/agents/architecture-analyst.md']) {
       assert.ok(manifest.provenance.some(row => row.destination === path && row.source.startsWith('provider/runtime/omp/')), path);
     }
-    for (const path of ['multica/coverage-preflight.mjs', 'multica/extensions/teck-cloud-coverage.js', 'multica/extensions/teck-cloud-coverage.mjs', 'multica/extensions/lib/teck-cloud-coverage.mjs']) {
+    assert.ok(!manifest.provenance.some(row => row.destination.includes('teck-cloud-coverage')));
+    for (const path of ['multica/coverage-preflight.mjs', 'multica/extensions/managed-publication.js', 'multica/extensions/lib/teck-cloud-git.mjs']) {
       assert.ok(manifest.provenance.some(row => row.destination === path && row.source.startsWith('provider/runtime/omp/')), path);
     }
     for (const path of ['omp/.mcp.json', 'omp/agent-office.mjs', 'omp/resources.mjs', 'omp/lib/office-mcp-server.mjs', 'LICENSE']) {
@@ -139,11 +142,11 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     const lifecycle = mixin.capabilities.find(capability => capability.type === 'com.docker.sandbox/lifecycle@1');
     assert.match(lifecycle.config.install[0].command, /install -d -o agent -g agent -m 700 .*\/home\/agent\/\.agents \/home\/agent\/\.agents\/skills/);
     assert.equal(lifecycle.config.install[0].user, '0');
-    // The sandbox home can be root-owned. The agent must own both levels.
+    // The sandbox home can be root-owned. The agent must own the cache.
     const cache = '/home/agent/.cache';
     const directories = lifecycle.config.install[0].command.split(' ');
     assert.ok(directories.includes(cache));
-    assert.ok(directories.includes(`${cache}/teck-cloud-coverage`));
+    assert.doesNotMatch(JSON.stringify(lifecycle.config), /teck-cloud-coverage/);
     assert.match(lifecycle.config.install[1].command, /models\.yml \/home\/agent\/\.omp\/agent\/models\.yml/);
     assert.match(lifecycle.config.install[2].command, /config\.yml \/home\/agent\/\.omp\/agent\/config\.yml/);
     assert.match(lifecycle.config.install[3].command, /WATCHDOG\.md.*WATCHDOG\.yml/);
@@ -168,6 +171,11 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     const checkoutRules = readFileSync(join(root, 'kits', 'multica', 'workspaces-AGENTS.md'), 'utf8');
     assert.match(checkoutRules, /multica repo checkout <repository-url>/);
     assert.match(checkoutRules, /GitHub App MCP/);
+    assert.match(checkoutRules, /bun run hooks:install/);
+    assert.ok(lifecycle.config.install.some(step => step.user === 'agent' && step.command.includes('gitleaks version')));
+    assert.match(checkoutRules, /Never write directly to integration through Git or MCP/);
+    assert.match(checkoutRules, /only the assigned coordination squad merges final and standalone PRs to main/);
+    assert.match(checkoutRules, /merge_pull_request` with the approved head as `expectedHeadSha` and `merge_method: squash`/);
     assert.match(lifecycle.config.install[11].command, /\/home\/agent\/\.omp\/agent\/extensions\/hide-secret-scanning-values\.js/);
     assert.equal(lifecycle.config.startup[0].background, true);
     assert.equal(lifecycle.config.startup[0].user, 'agent');
@@ -178,7 +186,7 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.ok(lifecycle.config.startup[1].env.includes('MULTICA_BOOTSTRAP_PAT'));
     assert.deepEqual(lifecycle.config.startup[1].command.slice(2), ['${{ kit.args.appHost }}', '${{ kit.args.serverHost }}']);
     assert.match(lifecycle.config.install[12].command, /agent-office\/omp \/home\/agent\/\.local\/share\/agent-office/);
-    assert.match(lifecycle.config.install[13].command, /teck-multica\/extensions\/teck-cloud-coverage\.mjs/);
+    assert.match(lifecycle.config.install[13].command, /teck-multica\/extensions\/lib\/teck-cloud-git\.mjs/);
     const openspecDockerfile = readFileSync(join(root, 'kits', 'multica', 'multica.dockerfile'), 'utf8');
     assert.match(openspecDockerfile, /@fission-ai\/openspec@2\.2\.0/);
     assert.match(openspecDockerfile, /COPY install-openspec\.sh/);
@@ -249,7 +257,7 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.ok(manifest.provenance.some(row => row.destination === 'multica/extensions/protect-credentials.js'));
     assert.match(lifecycle.config.install[11].command, /extensions\/protect-credentials\.js/);
     assert.ok(lifecycle.config.install.some(step => typeof step.command === 'string' &&
-      step.command.includes('/home/agent/.omp/agent/extensions/teck-cloud-coverage.js ')));
+      step.command.includes('/home/agent/.omp/agent/extensions/managed-publication.js ')));
     const { patterns } = configValues.bash;
     const allowed = ['git push', 'git push --porcelain', 'git -C Teck.Cloud push', 'git -C Teck.Cloud push --porcelain'];
     for (const [index, command] of allowed.entries()) {

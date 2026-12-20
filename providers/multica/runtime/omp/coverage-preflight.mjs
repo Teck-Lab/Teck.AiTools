@@ -2,18 +2,18 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statfsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { assertTeckCloud, clearCoverage, prepareProofDirectory, recordCoverage } from './extensions/lib/teck-cloud-coverage.mjs';
+import { isDeepStrictEqual } from 'node:util';
+import { assertTeckCloud } from './extensions/lib/teck-cloud-git.mjs';
 
 const [checkout, branch, option] = process.argv.slice(2);
-if (!checkout || !branch || (option && option !== '--web')) {
+if (!checkout || !branch || branch.startsWith('-') || branch.includes('..') || (option && option !== '--web')) {
   console.error('Usage: node coverage-preflight.mjs <Teck.Cloud checkout> <target GitHub branch> [--web]');
   process.exit(2);
 }
 const root = assertTeckCloud(resolve(checkout));
 const expectedNode = readFileSync(resolve(root, '.node-version'), 'utf8').trim();
 if (process.version !== `v${expectedNode}`) throw Error(`Teck.Cloud requires Node ${expectedNode}; found ${process.version}`);
-console.log(`Coverage receipt directory for ${branch}: ${prepareProofDirectory()}`);
-clearCoverage(branch);
+console.log(`Running local preflight for Teck.Cloud ${branch} in ${root}`);
 const { bavail, bsize } = statfsSync(root);
 const freeGiB = bavail * bsize / 1024 ** 3;
 if (freeGiB < 8) {
@@ -31,21 +31,21 @@ if (option === '--web') {
     if (!run('bun', ['run', 'nx', 'run', project + ':test'])) process.exit(1);
   }
   if (!run('bun', ['run', 'nx', 'run-many', '-t', 'typecheck', 'lint', '--projects=design-tokens,styles,ui,keycloak-theme'])) process.exit(1);
-  recordCoverage(root, branch, 'web');
-  console.log('Web preflight passed. This proof applies only to shared web and theme files on ' + branch);
+  console.log('Shared web and theme preflight passed for ' + branch);
   process.exit(0);
 }
 const coverageCommand = scripts['coverage:incremental'] ? 'coverage:incremental' : 'coverage';
-const passed = run('bun', ['run', coverageCommand]);
-if (!passed) {
-  const summaryPath = resolve(root, '.artifacts', 'coverage', 'summary.json');
+const summaryPath = resolve(root, '.artifacts', 'coverage', 'summary.json');
+const baselinePath = resolve(root, 'tools', 'coverage-baseline.json');
+const read = path => JSON.parse(readFileSync(path, 'utf8'));
+if (!run('bun', ['run', coverageCommand])) {
   if (!existsSync(summaryPath)) process.exit(1);
-  const summary = JSON.parse(readFileSync(summaryPath, 'utf8'));
-  const baseline = JSON.parse(readFileSync(resolve(root, 'tools', 'coverage-baseline.json'), 'utf8'));
+  const summary = read(summaryPath);
+  const baseline = read(baselinePath);
   const entries = Object.entries(baseline);
   const improved = entries.some(([name, expected]) => summary[name]?.line > expected.line || summary[name]?.branch > expected.branch);
   const regressed = entries.some(([name, expected]) => !summary[name] || summary[name].line < expected.line || summary[name].branch < expected.branch);
   if (!improved || regressed || !run('bun', ['run', 'coverage:update', '--reports-only']) || !run('bun', ['run', 'coverage', '--reports-only'])) process.exit(1);
 }
-const proof = recordCoverage(root, branch);
-console.log(`Coverage preflight passed for ${proof.repository} ${proof.branch}.`);
+if (!isDeepStrictEqual(read(summaryPath), read(baselinePath))) throw Error('Coverage summary differs from the baseline');
+console.log(`Coverage preflight passed for Teck.Cloud ${branch}.`);

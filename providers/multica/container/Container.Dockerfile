@@ -36,7 +36,7 @@ ENV DOCKER_HOST=unix:///run/multica-docker/docker.sock \
 USER agent
 RUN set -eux; \
     umask 077; \
-    install -d -m 700 ~/.cache ~/.cache/teck-cloud-coverage; \
+    install -d -m 700 ~/.cache; \
     mkdir -p ~/.multica ~/multica_workspaces ~/.omp/agent/sessions \
         ~/.omp/run ~/.bun/install/cache ~/.claude/skills ~/.config/rtk ~/.local/share/agent-office; \
     cp -R /usr/local/share/teck-multica/agents /usr/local/share/teck-multica/extensions \
@@ -49,7 +49,7 @@ RUN set -eux; \
     claude plugin marketplace add /opt/teck-claude-marketplace; \
     claude plugin install teck-code-tools@teck-sandbox --scope user; \
     rtk init --agent omp --global --no-patch; \
-    multica version; omp --version; agent-browser --version; docker compose version; docker buildx version
+    multica version; gitleaks version; omp --version; agent-browser --version; docker compose version; docker buildx version
 
 USER root
 WORKDIR /home/agent

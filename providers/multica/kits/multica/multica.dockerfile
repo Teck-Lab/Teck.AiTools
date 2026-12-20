@@ -17,6 +17,21 @@ RUN set -eu; \
     tar -xzf /tmp/multica.tar.gz -C /out/usr/local/bin multica; \
     chmod +x /out/usr/local/bin/multica; \
     /out/usr/local/bin/multica version
+
+# Match the Teck.Cloud security workflow. Both worker images consume /out.
+ARG GITLEAKS_VERSION=8.30.1
+RUN set -eu; \
+    case "$(dpkg --print-architecture)" in \
+      amd64) arch=x64; sha=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb ;; \
+      arm64) arch=arm64; sha=e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080 ;; \
+      *) echo 'Unsupported Gitleaks architecture' >&2; exit 1 ;; \
+    esac; \
+    curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_${arch}.tar.gz" -o /tmp/gitleaks.tar.gz; \
+    printf '%s  %s\n' "$sha" /tmp/gitleaks.tar.gz | sha256sum -c -; \
+    tar -xzf /tmp/gitleaks.tar.gz -C /out/usr/local/bin gitleaks; \
+    chmod 0755 /out/usr/local/bin/gitleaks; \
+    test "$(/out/usr/local/bin/gitleaks version)" = "$GITLEAKS_VERSION"
+
 FROM docker.io/sbx/shell-docker-image@sha256:ef7339e2a393b116314815788d02727c833207e4438e661462a2313ff4f2a3ff AS headroom
 USER root
 ENV HF_HOME=/opt/headroom/hf-cache
