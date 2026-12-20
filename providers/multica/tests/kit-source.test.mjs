@@ -82,6 +82,25 @@ test('Multica sandbox exports the worker runtime and Headroom as final-stage lay
   assert.match(dockerfile, /FROM scratch AS multica-runtime\s+[\s\S]*COPY --from=build \/out\/ \//);
 });
 
+test('Multica assigns each CDP task a pinned CLI session and preserves local launch settings', { skip: process.platform === 'win32' }, () => {
+  const launcher = readFileSync(new URL('../container/agent-browser.sh', import.meta.url), 'utf8');
+  const probe = launcher.replace('/usr/local/lib/teck-multica/agent-browser', '/usr/bin/env');
+  const settings = env => Object.fromEntries(execFileSync('/bin/sh', ['-eu', '-c', probe], { env, encoding: 'utf8' })
+    .trim().split('\n').map(line => line.split('=')));
+  const local = { AGENT_BROWSER_EXECUTABLE_PATH: '/usr/local/bin/chromium', AGENT_BROWSER_CA_CERT: 'ca', AGENT_BROWSER_ARGS: '--no-sandbox' };
+  const remote = { ...local, AGENT_BROWSER_CDP: '19222' };
+  for (const id of ['one', 'two', 'one']) {
+    const task = settings({ ...remote, MULTICA_TASK_ID: id });
+    assert.equal(task.AGENT_BROWSER_SESSION, 'multica-' + id);
+    assert.equal(task.AGENT_BROWSER_PIN_TAB, '1');
+    assert.equal(task.AGENT_BROWSER_CDP, '19222');
+    for (const key of Object.keys(local)) assert.equal(task[key], undefined);
+  }
+  assert.equal(settings({ ...remote, MULTICA_TASK_ID: 'one', AGENT_BROWSER_SESSION: 'child' }).AGENT_BROWSER_SESSION, 'child');
+  assert.equal(settings(local).AGENT_BROWSER_SESSION, undefined);
+  for (const [key, value] of Object.entries(local)) assert.equal(settings(local)[key], value);
+});
+
 test('Multica storage defaults are exported and allow operator overrides', { skip: process.platform === 'win32' }, () => {
   const load = overrides => {
     const output = execFileSync('/bin/sh', ['-eu', '-c', '. ./storage.sh; env'], {
@@ -221,6 +240,12 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.ok(!YAML.parse(staged('config.yml')).browser?.cdpUrl);
     assert.match(staged('multica.dockerfile'), /COPY steel.yml \/usr\/local\/share\/teck-multica\/steel.yml/);
     assert.match(staged('multica.dockerfile'), /COPY live-preview\//);
+    assert.equal(staged('agent-browser.sh'), readFileSync(new URL('../container/agent-browser.sh', import.meta.url), 'utf8'));
+    assert.match(staged('multica.dockerfile'), /COPY agent-browser.sh \/usr\/local\/share\/teck-multica\/agent-browser.sh/);
+    const installBrowser = lifecycle.config.install.find(step => step.command.includes('agent-browser.sh'));
+    assert.equal(installBrowser.user, '0');
+    assert.match(installBrowser.command, /\/usr\/local\/bin\/agent-browser \/usr\/local\/lib\/teck-multica\/agent-browser/);
+    assert.match(installBrowser.command, /agent-browser.sh \/usr\/local\/bin\/agent-browser/);
     assert.match(staged('live-preview/environments.toml'), /ttl = "8h"/);
     assert.match(staged('start-daemon.sh'), /TECK_STEEL_DEFAULT:-0/);
     assert.match(staged('start-daemon.sh'), /export PI_CONFIG_FILES=.*teck-multica\/steel.yml/);

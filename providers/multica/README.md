@@ -13,7 +13,9 @@ The sandbox kit supports switching the whole Multica daemon to a remote Chrome D
 3. Before switching, check `curl -fsS http://127.0.0.1:19222/json/version` inside the sandbox. The advertised WebSocket URL must preserve `127.0.0.1:19222`. Test attachment with `omp --config=/usr/local/share/teck-multica/steel.yml`. Verify streaming in the human viewer. The connection must be denied without the service identity.
 4. Set `TECK_STEEL_DEFAULT=1` for the sandbox startup and restart the worker when idle. New daemon tasks use the OMP overlay and `AGENT_BROWSER_CDP`. Clear the flag and restart to restore local launching. Local browser files remain available for Playwright. No image rebuild is needed to change this flag.
 
-One self-hosted Steel instance shares one active session across clients. Enable the shared default only with exclusive browser use or isolated upstream sessions. This switch does not queue requests or isolate tabs. A browser outage must not silently redirect sensitive work to another session.
+The sandbox and container launchers give each Multica task a pinned `agent-browser` session named `multica-$MULTICA_TASK_ID` by default. Repeated commands return to the same tab, even if another task takes focus. An explicit session name still overrides the default. If the tab disappears, create a new tab in that session instead of adopting a sibling's tab. OMP's native browser tool manages its tabs independently.
+
+Different tasks can share Steel for UI checks. Pinning prevents accidental navigation across tabs. It provides no security boundary. Cookies and origin storage are shared, so use separate browser contexts or instances for independent sign-ins and different trust levels.
 
 ## Private UI previews
 
