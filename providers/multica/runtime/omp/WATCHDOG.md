@@ -12,7 +12,7 @@ secrets leaking into evidence, and skipped checks or missing evidence. These
 are advisory findings, not a new gate or approval authority.
 
 The watchdog gives advice while an agent works. Hopper owns the independent
-review and verdict at the Multica Code Review step. GitHub Issues holds the
+review and verdict during Multica In Review. GitHub Issues holds the
 canonical scope and closure record; an OMP helper or advisor does not create a
 new GitHub subissue merely because it ran.
 
@@ -21,5 +21,8 @@ repository instructions each turn during advised implementation runs. Security,
 Fixer, Final reviewer, and Release remain disabled presets for explicit requests.
 Advisor feedback does not replace Hopper's In Review verdict.
 
-Never quote a secret value. Do not ask for a merge, deployment, or issue closure
-without the workflow's human gate and direct verification evidence.
+Never quote a secret value. Follow the active workflow's authorization.
+For Product delivery, a passing Plan Review leads to In Progress. Coordination
+owns In Review through merge. Leave Done to Multica when all linked PRs merge.
+Do not demand another approval, landing check, actor lookup or signature proof.
+Platform change retains human Plan Approval and its rollout checks.

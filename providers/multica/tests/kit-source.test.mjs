@@ -10,6 +10,25 @@ import { kitNames, stageKitSources } from '../scripts/kit-source.mjs';
 const require = createRequire(import.meta.url);
 const YAML = require('../../../shared/runtime/kubernetes/vendor/yaml');
 
+test('Product templates delegate completion to Multica and retain Platform approval', () => {
+  const guidance = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+  assert.match(guidance('workflow-product-plan-review.md'), /directly to In Progress/);
+  assert.match(guidance('workflow-platform-plan-review.md'), /Plan Approval/);
+  const review = guidance('workflow-product-review.md');
+  assert.match(review, /expectedHeadSha/);
+  assert.match(review, /every linked PR merges/);
+  for (const path of [
+    'squad-instructions.md', 'agents/reviewer.md', 'agents/coordinator.md',
+    'agents/planner.md', 'agents/backend.md', 'agents/frontend.md', 'agents/generalist.md',
+    'workflow-product-review.md', 'workflow-product-implementation.md',
+    'runtime/omp/skills/multica-openspec/SKILL.md',
+    'runtime/omp/skills/dotnet-integration-testing/SKILL.md',
+    'kits/multica/workspaces-AGENTS.md',
+  ]) {
+    assert.doesNotMatch(guidance(path), /Curie approves|Curie's Plan Approval|verify (?:the )?landing|confirm the GitHub push actor|Delivery owns pending CI/i, path);
+  }
+});
+
 test('Multica sandbox exports the worker runtime and Headroom as final-stage layers', () => {
   const dockerfile = readFileSync(new URL('../kits/multica/multica.dockerfile', import.meta.url), 'utf8');
   const finalStage = dockerfile.split(/^FROM /m).at(-1);
