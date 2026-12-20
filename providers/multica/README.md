@@ -122,6 +122,18 @@ Coverage preflight warns below 8 GiB available on the checkout filesystem. Check
 
 ## OMP configuration and credentials
 
+OMP retains shell exports across Bash calls. Use command-scoped assignments
+for one Git read. For several reads, keep temporary settings such as
+`GIT_OBJECT_DIRECTORY` and `GIT_ALTERNATE_OBJECT_DIRECTORIES`, their
+consumers and cleanup together in a subshell.
+
+If Git stops recognizing a worktree after a temporary projection, first
+verify the path and clear only the scratch overrides the agent set. Retry a
+read, check HEAD and compare the files with the expected revision. Continue
+in the existing checkout if verified. Preserve local changes and investigate
+real metadata or ref loss separately. A failed write always needs readback
+before a retry.
+
 The host workflow routes a task through its assigned agent's runtime. Use
 the squad leader for coordination and the configured specialists for their
 own stages. Moving a squad leader affects every project using that squad.
