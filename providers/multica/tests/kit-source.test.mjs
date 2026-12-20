@@ -26,6 +26,20 @@ test('implementation routing preserves the writer and checkout across handoffs',
   }
 });
 
+test('the cloud leader keeps writes on the assigned worker and integration behind review', () => {
+  const guidance = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+  const squad = guidance('squad-instructions.md');
+  assert.match(squad, /designated writer on the recorded runtime/);
+  assert.match(squad, /Never write directly to integration through Git or MCP/);
+  assert.match(guidance('agents/planner.md'), /reviewed squash PR/);
+  assert.doesNotMatch(guidance('agents/coordinator.md'), /Name the approved helper in each/);
+  for (const role of ['frontend', 'backend', 'generalist']) {
+    const writer = guidance('agents/' + role + '.md');
+    assert.match(writer, /bun run hooks:install/);
+    assert.match(writer, /git -C Teck.Cloud push/);
+  }
+});
+
 test('Product templates delegate completion to Multica and retain Platform approval', () => {
   const guidance = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
   assert.match(guidance('workflow-product-plan-review.md'), /directly to In Progress/);
