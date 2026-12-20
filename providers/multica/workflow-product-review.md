@@ -1,5 +1,7 @@
 Keep the approved outcome fixed. A finding blocks delivery only if it demonstrates an introduced defect, prevents acceptance or violates a mandatory security, CI or repository requirement. Compare the full PR diff with its live target, including CI and tooling carried through conflict resolution. Before escalating a failed check, inspect its exact annotation and compare the job and inputs with the target. Return unapproved PR-only changes that revive retired checks to the author in In Progress. Preserve target protections and investigate genuine shared failures separately. Report other concerns once as advisory. Obtain explicit project-lead approval before expanding scope or reopening planning for additional work.
 
+Package and lockfile updates, including routine upgrades, and necessary local hook or CI repairs do not require replanning when approved behavior, architecture, contracts, security and acceptance evidence stay intact. Respect explicit pins, exclusions and holds. Review the changed head and require fresh CI.
+
 For a sync, compare the selected paths against the specified source and target, check preservation of target-only changes and require the existing gates. Give each reviewer this same boundary. A possible issue with inherited code needs evidence of impact before it can block the sync. Do not prescribe new verification infrastructure.
 
 Teck.Cloud test evidence

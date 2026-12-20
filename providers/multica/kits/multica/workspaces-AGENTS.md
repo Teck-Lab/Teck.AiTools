@@ -31,6 +31,12 @@ Distinguish reuse from fresh execution and state what did not run.
 
 For assigned Product implementation, reuse the original writer, runtime and checkout. Match the issue's Implementation owner, Execution runtime and Working branch to the prior writing run before resuming. A different local branch or directory requires reconciliation. Never discard local edits or unpushed commits.
 
+## Routine changes during implementation
+
+After approval, the assigned author may update direct or transitive packages and lockfiles for the work, including routine upgrades without a failing check. Make the smallest necessary code, test, tooling and security fixes without replanning. Judge impact, not version number. Keep the approved outcome, acceptance criteria, architecture, public contracts, security guarantees and required evidence intact. Respect explicit pins, exclusions and holds. Reopen only the affected decision for material changes.
+
+Treat local Lefthook failures like CI failures. For Gitleaks, inspect redacted results, replace proven synthetic fixtures with generated test data and rerun the hook. Keep suspected real secrets out of commits and logs, pause affected publication and escalate privately. Never bypass checks. Run affected tests and scans and obtain fresh review and required CI on each changed PR head.
+
 ## Disk use
 
 - Before a large restore, build or coverage run, check `df -h . "$TMPDIR"`. Below 8 GiB available, reclaim your own disposable files first. Report insufficient space if the job will not fit.

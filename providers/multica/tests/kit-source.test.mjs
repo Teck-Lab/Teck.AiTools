@@ -10,6 +10,19 @@ import { kitNames, stageKitSources } from '../scripts/kit-source.mjs';
 const require = createRequire(import.meta.url);
 const YAML = require('../../../shared/runtime/kubernetes/vendor/yaml');
 
+test('routine package updates preserve planning approval and local security checks', () => {
+  for (const file of [
+    'kits/multica/workspaces-AGENTS.md', 'workflow-product-implementation.md',
+    'runtime/omp/skills/multica-openspec/SKILL.md',
+  ]) {
+    const text = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+    assert.match(text, /packages and lockfiles.*without replanning/, file);
+    assert.match(text, /explicit pins, exclusions and holds/, file);
+    assert.match(text, /Gitleaks.*redacted.*Never bypass checks/, file);
+    assert.match(text, /fresh review and required CI/, file);
+  }
+});
+
 test('implementation routing preserves the writer and checkout across handoffs', () => {
   for (const file of [
     'squad-instructions.md', 'workflow-product-implementation.md', 'agents/coordinator.md',
