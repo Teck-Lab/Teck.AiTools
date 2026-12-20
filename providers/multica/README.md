@@ -89,6 +89,8 @@ Coverage preflight warns below 8 GiB available on the checkout filesystem. Check
 
 ## OMP configuration and credentials
 
+Both the Docker sandbox and remote worker include checksum-pinned Gitleaks on PATH. Teck.Cloud owns Lefthook, Biome, Commitlint and the job definitions. In a trusted checkout that provides the script, run `bun install --frozen-lockfile` and `bun run hooks:install` before the first managed Git commit. GitHub App MCP file operations do not run local hooks. Required CI checks still apply.
+
 Coverage runs locally for early feedback. Required GitHub checks enforce the merge policy. OMP retains managed Git destination and recovery snapshot checks independently of coverage.
 
 The custom DeepSeek entry in `models.yml` sends `x-litellm-session-id` and supports `reasoning_effort`. LiteLLM's `opencode_go` adapter rejects that field unless the request also carries `allowed_openai_params: [reasoning_effort]`; OMP supplies it through `compat.extraBody`. The task and designer roles select `deepseek-v4.1-flash:max`, and the model's default effort is `max`. DeepSeek maps `xhigh` to `high`, so use `max` for its highest setting. LiteLLM's configured Luna fallback retains the requested effort because its fallback target has no parameter override. For a route check, send a small `deepseek-v4.1-flash` request with a stable `x-litellm-session-id`, `reasoning_effort: max`, `allowed_openai_params: [reasoning_effort]`, and `disable_fallbacks: true`; verify the response model and `x-litellm-model-group` are DeepSeek.

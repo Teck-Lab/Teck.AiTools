@@ -71,9 +71,9 @@ capabilities:
         - command: install -d -o agent -g agent -m 700 /home/agent/.omp/agent/extensions/lib && install -o agent -g agent -m 600 /usr/local/share/teck-multica/extensions/managed-publication.js /home/agent/.omp/agent/extensions/managed-publication.js && install -o agent -g agent -m 600 /usr/local/share/teck-multica/extensions/lib/teck-cloud-git.mjs /home/agent/.omp/agent/extensions/lib/teck-cloud-git.mjs
           user: "0"
           description: Check managed Git destinations and task-specific recovery snapshots.
-        - command: command -v ovnfs && ovnfs version && command -v fusermount3
+        - command: gitleaks version && command -v ovnfs && ovnfs version && command -v fusermount3
           user: agent
-          description: Verify OMP's ovnfs backend and its FUSE helper are available to Multica agents.
+          description: Verify Gitleaks, ovnfs and its FUSE helper are available to Multica agents.
         - command: install -o agent -g agent -m 644 /usr/local/share/teck-multica/workspaces-AGENTS.md /home/agent/multica_workspaces/AGENTS.md
           user: "0"
           description: Apply Multica GitHub publication rules to managed checkouts.

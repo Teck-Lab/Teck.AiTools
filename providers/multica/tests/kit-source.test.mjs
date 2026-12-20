@@ -16,6 +16,8 @@ test('Multica sandbox exports the worker runtime and Headroom as final-stage lay
   assert.match(finalStage, /^scratch\s/);
   assert.match(finalStage, /^COPY --from=multica-runtime \/ \/\s*$/m);
   assert.match(finalStage, /^COPY --from=headroom \/opt\/headroom\/ \/opt\/headroom\/\s*$/m);
+  assert.match(dockerfile, /sha256sum -c -;[^;]+tar -xzf \/tmp\/gitleaks\.tar\.gz -C \/out\/usr\/local\/bin gitleaks/);
+  assert.match(dockerfile, /FROM scratch AS multica-runtime\s+[\s\S]*COPY --from=build \/out\/ \//);
 });
 
 test('Multica storage defaults are exported and allow operator overrides', { skip: process.platform === 'win32' }, () => {
@@ -169,6 +171,8 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     const checkoutRules = readFileSync(join(root, 'kits', 'multica', 'workspaces-AGENTS.md'), 'utf8');
     assert.match(checkoutRules, /multica repo checkout <repository-url>/);
     assert.match(checkoutRules, /GitHub App MCP/);
+    assert.match(checkoutRules, /bun run hooks:install/);
+    assert.ok(lifecycle.config.install.some(step => step.user === 'agent' && step.command.includes('gitleaks version')));
     assert.match(checkoutRules, /Never write directly to integration through Git or MCP/);
     assert.match(checkoutRules, /only the assigned coordination squad merges final and standalone PRs to main/);
     assert.match(checkoutRules, /merge_pull_request` with the approved head as `expectedHeadSha` and `merge_method: squash`/);

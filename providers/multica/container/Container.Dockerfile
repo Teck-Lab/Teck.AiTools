@@ -49,7 +49,7 @@ RUN set -eux; \
     claude plugin marketplace add /opt/teck-claude-marketplace; \
     claude plugin install teck-code-tools@teck-sandbox --scope user; \
     rtk init --agent omp --global --no-patch; \
-    multica version; omp --version; agent-browser --version; docker compose version; docker buildx version
+    multica version; gitleaks version; omp --version; agent-browser --version; docker compose version; docker buildx version
 
 USER root
 WORKDIR /home/agent
