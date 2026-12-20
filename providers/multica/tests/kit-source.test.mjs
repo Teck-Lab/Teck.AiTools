@@ -168,6 +168,9 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     const checkoutRules = readFileSync(join(root, 'kits', 'multica', 'workspaces-AGENTS.md'), 'utf8');
     assert.match(checkoutRules, /multica repo checkout <repository-url>/);
     assert.match(checkoutRules, /GitHub App MCP/);
+    assert.match(checkoutRules, /Never write directly to integration through Git or MCP/);
+    assert.match(checkoutRules, /only the assigned coordination squad merges final and standalone PRs to main/);
+    assert.match(checkoutRules, /merge_pull_request` with the approved head as `expectedHeadSha` and `merge_method: squash`/);
     assert.match(lifecycle.config.install[11].command, /\/home\/agent\/\.omp\/agent\/extensions\/hide-secret-scanning-values\.js/);
     assert.equal(lifecycle.config.startup[0].background, true);
     assert.equal(lifecycle.config.startup[0].user, 'agent');
