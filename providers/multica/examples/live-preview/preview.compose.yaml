@@ -1,0 +1,39 @@
+# Run from the checkout root with docker compose --project-directory .
+services:
+  app:
+    image: node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202
+    working_dir: /workspace/${APP_DIR:?}
+    user: node
+    init: true
+    command: ["npm", "start"]
+    environment:
+      PORT: "3000"
+      NEXT_TELEMETRY_DISABLED: "1"
+    volumes:
+      - ./src:/workspace/src:ro
+      - ./node_modules:/workspace/node_modules:ro
+    networks: [private]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+  ingress:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    user: "1000:1000"
+    networks: [private, edge]
+    ports:
+      - "127.0.0.1:${MULTICA_PORT:?}:8081"
+      - "${PREVIEW_BIND:-127.0.0.1}:${PREVIEW_PORT:?}:8080"
+    environment:
+      PREVIEW_HOST: "${PREVIEW_HOST:?}"
+    volumes:
+      - ./.multica/preview.Caddyfile:/etc/caddy/Caddyfile:ro
+    read_only: true
+    tmpfs: ["/data:mode=1777,size=4m,noexec,nosuid,nodev"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+networks:
+  edge: {}
+  private:
+    internal: true

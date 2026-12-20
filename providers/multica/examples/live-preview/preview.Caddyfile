@@ -1,0 +1,31 @@
+{
+  admin off
+  persist_config off
+  auto_https off
+  log {
+    exclude http.log.error
+  }
+}
+:8080 {
+  @reviewer {
+    host {$PREVIEW_HOST}
+    header_regexp Cf-Access-Jwt-Assertion .+
+  }
+  handle @reviewer {
+    header {
+      X-Frame-Options DENY
+      >Cache-Control "private, no-store"
+    }
+    reverse_proxy app:3000 {
+      header_up -Cf-*
+      header_up -Authorization
+      header_up -Cookie
+      header_up X-Forwarded-Proto https
+      header_down -Set-Cookie
+    }
+  }
+  respond 404
+}
+:8081 {
+  reverse_proxy app:3000
+}

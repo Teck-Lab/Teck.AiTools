@@ -6,6 +6,16 @@ Deploy the [Multica web/API stack](https://github.com/Teck-Lab/Teck.Coolify/tree
 
 ## Private UI previews
 
+Use [Multica Environments](https://multica.ai/docs/environments) to supervise a real application after its issue run ends. [The example](examples/live-preview/) uses stock Compose, Node and Caddy on a trusted local Linux Docker Sandbox. Copy the three configuration files to `~/.local/share/teck/previews/<repository>/` on that worker. Set the hostname, port, app directory and readiness path in the TOML for each app. Keep the port unique on the host. For other runtimes use the application's existing foreground command and keep the same Multica lifecycle.
+
+1. Assign an exact Access-protected hostname and connector per concurrent preview in Teck.Terraform. Forward only its gateway port to host loopback, e.g. `sbx port publish WORKER 127.0.0.1:48972:48972/tcp4`. The sandbox must be isolated. Only the operator's connector verifies the JWT. Never expose the gateway on a public interface.
+2. Copy the profile into `.multica/` in a dedicated issue checkout. Keep local settings untracked. Build the actual workspace app first. The example runs its existing start command from the read-only checkout. Use a disposable checkout without credentials or dotenv files.
+3. Run `multica env start web` inside the issue run. Confirm the page before handing it to the reviewer in **In Preview**. A second checkout cannot take the same gateway port. The daemon owns the eight-hour TTL and runs Compose down when stopped. A status change alone does not stop the environment.
+
+The isolated app has no external network. The gateway drops credentials and cookies. This supports reviewing unauthenticated pages. Authenticated flows need a separately configured identity and backend stack. Do not claim those flows were tested through this configuration.
+
+### Legacy static asset connector
+
 The Linux kit includes a checksum-pinned cloudflared and `/usr/local/lib/teck-multica/preview.mjs`. They stay idle until an operator starts the connector. Teck.Terraform's Windows `providers/previews/Preview.ps1` runs cloudflared on the host because Docker Sandbox DNS can reject tunnel service records. The host needs outbound TCP 7844. In this mode only asset paths and request IDs travel to the worker through `sbx exec -i`. The credential remains on the host. Do not publish port 48971.
 
 On a Linux VM with working tunnel DNS, the helper can also run cloudflared directly with a dedicated tunnel token on stdin. The loopback gateway expects the configured hostname and an Access assertion from the trusted connector. Cloudflared validates the assertion against the team and application audience. The gateway strips credentials and forwards GET requests over checkout-specific Unix sockets. Same-user processes in the worker and processes with access to host loopback are trusted. Use separate workers for separate trust boundaries.
