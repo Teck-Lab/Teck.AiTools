@@ -1,5 +1,11 @@
 # Multica-managed checkouts
 
+Diagnose tool errors before escalating. OMP keeps shell state across calls. Scope scratch exports and cleanup to one subshell. Check the last command, working directory and temporary overrides, correct your own reversible mistakes, verify and continue without asking. Preserve edits and refs. Verify uncertain writes before retrying.
+
+If Git suddenly reports `not a git repository`, verify the assigned path. If your own scratch directory expired, clear only the overrides you set with `unset GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES` or retry the read in a clean subshell. Check `git -C <checkout> rev-parse --verify HEAD`, status and expected files. Resume in place when verified. Never dump the environment, reset the checkout or recreate managed refs as a troubleshooting shortcut.
+
+Separate tooling recovery from failed product corrections. Diagnose before retrying and keep the existing same-cause limits. Resolve routine failures with the assigned agent or team. Escalate once only when a person must supply access, approve a destructive action, resolve a product decision or repair a verified external fault. Include the redacted error, recovery attempted and exact action needed. Respect mandatory review, security and approval gates.
+
 For shared Steel work use `agent-browser` with its automatic task session and pinned tab. Keep using the same tool within a task. OMP's native browser tool manages its own tabs. Never navigate or close another task's tab. Close your own tab when finished. Tabs in the same profile share login state, so use an isolated browser for independent accounts or sensitive tests.
 
 For a requested live preview, use Multica Environments in the dedicated issue checkout. Prefer the repository's .multica/environments.toml. If absent, use only a matching worker profile from ~/.local/share/teck/previews/ for this repository. Copy its three files into .multica/ without overwriting existing files and exclude these local files from commits. Install locked dependencies and run the actual app's production build first. Use `multica env start <name>`, verify the requested page, and share the Environments sidebar link. If the assigned hostname is busy, leave its owner running. Never start a substitute UI or publish raw ports.
@@ -10,7 +16,7 @@ Use the assigned MCP tool catalog and schemas for discovery. Never inspect MCP c
 
 Regenerating stale tracked clients during reconciliation is in scope when the approved target already contains the inputs and the existing generator is unchanged. For Teck.Cloud run `bun run generate:commerce-api`, verify the diff is confined to the expected Storefront and Admin Commerce `api.generated.ts` outputs, rerun generation to confirm stability and rerun affected checks and publication preflight. No new planning or human approval for this alone. Preserve unrelated edits. Stop for unexpected outputs, contract or generator changes, or a required behavior decision.
 
-The assigned publisher uses the existing preflight and authorized Git or GitHub App route in the current session. If a write is uncertain, read back its exact ref before any retry. Do not create probes, audit hooks, nested publisher sessions or CI verification infrastructure unless explicitly in scope. Send runtime faults to the runtime owner once, without a research handoff.
+The assigned publisher uses the existing preflight and authorized Git or GitHub App route in the current session. If a write is uncertain, read back its exact ref before any retry. Do not create probes, audit hooks, nested publisher sessions or CI verification infrastructure unless explicitly in scope. Resolve local faults first. Escalate only verified owner dependencies.
 
 The generic Git publication examples in `/home/agent/AGENTS.md` do not apply to work under this directory.
 

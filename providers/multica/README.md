@@ -122,6 +122,20 @@ Coverage preflight warns below 8 GiB available on the checkout filesystem. Check
 
 ## OMP configuration and credentials
 
+OMP retains shell exports across Bash calls. Keep temporary settings, their
+consumers and cleanup together in a subshell. The `git-shell.js` extension
+scopes direct exports of `GIT_OBJECT_DIRECTORY` and
+`GIT_ALTERNATE_OBJECT_DIRECTORIES` to one call. It leaves ordinary commands
+alone and keeps publication separate. This safeguard recognizes common shell
+syntax. It cannot inspect exports hidden in a sourced script.
+
+If Git stops recognizing a worktree after a temporary projection, first
+verify the path and clear only the scratch overrides the agent set. Retry a
+read, check HEAD and compare the files with the expected revision. Continue
+in the existing checkout if verified. Preserve local changes and investigate
+real metadata or ref loss separately. A failed write always needs readback
+before a retry.
+
 The host workflow routes a task through its assigned agent's runtime. Use
 the squad leader for coordination and the configured specialists for their
 own stages. Moving a squad leader affects every project using that squad.

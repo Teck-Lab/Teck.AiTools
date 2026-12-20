@@ -367,6 +367,9 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.equal(configValues.bash.gitGuard, false);
     assert.equal(configValues.secrets.enabled, 'on');
     assert.ok(manifest.provenance.some(row => row.destination === 'multica/extensions/protect-credentials.js'));
+    assert.ok(manifest.provenance.some(row => row.destination === 'multica/extensions/git-shell.js'));
+    assert.ok(lifecycle.config.install.some(step =>
+      step.command.includes('/home/agent/.omp/agent/extensions/git-shell.js')));
     assert.match(lifecycle.config.install[11].command, /extensions\/protect-credentials\.js/);
     assert.ok(lifecycle.config.install.some(step => typeof step.command === 'string' &&
       step.command.includes('/home/agent/.omp/agent/extensions/managed-publication.js ')));
