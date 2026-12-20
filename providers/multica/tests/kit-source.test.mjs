@@ -23,6 +23,20 @@ test('routine package updates preserve planning approval and local security chec
   }
 });
 
+test('agent, squad and worker instructions require recovery before escalation', () => {
+  for (const file of [
+    'agents/planner.md', 'agents/reviewer.md', 'agents/coordinator.md',
+    'agents/backend.md', 'agents/frontend.md', 'agents/generalist.md',
+    'squad-instructions.md', 'kits/multica/workspaces-AGENTS.md',
+  ]) {
+    const text = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+    assert.match(text, /Diagnose tool errors before escalating/, file);
+    assert.match(text, /Scope scratch exports and cleanup to one subshell/, file);
+    assert.match(text, /Verify uncertain writes before retrying/, file);
+    assert.doesNotMatch(text, /Send runtime faults to the runtime owner once/, file);
+  }
+});
+
 test('implementation routing preserves the writer and checkout across handoffs', () => {
   for (const file of [
     'squad-instructions.md', 'workflow-product-implementation.md', 'agents/coordinator.md',
@@ -367,9 +381,6 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.equal(configValues.bash.gitGuard, false);
     assert.equal(configValues.secrets.enabled, 'on');
     assert.ok(manifest.provenance.some(row => row.destination === 'multica/extensions/protect-credentials.js'));
-    assert.ok(manifest.provenance.some(row => row.destination === 'multica/extensions/git-shell.js'));
-    assert.ok(lifecycle.config.install.some(step =>
-      step.command.includes('/home/agent/.omp/agent/extensions/git-shell.js')));
     assert.match(lifecycle.config.install[11].command, /extensions\/protect-credentials\.js/);
     assert.ok(lifecycle.config.install.some(step => typeof step.command === 'string' &&
       step.command.includes('/home/agent/.omp/agent/extensions/managed-publication.js ')));

@@ -122,12 +122,10 @@ Coverage preflight warns below 8 GiB available on the checkout filesystem. Check
 
 ## OMP configuration and credentials
 
-OMP retains shell exports across Bash calls. Keep temporary settings, their
-consumers and cleanup together in a subshell. The `git-shell.js` extension
-scopes direct exports of `GIT_OBJECT_DIRECTORY` and
-`GIT_ALTERNATE_OBJECT_DIRECTORIES` to one call. It leaves ordinary commands
-alone and keeps publication separate. This safeguard recognizes common shell
-syntax. It cannot inspect exports hidden in a sourced script.
+OMP retains shell exports across Bash calls. Use command-scoped assignments
+for one Git read. For several reads, keep temporary settings such as
+`GIT_OBJECT_DIRECTORY` and `GIT_ALTERNATE_OBJECT_DIRECTORIES`, their
+consumers and cleanup together in a subshell.
 
 If Git stops recognizing a worktree after a temporary projection, first
 verify the path and clear only the scratch overrides the agent set. Retry a
