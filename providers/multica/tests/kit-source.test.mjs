@@ -10,6 +10,22 @@ import { kitNames, stageKitSources } from '../scripts/kit-source.mjs';
 const require = createRequire(import.meta.url);
 const YAML = require('../../../shared/runtime/kubernetes/vendor/yaml');
 
+test('implementation routing preserves the writer and checkout across handoffs', () => {
+  for (const file of [
+    'squad-instructions.md', 'workflow-product-implementation.md', 'agents/coordinator.md',
+    'agents/backend.md', 'agents/frontend.md', 'agents/generalist.md', 'kits/multica/workspaces-AGENTS.md',
+  ]) {
+    const text = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+    for (const field of ['Implementation owner', 'Execution runtime', 'Working branch']) {
+      assert.ok(text.includes(field), file + ' must use ' + field);
+    }
+    if (file === 'squad-instructions.md' || file === 'agents/coordinator.md') {
+      assert.match(text, /work_dir/);
+      assert.match(text, /recoverable at a verified remote SHA/);
+    }
+  }
+});
+
 test('Product templates delegate completion to Multica and retain Platform approval', () => {
   const guidance = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
   assert.match(guidance('workflow-product-plan-review.md'), /directly to In Progress/);
