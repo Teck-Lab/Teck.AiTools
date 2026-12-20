@@ -4,6 +4,14 @@ This provider publishes an OCI kit for long-lived **Docker Sandboxes (`sbx`)** a
 
 Deploy the [Multica web/API stack](https://github.com/Teck-Lab/Teck.Coolify/tree/main/src/multica) and [Multica Worker](https://github.com/Teck-Lab/Teck.Coolify/tree/main/src/multica-worker) as separate Coolify applications on the same Docker Engine.
 
+## Private UI previews
+
+The Linux kit includes a checksum-pinned cloudflared and `/usr/local/lib/teck-multica/preview.mjs`. They stay idle until an operator starts the worker connector with Teck.Terraform's `providers/previews/Preview.ps1`. No Cloudflare account credentials belong in the kit. The connector needs outbound HTTP/2 access to Cloudflare Tunnel on TCP 7844. Do not publish port 48971.
+
+The loopback gateway only accepts the configured hostname and an Access assertion from the trusted connector. Cloudflared validates the assertion against the team and application audience. The gateway strips credentials and forwards GET requests over checkout-specific Unix sockets. Same-user processes in the worker are trusted. Use separate workers for separate trust boundaries.
+
+For Teck.Cloud, run `bun run preview:prepare` once per issue checkout and `multica env start login` inside a run. Stop the environment before cleaning up its worktree. The tunnel can serve multiple live previews. Run `node --test providers/multica/tests/preview.test.mjs` on Linux to check routing, shutdown and header isolation.
+
 ## Docker worker images
 
 The [publication workflow](../../.github/workflows/publish-multica-containers.yml) builds the matching Linux amd64 worker, Headroom and Chromium images from the same staged components as the sandbox kit. Use a single `sha-<full AiTools commit>` tag for all three images. The worker runs the Multica daemon and launches OMP locally. OMP connects to Headroom and Chromium on loopback. The installed `agent-browser` CLI uses that same Chromium service. The worker also carries the shared Playwright 1.64.1 Chromium files for Teck.Cloud's .NET browser tests; the sandbox kit uses the same browser layer. `PLAYWRIGHT_BROWSERS_PATH` points both runtimes at those files, so the tests do not need a separate browser download. The worker's Docker CLI connects to the Docker-in-Docker service over a shared Unix socket.

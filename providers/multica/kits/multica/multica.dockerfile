@@ -18,6 +18,18 @@ RUN set -eu; \
     chmod +x /out/usr/local/bin/multica; \
     /out/usr/local/bin/multica version
 
+ARG CLOUDFLARED_VERSION=2026.12.2
+RUN set -eu; \
+    arch="$(dpkg --print-architecture)"; \
+    case "$arch" in \
+      amd64) sha=758796d8fdea3c095a6899865e50a7a80b99d12d63a6e0e881ac14dcb1da51c2 ;; \
+      arm64) sha=4dcab96c353485a9b7f3919c2762f2875560553469460c821a696b6f16e2d947 ;; \
+      *) exit 1 ;; \
+    esac; \
+    curl -fsSL "https://github.com/cloudflare/cloudflared/releases/download/${CLOUDFLARED_VERSION}/cloudflared-linux-$arch" -o /out/usr/local/bin/cloudflared; \
+    printf '%s  %s\n' "$sha" /out/usr/local/bin/cloudflared | sha256sum -c -; \
+    chmod 0755 /out/usr/local/bin/cloudflared
+
 # Match the Teck.Cloud security workflow. Both worker images consume /out.
 ARG GITLEAKS_VERSION=8.30.1
 RUN set -eu; \
@@ -126,6 +138,7 @@ COPY WATCHDOG.md /usr/local/share/teck-multica/WATCHDOG.md
 COPY WATCHDOG.yml /usr/local/share/teck-multica/WATCHDOG.yml
 COPY workspaces-AGENTS.md /usr/local/share/teck-multica/workspaces-AGENTS.md
 COPY agents/ /usr/local/share/teck-multica/agents/
+COPY --chmod=0755 preview.mjs /usr/local/lib/teck-multica/preview.mjs
 COPY extensions/ /usr/local/share/teck-multica/extensions/
 COPY skills/ /usr/local/share/teck-multica/skills/
 COPY agent-office/ /usr/local/share/teck-multica/agent-office/

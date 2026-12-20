@@ -1,5 +1,7 @@
 # Multica-managed checkouts
 
+For a requested Teck.Cloud login theme preview, use a dedicated issue checkout. When the operator's preview connector is running, run `bun run preview:prepare` once if `.multica/environments.toml` is absent, then `multica env start login`. Use the sidebar link. Stop with `multica env stop login`. Leave generated environment files out of commits. Never publish raw development ports, request account tokens or use real sign-in data in a preview.
+
 Use the assigned MCP tool catalog and schemas for discovery. Never inspect MCP connection files, dump credentials or print the process environment. A blocked read alone is not credential exposure.
 
 Regenerating stale tracked clients during reconciliation is in scope when the approved target already contains the inputs and the existing generator is unchanged. For Teck.Cloud run `bun run generate:commerce-api`, verify the diff is confined to the expected Storefront and Admin Commerce `api.generated.ts` outputs, rerun generation to confirm stability and rerun affected checks and publication preflight. No new planning or human approval for this alone. Preserve unrelated edits. Stop for unexpected outputs, contract or generator changes, or a required behavior decision.
