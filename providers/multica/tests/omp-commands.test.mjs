@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import activate from '../runtime/agent-office/omp/agent-office.mjs';
-import coverage from '../runtime/omp/extensions/teck-cloud-coverage.js';
+import managedPublication from '../runtime/omp/extensions/managed-publication.js';
 import hideSecrets from '../runtime/omp/extensions/hide-secret-scanning-values.js';
 
 function office() {
@@ -48,14 +48,14 @@ test('interrupted nested commands retire with their parent and cannot approve a 
   assert.equal(events.filter(e => e.planReview === 'auto_approved').length, 1);
 });
 
-test('nested MCP commands still require coverage and hide matched secret values', () => {
+test('ordinary nested MCP writes need no receipt and secret scanning still hides matches', () => {
   const guards = [];
-  for (const register of [coverage, hideSecrets]) {
+  for (const register of [managedPublication, hideSecrets]) {
     register({ on: (name, hook) => { if (name === 'tool_call') guards.push(hook); } });
   }
   const [check, mask] = guards;
   assert.equal(check({ ...lookup, toolName: 'mcp__github_push_files',
-    input: { owner: 'Teck-Lab', repo: 'Teck.Cloud', branch: 'test/fixture', files: [{ path: 'src/Example.cs', content: 'fixture' }] } }).block, true);
+    input: { owner: 'Teck-Lab', repo: 'Teck.Cloud', branch: 'test/fixture', files: [{ path: 'src/Example.cs', content: 'fixture' }] } }), undefined);
   assert.deepEqual(mask({ ...lookup, toolName: 'mcp__github_get_secret_scanning_alert',
     input: { alert_number: 1, hide_secret: false } }).input, { alert_number: 1, hide_secret: true });
 });

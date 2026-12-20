@@ -29,9 +29,9 @@ capabilities:
   - type: com.docker.sandbox/lifecycle@1
     config:
       install:
-        - command: install -d -o agent -g agent -m 700 /home/agent/.multica /home/agent/.agents /home/agent/.agents/skills /home/agent/multica_workspaces /home/agent/.cache /home/agent/.cache/teck-cloud-coverage
+        - command: install -d -o agent -g agent -m 700 /home/agent/.multica /home/agent/.agents /home/agent/.agents/skills /home/agent/multica_workspaces /home/agent/.cache
           user: "0"
-          description: Initialize Multica state, OpenSpec skills, workspaces and private coverage receipts.
+          description: Initialize Multica state, OpenSpec skills, workspaces and the agent cache.
         - command: install -d -o agent -g agent -m 700 /home/agent/.omp/agent && install -o agent -g agent -m 600 /usr/local/share/teck-multica/models.yml /home/agent/.omp/agent/models.yml
           user: "0"
           description: Install the shared Teck OMP model catalog without provider keys.
@@ -68,9 +68,9 @@ capabilities:
         - command: install -d -o agent -g agent -m 700 /home/agent/.local/share/agent-office && cp -R /usr/local/share/teck-multica/agent-office/omp /home/agent/.local/share/agent-office/ && chown -R agent:agent /home/agent/.local/share/agent-office/omp
           user: "0"
           description: Install the Agent Office OMP observer bundle at the agents' existing extension path.
-        - command: install -d -o agent -g agent -m 700 /home/agent/.omp/agent/extensions/lib && install -o agent -g agent -m 600 /usr/local/share/teck-multica/extensions/teck-cloud-coverage.js /home/agent/.omp/agent/extensions/teck-cloud-coverage.js && install -o agent -g agent -m 600 /usr/local/share/teck-multica/extensions/teck-cloud-coverage.mjs /home/agent/.omp/agent/extensions/teck-cloud-coverage.mjs && install -o agent -g agent -m 600 /usr/local/share/teck-multica/extensions/lib/teck-cloud-coverage.mjs /home/agent/.omp/agent/extensions/lib/teck-cloud-coverage.mjs
+        - command: install -d -o agent -g agent -m 700 /home/agent/.omp/agent/extensions/lib && install -o agent -g agent -m 600 /usr/local/share/teck-multica/extensions/managed-publication.js /home/agent/.omp/agent/extensions/managed-publication.js && install -o agent -g agent -m 600 /usr/local/share/teck-multica/extensions/lib/teck-cloud-git.mjs /home/agent/.omp/agent/extensions/lib/teck-cloud-git.mjs
           user: "0"
-          description: Guard Teck.Cloud source publication through GitHub MCP with current coverage evidence.
+          description: Check managed Git destinations and task-specific recovery snapshots.
         - command: command -v ovnfs && ovnfs version && command -v fusermount3
           user: agent
           description: Verify OMP's ovnfs backend and its FUSE helper are available to Multica agents.
