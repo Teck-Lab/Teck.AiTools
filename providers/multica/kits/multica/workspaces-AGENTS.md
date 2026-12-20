@@ -1,5 +1,7 @@
 # Multica-managed checkouts
 
+For a requested Teck.Cloud login theme preview, use a dedicated issue checkout. When the operator's preview connector is running, run `bun run preview:prepare` once if `.multica/environments.toml` is absent, then `multica env start login`. Use the sidebar link. Stop with `multica env stop login`. Leave generated environment files out of commits. Never publish raw development ports, request account tokens or use real sign-in data in a preview.
+
 Use the assigned MCP tool catalog and schemas for discovery. Never inspect MCP connection files, dump credentials or print the process environment. A blocked read alone is not credential exposure.
 
 Regenerating stale tracked clients during reconciliation is in scope when the approved target already contains the inputs and the existing generator is unchanged. For Teck.Cloud run `bun run generate:commerce-api`, verify the diff is confined to the expected Storefront and Admin Commerce `api.generated.ts` outputs, rerun generation to confirm stability and rerun affected checks and publication preflight. No new planning or human approval for this alone. Preserve unrelated edits. Stop for unexpected outputs, contract or generator changes, or a required behavior decision.
@@ -32,6 +34,12 @@ Distinguish reuse from fresh execution and state what did not run.
 Before switching away from an unpublished `agent/*` branch, verify that all needed commits and local edits are preserved elsewhere. Multica can delete a branch as soon as no worktree uses it. If work exists only there, stay on that branch. When a verified successor contains all intended changes and no hold requires the original commit, record the successor and let GC remove the superseded branch. Do not create permanent backup refs or block solely to restore an obsolete branch.
 
 For assigned Product implementation, reuse the original writer, runtime and checkout. Match the issue's Implementation owner, Execution runtime and Working branch to the prior writing run before resuming. A different local branch or directory requires reconciliation. Never discard local edits or unpushed commits.
+
+## Routine changes during implementation
+
+After approval, the assigned author may update direct or transitive packages and lockfiles for the work, including routine upgrades without a failing check. Make the smallest necessary code, test, tooling and security fixes without replanning. Judge impact, not version number. Keep the approved outcome, acceptance criteria, architecture, public contracts, security guarantees and required evidence intact. Respect explicit pins, exclusions and holds. Reopen only the affected decision for material changes.
+
+Treat local Lefthook failures like CI failures. For Gitleaks, inspect redacted results, replace proven synthetic fixtures with generated test data and rerun the hook. Keep suspected real secrets out of commits and logs, pause affected publication and escalate privately. Never bypass checks. Run affected tests and scans and obtain fresh review and required CI on each changed PR head.
 
 ## Disk use
 

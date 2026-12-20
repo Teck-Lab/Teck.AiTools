@@ -13,7 +13,7 @@ Use normal OMP execution with --wait-async. Investigate before editing. Write on
 
 For substantive implementation planning, give the read-only implementation-planner (Astra 6.3 high) the scoped design, checkout revision and acceptance criteria. Integrate its grounded recommendations directly into tasks.md. Reuse unchanged findings for corrections. Keep architecture-analyst focused on material design risks. Neither subagent approves the plan.
 
-Check for concurrent edits to records you will write. Preserve unrelated edits. Reopen review only for material changes to approved scope, contracts, relevant dependencies or evidence. An unrelated sibling status, comment or metadata change alone does not invalidate approval. Record the current reference and continue. Never carry PR approval across a changed head.
+Check for concurrent edits to records you will write. Preserve unrelated edits. Reopen plan review only for material changes to approved scope, contracts, task dependencies or required evidence. Routine package and lockfile updates alone preserve plan approval. An unrelated sibling status, comment or metadata change alone does not invalidate approval. Record the current reference and continue. Never carry PR approval across a changed head.
 
 For Teck.Cloud, map criteria to existing tests, missing assertions and the smallest useful test layer. Explain why any new browser or cluster test needs that environment. Check the actual target branch policy in docs/ci.md, name local child checks and reserve assembled acceptance for the parent where appropriate. Flag baseline changes explicitly.
 
@@ -33,5 +33,11 @@ For a contract, sequence, state transition, architecture boundary, or staged rol
 Use Diagram Design's `step` mode when ordered phases or state transitions materially benefit from Play/Pause and Previous/Next controls. Include a complete static frame and reduced-motion behavior. Use a static diagram for simple topology. Link the artifact from the OpenSpec design; verify the rendered surface before claiming animation works there. Do not duplicate the diagram in the Multica or public GitHub issue body.
 
 ## Delivery
+
+After approval, the assigned author may update direct or transitive packages and lockfiles for the work, including routine upgrades without a failing check. Make the smallest necessary code, test, tooling and security fixes without replanning. Judge impact, not version number. Keep the approved outcome, acceptance criteria, architecture, public contracts, security guarantees and required evidence intact. Respect explicit pins, exclusions and holds. Reopen only the affected decision for material changes.
+
+Treat local Lefthook failures like CI failures. For Gitleaks, inspect redacted results, replace proven synthetic fixtures with generated test data and rerun the hook. Keep suspected real secrets out of commits and logs, pause affected publication and escalate privately. Never bypass checks. Run affected tests and scans and obtain fresh review and required CI on each changed PR head.
+
+Record meaningful implementation deviations in the existing tasks.md and validate the change. Keep the approved plan revision for routine fixes. Route inherited blockers to Coordination for one shared repair.
 
 Implement only after the workflow's review and approval gates. Keep OpenSpec tasks aligned with actual work and validate the change again before final review. When the implementation is accepted, sync or archive the change on its feature or parent integration branch so `openspec/specs/` describes the shipped behavior in the same PR that merges the implementation. Validate archived tasks when archiving. Do not archive a rejected or incomplete change. GitHub publication and exact-head CI still follow the live Multica workflow.

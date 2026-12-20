@@ -4,6 +4,14 @@ This provider publishes an OCI kit for long-lived **Docker Sandboxes (`sbx`)** a
 
 Deploy the [Multica web/API stack](https://github.com/Teck-Lab/Teck.Coolify/tree/main/src/multica) and [Multica Worker](https://github.com/Teck-Lab/Teck.Coolify/tree/main/src/multica-worker) as separate Coolify applications on the same Docker Engine.
 
+## Private UI previews
+
+The Linux kit includes a checksum-pinned cloudflared and `/usr/local/lib/teck-multica/preview.mjs`. They stay idle until an operator starts the connector. Teck.Terraform's Windows `providers/previews/Preview.ps1` runs cloudflared on the host because Docker Sandbox DNS can reject tunnel service records. The host needs outbound TCP 7844. In this mode only asset paths and request IDs travel to the worker through `sbx exec -i`. The credential remains on the host. Do not publish port 48971.
+
+On a Linux VM with working tunnel DNS, the helper can also run cloudflared directly with a dedicated tunnel token on stdin. The loopback gateway expects the configured hostname and an Access assertion from the trusted connector. Cloudflared validates the assertion against the team and application audience. The gateway strips credentials and forwards GET requests over checkout-specific Unix sockets. Same-user processes in the worker and processes with access to host loopback are trusted. Use separate workers for separate trust boundaries.
+
+For Teck.Cloud, run `bun run preview:prepare` once per issue checkout and `multica env start login` inside a run. Stop the environment before cleaning up its worktree. The tunnel can serve multiple live previews. Run `node --test providers/multica/tests/preview.test.mjs` on Linux to check routing, shutdown and header isolation.
+
 ## Docker worker images
 
 The [publication workflow](../../.github/workflows/publish-multica-containers.yml) builds the matching Linux amd64 worker, Headroom and Chromium images from the same staged components as the sandbox kit. Use a single `sha-<full AiTools commit>` tag for all three images. The worker runs the Multica daemon and launches OMP locally. OMP connects to Headroom and Chromium on loopback. The installed `agent-browser` CLI uses that same Chromium service. The worker also carries the shared Playwright 1.64.1 Chromium files for Teck.Cloud's .NET browser tests; the sandbox kit uses the same browser layer. `PLAYWRIGHT_BROWSERS_PATH` points both runtimes at those files, so the tests do not need a separate browser download. The worker's Docker CLI connects to the Docker-in-Docker service over a shared Unix socket.
