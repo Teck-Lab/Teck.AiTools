@@ -64,6 +64,8 @@ For a failing check, reuse the existing repair owner and issue. Keep an in-scope
 
 ## Implementation ownership
 
+Before switching away from an unpublished `agent/*` branch, verify that all needed commits and local edits are preserved elsewhere. Multica can delete a branch as soon as no worktree uses it. If work exists only there, stay on that branch. When a verified successor contains all intended changes and no hold requires the original commit, record the successor and let GC remove the superseded branch. Do not create permanent backup refs or block solely to restore an obsolete branch.
+
 Before delegating edits, read `multica issue property list <issue> --output json` and `multica issue runs <issue> --output json`. Keep the squad assigned. For new work choose one writer per implementation issue. Set Implementation owner and Execution runtime to the exact agent and runtime names with their full IDs in brackets. Use `multica issue property set <issue> --name "<field>" --value "<value>"` and read back before dispatch. Have the writer confirm Working branch from Git. Parallel children can have different writers.
 
 For retries, CI fixes, conflicts and review corrections, reuse that agent, runtime and checkout. Match the original writing run's agent_id, runtime_id and work_dir to the relevant repository and branch. Use the existing handoff to identify the writing run if several directories exist. A review, helper run, newer delegation or empty field never transfers ownership. Check for an active writer before dispatch. Wait for the original runtime if unpublished work exists or its state is unknown. Continue independent work.
