@@ -209,6 +209,23 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.ok(network.config.runtime.allow.every(host => host !== 'auth.openai.com:443'));
     const lifecycle = mixin.capabilities.find(capability => capability.type === 'com.docker.sandbox/lifecycle@1');
     assert.match(lifecycle.config.install[0].command, /install -d -o agent -g agent -m 700 .*\/home\/agent\/\.agents \/home\/agent\/\.agents\/skills/);
+    assert.ok(network.config.runtime.allow.includes('steel-cdp.tecklab.dk:443'));
+    const bridge = lifecycle.config.startup.find(step => step.command.join(' ').includes('cloudflared access tcp'));
+    assert.equal(bridge.user, 'agent');
+    assert.equal(bridge.background, true);
+    assert.deepEqual(bridge.env, ['TECK_STEEL_CLIENT_ID', 'TECK_STEEL_CLIENT_SECRET']);
+    assert.match(bridge.command[2], /--hostname steel-cdp\.tecklab\.dk --url 127\.0\.0\.1:19222/);
+    assert.deepEqual(lifecycle.config.startup[1].env.filter(name => name.startsWith('TECK_STEEL_')), ['TECK_STEEL_DEFAULT']);
+    const staged = name => readFileSync(join(root, 'kits', 'multica', name), 'utf8');
+    assert.deepEqual(YAML.parse(staged('steel.yml')), { browser: { cdpUrl: 'http://127.0.0.1:19222' } });
+    assert.ok(!YAML.parse(staged('config.yml')).browser?.cdpUrl);
+    assert.match(staged('multica.dockerfile'), /COPY steel.yml \/usr\/local\/share\/teck-multica\/steel.yml/);
+    assert.match(staged('multica.dockerfile'), /COPY live-preview\//);
+    assert.match(staged('live-preview/environments.toml'), /ttl = "8h"/);
+    assert.match(staged('start-daemon.sh'), /TECK_STEEL_DEFAULT:-0/);
+    assert.match(staged('start-daemon.sh'), /export PI_CONFIG_FILES=.*teck-multica\/steel.yml/);
+    assert.match(staged('start-daemon.sh'), /export AGENT_BROWSER_CDP=19222/);
+    assert.match(staged('start-daemon.sh'), /unset AGENT_BROWSER_EXECUTABLE_PATH AGENT_BROWSER_ARGS AGENT_BROWSER_CA_CERT/);
     assert.equal(lifecycle.config.install[0].user, '0');
     // The sandbox home can be root-owned. The agent must own the cache.
     const cache = '/home/agent/.cache';

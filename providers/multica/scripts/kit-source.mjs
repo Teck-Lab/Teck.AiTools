@@ -52,6 +52,7 @@ export function stageKitSources({ destination, sharedRoot = shared, providerRoot
   walk(providerRoot, 'kits/litellm', 'litellm');
   walk(providerRoot, 'kits/mcphub', 'mcphub');
   walk(providerRoot, 'kits/multica', 'multica');
+  walk(providerRoot, 'examples/live-preview', 'multica/live-preview');
   walk(providerRoot, 'runtime/agent-office', 'multica/agent-office');
   copy(providerRoot, 'runtime/omp/models.yml', 'multica/models.yml');
   copy(providerRoot, 'runtime/omp/coverage-preflight.mjs', 'multica/coverage-preflight.mjs');

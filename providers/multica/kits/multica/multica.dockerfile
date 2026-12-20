@@ -134,6 +134,8 @@ COPY install-claude-skills.sh /usr/local/lib/teck-multica/install-claude-skills.
 COPY rtk-config.toml /usr/local/share/teck-multica/rtk-config.toml
 COPY models.yml /usr/local/share/teck-multica/models.yml
 COPY config.yml /usr/local/share/teck-multica/config.yml
+COPY steel.yml /usr/local/share/teck-multica/steel.yml
+COPY live-preview/ /usr/local/share/teck-multica/live-preview/
 COPY WATCHDOG.md /usr/local/share/teck-multica/WATCHDOG.md
 COPY WATCHDOG.yml /usr/local/share/teck-multica/WATCHDOG.yml
 COPY workspaces-AGENTS.md /usr/local/share/teck-multica/workspaces-AGENTS.md
