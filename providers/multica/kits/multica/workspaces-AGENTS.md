@@ -41,7 +41,7 @@ Distinguish reuse from fresh execution and state what did not run.
 
 Before switching away from an unpublished `agent/*` branch, verify that all needed commits and local edits are preserved elsewhere. Multica can delete a branch as soon as no worktree uses it. If work exists only there, stay on that branch. When a verified successor contains all intended changes and no hold requires the original commit, record the successor and let GC remove the superseded branch. Do not create permanent backup refs or block solely to restore an obsolete branch.
 
-For assigned Product implementation, reuse the original writer, runtime and checkout. Match the issue's Implementation owner, Execution runtime and Working branch to the prior writing run before resuming. A different local branch or directory requires reconciliation. Never discard local edits or unpushed commits.
+For continuing implementation, including CI failures, conflicts and review fixes, use `multica issue runs <issue> --output json` and the handoff to identify the original writer. Match agent_id and runtime_id. Use work_dir to locate the checkout and verify the actual Git worktree, branch, HEAD and unpublished work. Ignore later reviewer, tester and helper runs. Never start a competing writer. Ignore older instructions to read or set routing properties. Preserve local edits and unpushed commits. Reuse the original checkout unless the previous writer has stopped and all intended work is recoverable at a verified remote SHA. If uncertain, coordinate a bounded wakeup or mark Blocked with a recovery owner.
 
 ## Routine changes during implementation
 

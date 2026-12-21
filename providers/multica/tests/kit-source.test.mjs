@@ -43,11 +43,19 @@ test('implementation routing preserves the writer and checkout across handoffs',
     'agents/backend.md', 'agents/frontend.md', 'agents/generalist.md', 'kits/multica/workspaces-AGENTS.md',
   ]) {
     const text = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
-    for (const field of ['Implementation owner', 'Execution runtime', 'Working branch']) {
-      assert.ok(text.includes(field), file + ' must use ' + field);
+    assert.doesNotMatch(text, /Implementation owner\b|Execution runtime|Working branch|issue property (list|set)/, file);
+    assert.ok(text.includes('multica issue runs <issue> --output json'), file);
+    if (file === 'workflow-product-implementation.md') {
+      assert.match(text, /CI fixes, conflicts and review corrections with original writer, runtime and checkout/);
+      continue;
     }
+    for (const key of ['agent_id', 'runtime_id', 'work_dir']) assert.ok(text.includes(key), file);
+    assert.match(text, /actual Git worktree/, file);
+    assert.match(text, /Never start a competing writer/, file);
     if (file === 'squad-instructions.md' || file === 'agents/coordinator.md') {
-      assert.match(text, /work_dir/);
+      assert.match(text, /current agent binding/, file);
+      assert.match(text, /prior writer has stopped/, file);
+      assert.match(text, /bounded wakeup or mark Blocked/, file);
       assert.match(text, /recoverable at a verified remote SHA/);
     }
   }
