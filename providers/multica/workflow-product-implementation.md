@@ -37,4 +37,4 @@ In trusted Teck.Cloud checkouts run `bun install --frozen-lockfile` and `bun run
 
 ## Implementation ownership
 
-For a repository leaf, prefer the existing Implementation owner, Execution runtime and Working branch. Follow the squad's ownership rules. Choose by role only on first dispatch. Mention one writer (frontend Håkon, backend/database Anders, other Lovelace). Anders owns shared contracts with Håkon read-only. Send an already ready scoped PR directly to In Review after the applicable plan gates.
+Use `multica issue runs <issue> --output json` and handoff. Resume CI fixes, conflicts and review corrections with original writer, runtime and checkout per squad rules. Only on first dispatch, mention one writer (frontend Håkon, backend/database and shared contracts Anders (Håkon read-only), other Lovelace). Send ready PRs to In Review after plan gates.
