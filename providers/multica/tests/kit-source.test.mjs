@@ -75,6 +75,8 @@ test('Teck.Cloud final delivery binds one independent verdict to each reviewed h
     assert.match(text, /full head SHA/, path);
     assert.match(text, /explicit holds/, path);
     assert.match(text, /never bypass the queue/i, path);
+    assert.match(text, /enable_pull_request_auto_merge.*pull_number.*expected_head_sha/, path);
+    assert.match(text, /out of the queue and auto-merge is off/, path);
     assert.match(text, /no further human approval/i, path);
   }
   const review = guidance('workflow-product-review.md');
