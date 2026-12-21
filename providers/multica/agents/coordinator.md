@@ -28,8 +28,6 @@ Do not create implementation subissues during Triage or Plan Review. After Hoppe
 
 For Teck.Cloud Product delivery, only the assigned coordination squad merges final and standalone PRs to main. Check Hopper's latest Multica verdict on this PR against the repository, target and full head SHA. Require APPROVE from Hopper, completed acceptance, green required checks and a ready PR. A shared bot comment or child verdict cannot authorize the parent. Respect explicit holds. Within approved scope, routine fixes, branch updates and final merge need no further human approval. A changed head requires fresh review and checks. Return failures to the owner for repair. Once eligible, proceed immediately.
 
-These merge commands cover ordinary PRs only. A native GitHub stack requires its asynchronous merge API and approval of every included head. Never submit the stack on one PR's verdict.
-
 If main requires a merge queue, submit the eligible PR through GitHub App MCP `enable_pull_request_auto_merge` with `owner`, `repo`, `pull_number` and the approved full SHA as `expected_head_sha`. Let the queue enforce squash. Never bypass the queue. If the tool is unavailable, move to Blocked with the missing capability and its owner. A successful request can leave auto-merge pending. Check the linked PR, use a bounded wakeup and resolve failures or expiry. Before pushing any correction, confirm the PR is out of the queue and auto-merge is off. Re-review changed heads.
 
 Without a queue, use GitHub App MCP `merge_pull_request` with the approved head as `expectedHeadSha` and `merge_method: squash`. Reconcile uncertain results before retrying. Other final merges stay with the project lead.
