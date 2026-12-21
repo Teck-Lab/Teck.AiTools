@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import activate from '../runtime/agent-office/omp/agent-office.mjs';
+import { coordinationFromTask } from '../runtime/agent-office/omp/lib/multica-task.mjs';
 import { sampleResources } from '../runtime/agent-office/omp/resources.mjs';
 import managedPublication from '../runtime/omp/extensions/managed-publication.js';
 import hideSecrets from '../runtime/omp/extensions/hide-secret-scanning-values.js';
@@ -19,6 +20,18 @@ test('the bundled resource sampler reads the whole Docker sandbox across execs',
   });
   assert.equal(resources.cpuCores, 3);
   assert.equal(resources.memoryBytes, 12345678);
+});
+
+test('office can group runs by agent without a plugin or private task content', () => {
+  const task = { id: 'one', agent_id: 'a', issue_id: 'id', issue_identifier: 'APP-7',
+    issue_title: 'Build', prompt: 'private' };
+  const result = coordinationFromTask(task);
+  assert.equal(result.agentId, 'a');
+  assert.equal(result.issue, 'APP-7');
+  assert.equal(result.issueTitle, 'Build');
+  assert.equal(result.taskId, 'one');
+  assert.doesNotMatch(JSON.stringify(result), /private/);
+  assert.equal(coordinationFromTask({ ...task, restricted: true }), null);
 });
 
 function office() {
