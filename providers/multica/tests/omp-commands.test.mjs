@@ -19,14 +19,36 @@ function office() {
 const shell = { toolName: 'bash', toolCallId: 'outer' };
 const lookup = { toolName: 'mcp__github_get_commit', toolCallId: 'inner', parentToolCallId: 'outer' };
 
+test('Multica helper activity counts successful file targets without sending paths', () => {
+  const { send, events } = office();
+  for (const [id, toolName, details, isError] of [
+    ['a', 'edit', { path: '/private/fixture.cs' }, false],
+    ['b', 'write', { resolvedPath: '/private/fixture.cs' }, false],
+    ['c', 'edit', { path: '/private/failed.cs' }, true],
+    ['d', 'write', { resolvedPath: 'agent://private' }, false],
+    ['e', 'write', { resolvedPath: '/private/test.cs' }, false],
+  ]) {
+    send('tool_execution_start', { toolCallId: id, toolName });
+    send('tool_execution_end', { toolCallId: id, toolName, isError, result: { details } });
+  }
+  const activity = events.at(-1).activity;
+  assert.equal(activity.editedFiles, 2);
+  assert.equal(activity.toolCalls, 5);
+  assert.equal(activity.lastTool, 'write');
+  assert.doesNotMatch(JSON.stringify(events), /private/);
+});
+
 test('Agent Office observes nested commands without parsing arguments or publishing raw output', () => {
   const { send, events } = office();
   send('tool_call', shell);
   send('tool_execution_start', { ...shell, args: { command: 'private-shell' } });
   send('tool_call', { ...lookup, input: { ref: 'private-ref' } });
   send('tool_result', { ...lookup, isError: false, content: [{ type: 'text', text: 'private-output' }] });
+  assert.equal(events.at(-1).activity.runningTool, 'bash');
   send('tool_result', shell);
   send('tool_execution_end', { ...shell, isError: false });
+  assert.equal(events.at(-1).activity.runningTool, undefined);
+  assert.equal(events.at(-1).activity.toolCalls, 2);
   assert.deepEqual(events.filter(e => e.kind.startsWith('tool_')).map(e => [e.kind, e.tool, e.category]), [
     ['tool_start', 'bash', 'bash'], ['tool_start', lookup.toolName, 'mcp'],
     ['tool_end', lookup.toolName, 'mcp'], ['tool_end', 'bash', 'bash'],
