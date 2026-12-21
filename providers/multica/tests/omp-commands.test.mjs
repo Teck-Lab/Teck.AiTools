@@ -1,8 +1,25 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import activate from '../runtime/agent-office/omp/agent-office.mjs';
+import { sampleResources } from '../runtime/agent-office/omp/resources.mjs';
 import managedPublication from '../runtime/omp/extensions/managed-publication.js';
 import hideSecrets from '../runtime/omp/extensions/hide-secret-scanning-values.js';
+
+test('the bundled resource sampler reads the whole Docker sandbox across execs', () => {
+  const worker = '/docker/' + 'a'.repeat(64);
+  const counters = { 'cpu.stat': 'usage_usec 4000000\n', 'cpu.max': 'max 100000',
+    'memory.current': '12345678', 'memory.max': 'max' };
+  const { resources } = sampleResources({ at: 1000, usage: 1000000 }, {
+    read(path) {
+      if (path === '/proc/self/cgroup') return '0::' + worker + '/sailor-exec-1234\n';
+      assert.ok(path.startsWith('/sys/fs/cgroup' + worker + '/'));
+      return counters[path.split('/').at(-1)];
+    },
+    now: () => 2000, statfs: () => ({ blocks: 10n, bfree: 4n, bsize: 1024n }),
+  });
+  assert.equal(resources.cpuCores, 3);
+  assert.equal(resources.memoryBytes, 12345678);
+});
 
 function office() {
   const events = [];
