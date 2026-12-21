@@ -67,6 +67,22 @@ test('the cloud leader keeps writes on the assigned worker and integration behin
   }
 });
 
+test('Teck.Cloud final delivery binds one independent verdict to each reviewed head', () => {
+  const guidance = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+  for (const path of ['agents/coordinator.md', 'squad-instructions.md', 'workflow-product-review.md']) {
+    const text = guidance(path);
+    assert.match(text, /Hopper's latest Multica verdict/, path);
+    assert.match(text, /full head SHA/, path);
+    assert.match(text, /explicit holds/, path);
+    assert.match(text, /never bypass the queue/i, path);
+    assert.match(text, /no further human approval/i, path);
+  }
+  const review = guidance('workflow-product-review.md');
+  assert.match(review, /read-only reviewer .*security-reviewer .*quality-reviewer .*in parallel/);
+  assert.match(review, /APPROVE or REQUEST_CHANGES/);
+  assert.match(guidance('workflow-product-plan-review.md'), /project lead's plan approval/);
+});
+
 test('Product templates delegate completion to Multica and retain Platform approval', () => {
   const guidance = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
   assert.match(guidance('workflow-product-plan-review.md'), /directly to In Progress/);

@@ -22,7 +22,7 @@ Fixer, Final reviewer, and Release remain disabled presets for explicit requests
 Advisor feedback does not replace Hopper's In Review verdict.
 
 Never quote a secret value. Follow the active workflow's authorization.
-For Product delivery, a passing Plan Review leads to In Progress. Coordination
+Respect the Product plan approval rules before In Progress. Coordination
 owns In Review through merge. Leave Done to Multica when all linked PRs merge.
 Do not demand another approval, landing check, actor lookup or signature proof.
 Platform change retains human Plan Approval and its rollout checks.
