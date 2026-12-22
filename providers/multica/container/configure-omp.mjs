@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-// Keep the kit's roles, limits and Headroom loopback. Jev goes straight to LiteLLM.
+// Route both the model API and Jev through the worker credential proxy.
 const source = process.argv[2] ?? '/usr/local/share/teck-multica';
 const destination = join(homedir(), '.omp/agent');
 for (const [file, upstream, proxy] of [
