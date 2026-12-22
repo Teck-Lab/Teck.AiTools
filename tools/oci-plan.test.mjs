@@ -1,6 +1,25 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import test from 'node:test';
 import { planKits } from './oci-plan.mjs';
+
+const YAML = createRequire(import.meta.url)('../shared/runtime/kubernetes/vendor/yaml');
+
+test('each published base allows DHI pulls over HTTPS without embedding registry credentials', () => {
+  for (const { provider } of planKits().providers.include) {
+    const file = new URL(`../providers/${provider}/kits/base/base.yaml`, import.meta.url);
+    const source = readFileSync(file, 'utf8');
+    const { capabilities } = YAML.parse(source);
+    const network = capabilities.find(item => item.type === 'com.docker.sandbox/network-policy@1');
+    const registryRules = network.config.runtime.allow.filter(rule => {
+      const [host] = rule.split(':', 1);
+      return host === 'dhi.io' || host === '*.dhi.io';
+    });
+    assert.deepEqual(registryRules, ['dhi.io:443'], provider);
+    assert.doesNotMatch(source, /DHI_(?:USERNAME|PASSWORD|TOKEN)|DOCKER_AUTH_CONFIG/, provider);
+  }
+});
 
 test('publishing plan covers each provider and its complete component list', () => {
   const plan = planKits();
