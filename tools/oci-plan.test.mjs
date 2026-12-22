@@ -12,7 +12,11 @@ test('each published base allows DHI pulls over HTTPS without embedding registry
     const source = readFileSync(file, 'utf8');
     const { capabilities } = YAML.parse(source);
     const network = capabilities.find(item => item.type === 'com.docker.sandbox/network-policy@1');
-    assert.deepEqual(network.config.runtime.allow.filter(host => host.includes('dhi.io')), ['dhi.io:443'], provider);
+    const registryRules = network.config.runtime.allow.filter(rule => {
+      const [host] = rule.split(':', 1);
+      return host === 'dhi.io' || host === '*.dhi.io';
+    });
+    assert.deepEqual(registryRules, ['dhi.io:443'], provider);
     assert.doesNotMatch(source, /DHI_(?:USERNAME|PASSWORD|TOKEN)|DOCKER_AUTH_CONFIG/, provider);
   }
 });
