@@ -76,7 +76,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3-venv bu
     && /opt/headroom/bin/headroom --version
 
 FROM docker.io/library/debian:bookworm-slim AS rtk
-ARG RTK_VERSION=1.2.0
+ARG RTK_VERSION=1.4.0
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
     && rm -rf /var/lib/apt/lists/*
 RUN set -eu; \
@@ -128,7 +128,6 @@ COPY --from=openspec /opt/teck-openspec/ /opt/teck-openspec/
 COPY --from=openspec /out/ /
 COPY start-daemon.sh /usr/local/lib/teck-multica/start-daemon.sh
 COPY storage.sh /usr/local/lib/teck-multica/storage.sh
-COPY start-headroom.sh /usr/local/lib/teck-multica/start-headroom.sh
 COPY install-openspec.sh /usr/local/lib/teck-multica/install-openspec.sh
 COPY install-claude-skills.sh /usr/local/lib/teck-multica/install-claude-skills.sh
 COPY rtk-config.toml /usr/local/share/teck-multica/rtk-config.toml
@@ -150,4 +149,3 @@ COPY coverage-preflight.mjs /usr/local/share/teck-multica/coverage-preflight.mjs
 # The sandbox kit exports only the final stage's own layers.
 FROM scratch
 COPY --from=multica-runtime / /
-COPY --from=headroom /opt/headroom/ /opt/headroom/

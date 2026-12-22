@@ -112,12 +112,14 @@ test('Product templates delegate completion to Multica and retain Platform appro
   }
 });
 
-test('Multica sandbox exports the worker runtime and Headroom as final-stage layers', () => {
+test('Multica sandbox keeps RTK in the runtime and Headroom in a separate service', () => {
   const dockerfile = readFileSync(new URL('../kits/multica/multica.dockerfile', import.meta.url), 'utf8');
   const finalStage = dockerfile.split(/^FROM /m).at(-1);
   assert.match(finalStage, /^scratch\s/);
   assert.match(finalStage, /^COPY --from=multica-runtime \/ \/\s*$/m);
-  assert.match(finalStage, /^COPY --from=headroom \/opt\/headroom\/ \/opt\/headroom\/\s*$/m);
+  assert.doesNotMatch(dockerfile.split('FROM scratch AS multica-runtime')[1], /headroom/i);
+  assert.match(dockerfile, /COPY --from=rtk \/out\/ \//);
+  assert.match(dockerfile, /FROM headroom AS headroom-service/);
   assert.match(dockerfile, /sha256sum -c -;[^;]+tar -xzf \/tmp\/gitleaks\.tar\.gz -C \/out\/usr\/local\/bin gitleaks/);
   assert.match(dockerfile, /FROM scratch AS multica-runtime\s+[\s\S]*COPY --from=build \/out\/ \//);
 });
@@ -274,7 +276,7 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.equal(bridge.background, true);
     assert.deepEqual(bridge.env, ['TECK_STEEL_CLIENT_ID', 'TECK_STEEL_CLIENT_SECRET']);
     assert.match(bridge.command[2], /--hostname steel-cdp\.tecklab\.dk --url 127\.0\.0\.1:19222/);
-    assert.deepEqual(lifecycle.config.startup[1].env.filter(name => name.startsWith('TECK_STEEL_')), ['TECK_STEEL_DEFAULT']);
+    assert.deepEqual(lifecycle.config.startup[0].env.filter(name => name.startsWith('TECK_STEEL_')), ['TECK_STEEL_DEFAULT']);
     const staged = name => readFileSync(join(root, 'kits', 'multica', name), 'utf8');
     assert.deepEqual(YAML.parse(staged('steel.yml')), { browser: { cdpUrl: 'http://127.0.0.1:19222' } });
     assert.ok(!YAML.parse(staged('config.yml')).browser?.cdpUrl);
@@ -329,14 +331,12 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.match(checkoutRules, /only the assigned coordination squad merges final and standalone PRs to main/);
     assert.match(checkoutRules, /merge_pull_request` with the approved head as `expectedHeadSha` and `merge_method: squash`/);
     assert.match(lifecycle.config.install[11].command, /\/home\/agent\/\.omp\/agent\/extensions\/hide-secret-scanning-values\.js/);
+    assert.doesNotMatch(JSON.stringify(lifecycle.config.startup), /headroom/i);
     assert.equal(lifecycle.config.startup[0].background, true);
     assert.equal(lifecycle.config.startup[0].user, 'agent');
-    assert.deepEqual(lifecycle.config.startup[0].command.slice(0, 2), ['/bin/sh', '/usr/local/lib/teck-multica/start-headroom.sh']);
-    assert.equal(lifecycle.config.startup[1].background, true);
-    assert.equal(lifecycle.config.startup[1].user, 'agent');
-    assert.ok(lifecycle.config.startup[1].env.includes('MULTICA_DAEMON_ID'));
-    assert.ok(lifecycle.config.startup[1].env.includes('MULTICA_BOOTSTRAP_PAT'));
-    assert.deepEqual(lifecycle.config.startup[1].command.slice(2), ['${{ kit.args.appHost }}', '${{ kit.args.serverHost }}']);
+    assert.ok(lifecycle.config.startup[0].env.includes('MULTICA_DAEMON_ID'));
+    assert.ok(lifecycle.config.startup[0].env.includes('MULTICA_BOOTSTRAP_PAT'));
+    assert.deepEqual(lifecycle.config.startup[0].command, ['/bin/sh', '/usr/local/lib/teck-multica/start-daemon.sh', '${{ kit.args.appHost }}', '${{ kit.args.serverHost }}']);
     assert.match(lifecycle.config.install[12].command, /agent-office\/omp \/home\/agent\/\.local\/share\/agent-office/);
     assert.match(lifecycle.config.install[13].command, /teck-multica\/extensions\/lib\/teck-cloud-git\.mjs/);
     const openspecDockerfile = readFileSync(join(root, 'kits', 'multica', 'multica.dockerfile'), 'utf8');
@@ -348,14 +348,15 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     const ompDockerfile = readFileSync(join(root, 'kits', 'omp', 'omp.dockerfile'), 'utf8');
     assert.match(ompDockerfile, /^FROM docker\.io\/library\/node:24\.18\.0-bookworm-slim@sha256:[a-f0-9]{64} AS build$/m);
     assert.match(ompDockerfile, /^COPY --from=build \/usr\/local\/bin\/node \/usr\/local\/bin\/node$/m);
-    assert.deepEqual(lifecycle.config.startup[2].command, ['node', '/home/agent/.local/share/agent-office/omp/resources.mjs']);
-    assert.equal(lifecycle.config.startup[2].background, true);
+    assert.deepEqual(lifecycle.config.startup[1].command, ['node', '/home/agent/.local/share/agent-office/omp/resources.mjs']);
+    assert.equal(lifecycle.config.startup[1].background, true);
     const script = readFileSync(join(root, 'kits', 'multica', 'start-daemon.sh'), 'utf8');
     const storage = '/usr/local/lib/teck-multica/storage.sh';
     const workerScript = readFileSync(new URL('../container/worker.sh', import.meta.url), 'utf8');
     assert.ok(manifest.provenance.some(row => row.destination === 'multica/storage.sh'));
     assert.ok(readFileSync(join(root, 'kits', 'multica', 'multica.dockerfile'), 'utf8').includes('COPY storage.sh ' + storage));
     for (const launcher of [script, workerScript]) {
+      assert.doesNotMatch(launcher, /8787|headroom|kompress/i);
       assert.ok(launcher.split('multica daemon start')[0].includes('. ' + storage));
     }
     assert.match(script, /multica config set app_url "https:\/\/\$app_host"/);
@@ -365,13 +366,11 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.match(script, /multica login --token="\$\{MULTICA_BOOTSTRAP_PAT\}"/);
     assert.match(script, /env -u MULTICA_BOOTSTRAP_PAT multica daemon start/);
     assert.match(script, /multica daemon start/);
-    assert.match(script, /127\.0\.0\.1:8787\/readyz/);
-    assert.match(script, /\.kompress\.status == "loaded"/);
     const models = YAML.parseDocument(readFileSync(join(root, 'kits', 'multica', 'models.yml'), 'utf8'));
     assert.deepEqual(models.errors, []);
     const modelProvider = models.toJS().providers.litellm;
     assert.equal(models.toJS().providers.omniroute, undefined);
-    assert.equal(modelProvider.baseUrl, 'http://127.0.0.1:8787/v1');
+    assert.equal(modelProvider.baseUrl, 'https://litellm.tecklab.dk/v1');
     assert.equal(modelProvider.apiKey, 'LITELLM_API_KEY');
     assert.equal(models.toJS().providers['openai-codex'], undefined);
     assert.deepEqual(modelProvider.models.map(({ id }) => id), [
@@ -387,7 +386,7 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.equal(judge.api, 'typesafe');
     assert.equal(judge.baseUrl, 'https://litellm.tecklab.dk');
     assert.deepEqual(judge.input, ['text']);
-    assert.equal(modelProvider.headers['x-headroom-base-url'], 'https://litellm.tecklab.dk');
+    assert.equal(modelProvider.headers?.['x-headroom-base-url'], undefined);
     const configText = readFileSync(join(root, 'kits', 'multica', 'config.yml'), 'utf8');
     const sharedText = readFileSync(join(import.meta.dirname, '../../../shared/runtime/omp/config.yml'), 'utf8');
     const config = YAML.parseDocument(configText);
@@ -475,8 +474,8 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.equal(remoteConfig.isolation.backend, 'rcopy');
     assert.equal(remoteConfig.hindsight.apiUrl, 'http://worker-credentials:8082');
     assert.equal(remoteConfig.browser.cdpUrl, 'http://127.0.0.1:9222');
-    assert.equal(remoteProvider.baseUrl, modelProvider.baseUrl);
-    assert.equal(remoteProvider.headers['x-headroom-base-url'], 'http://worker-credentials:8081');
+    assert.equal(remoteProvider.baseUrl, 'http://worker-credentials:8081/v1');
+    assert.equal(remoteProvider.headers?.['x-headroom-base-url'], undefined);
     assert.deepEqual(remoteProvider.models, modelProvider.models.map(model =>
       model === judge ? { ...model, baseUrl: 'http://worker-credentials:8081' } : model));
     assert.ok(!readFileSync(join(root, 'kits', 'multica', 'multica.dockerfile'), 'utf8').includes('mcp.json'));

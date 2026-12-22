@@ -1,11 +1,9 @@
 providers:
   litellm:
-    baseUrl: http://127.0.0.1:8787/v1
+    baseUrl: https://litellm.tecklab.dk/v1
     api: openai-completions
     apiKey: LITELLM_API_KEY
     authHeader: true
-    headers:
-      x-headroom-base-url: https://litellm.tecklab.dk
     models:
       - id: gpt-6.2-sol
         name: GPT 6.2 Sol
