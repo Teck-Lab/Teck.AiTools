@@ -41,6 +41,8 @@ The [OmniRoute compression profiles](docs/omniroute-compression.md) define named
 
 ## Published Docker Sandbox kits
 
+For private image and Helm pulls from inside a sandbox, see [Docker Hardened Images](#docker-hardened-images).
+
 The [Publish Docker Sandbox kits](.github/workflows/publish-kits.yml) action builds the v3 components for Orca, Paseo, and Multica, then publishes one digest-pinned workload set per provider to GHCR. On `main`, provider-only source changes publish only that provider; shared kit changes publish all three. Actions can also run it manually for one provider. A manual run can reuse signed component images from a prior full commit SHA when only set packaging changes. Each set is tagged `sha-<full AiTools commit>` and the job summary gives the immutable `@sha256:` reference. The workflow stages repository-controlled kit files without personal credentials.
 
 | Provider | Published workload set |
@@ -57,3 +59,43 @@ sbx create --name teck-multica-omp-1 --skills off --kit-arg appHost=multica.teck
 ```
 
 Omitting a workspace path keeps the sandbox's files inside the sandbox. A published kit avoids the local source-kit build and its 40 GiB builder, though the sandbox and pulled image still consume local disk. Existing sandboxes retain their original kit; publishing a new image does not upgrade them. Orca's separate plugin release lock and GUI integration also remain separate from this OCI publication.
+
+## Docker Hardened Images
+
+Multica, Orca and Paseo base kits allow HTTPS to `dhi.io:443`. The host setting
+`kit.allowedSources` controls which kits can be installed. Pulling DHI images
+and OCI charts inside the sandbox also requires registry authentication.
+
+After creating a local sandbox, run the following in host PowerShell. Use a
+Docker ID with DHI access and enter a read-only Docker PAT in the password field.
+The [Docker Sandbox registry proxy](https://docs.docker.com/sandboxes-cli/configuration/credentials/registry-access/)
+keeps the credential on the host and limits its use to the named sandbox.
+Repeat for each new sandbox. GitHub Actions secrets are separate.
+
+```powershell
+$name = 'teck-multica-omp-1'  # Replace with the exact name from sbx ls.
+$login = Get-Credential -Message 'Docker ID and read-only Docker PAT for dhi.io'
+if (-not $login) { throw 'Registry setup cancelled' }
+try {
+    $login.GetNetworkCredential().Password | sbx secret set --sandbox $name --registry dhi.io --username $login.UserName --password-stdin
+    if ($LASTEXITCODE -ne 0) { throw 'DHI credential setup failed' }
+} finally {
+    Remove-Variable login
+}
+```
+
+For an older kit missing this network rule, run
+`sbx policy allow network --sandbox $name dhi.io:443` on the host.
+An explicit deny takes precedence. Keep the token out of kit files, agent
+environment variables and workspace mounts.
+
+Check both pull paths on a running sandbox from the host.
+
+```powershell
+sbx exec -u agent $name docker pull dhi.io/postgres:18.7-alpine
+sbx exec -u agent $name helm show chart oci://dhi.io/cert-manager-chart --version 1.21.4
+```
+
+These commands check Docker and Helm. Nested KIND node pulls need their own
+check before relying on the cluster. Revoke the binding with
+`sbx secret rm --sandbox $name --registry dhi.io`.
