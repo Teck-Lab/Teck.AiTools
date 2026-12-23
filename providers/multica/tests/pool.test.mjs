@@ -137,7 +137,13 @@ test('staged shared kits are complete and provider overlay is separate', () => w
     assert.equal(document.toJS().kind, name === 'base' ? 'workload' : 'mixin');
   }
   assert.match(readFileSync(join(destination, 'omp/omp.dockerfile'), 'utf8'), /@oh-my-pi\/pi-coding-agent@19\.7\.0/);
-  assert.match(readFileSync(join(destination, 'multica/multica.dockerfile'), 'utf8'), /MULTICA_VERSION=0\.17\.0/);
+  const version = '0.17.1';
+  const provider = JSON.parse(readFileSync(join(here, '../provider.json'), 'utf8'));
+  const multica = YAML.parse(readFileSync(join(destination, 'multica/multica.yaml'), 'utf8'));
+  const dockerfile = readFileSync(join(destination, 'multica/multica.dockerfile'), 'utf8');
+  assert.equal(provider.upstream.multica, `v${version}`);
+  assert.ok(multica.provides.includes(`dk.tecklab/multica@${version}`));
+  assert.equal(dockerfile.match(/^ARG MULTICA_VERSION=(\S+)$/m)?.[1], version);
   assert.ok(readFileSync(join(destination, 'devtools/assets/install-devtools.mjs'), 'utf8').includes('Kubernetes executables belong to the Kubernetes mixin'));
   assert.ok(readFileSync(join(destination, 'browser/assets/install-browser.mjs'), 'utf8').length > 0);
   assert.ok(readFileSync(join(destination, 'kubernetes/assets/kubernetes-prerequisites.sh'), 'utf8').length > 0);
