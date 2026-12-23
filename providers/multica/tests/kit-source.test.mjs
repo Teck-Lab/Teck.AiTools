@@ -65,6 +65,11 @@ test('the cloud leader keeps writes on the assigned worker and integration behin
   const guidance = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
   const squad = guidance('squad-instructions.md');
   assert.match(squad, /designated writer on the recorded runtime/);
+  for (const instructions of [squad, guidance('agents/coordinator.md')]) {
+    assert.match(instructions, /cloud leader delegates bulk work to a Multica worker on a separate runtime/);
+    assert.match(instructions, /No parallel MCP file downloads, per-file fetch loops, tree reconstruction/);
+    assert.match(instructions, /Keep publication with the authorized publisher/);
+  }
   assert.match(squad, /Never write directly to integration through Git or MCP/);
   assert.match(guidance('agents/planner.md'), /reviewed squash PR/);
   assert.doesNotMatch(guidance('agents/coordinator.md'), /Name the approved helper in each/);
