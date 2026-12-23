@@ -97,6 +97,8 @@ Replace `<published-digest>` with the digest from the release summary and `<stab
 
 The PowerShell block and `pool.mjs ensure` request a 100 GiB root filesystem per new Multica sandbox. Both leave the host default and the separate Docker data disk unchanged. Reusing an existing sandbox preserves its original size. Add `--cpus 8 --memory 16g` to `sbx create` to set CPU and memory limits.
 
+New Multica sandboxes allow HTTPS to `*.eu.r2.cloudflarestorage.com:443` for attachment downloads. This covers all EU R2 account endpoints. Multica still authorizes each download. For an existing sandbox, run `sbx policy allow network --sandbox $name '*.eu.r2.cloudflarestorage.com:443'` on the host.
+
 ## Developer-only local source build
 
 This is for changing and testing the kit sources. Running the published image above does not use it. From this directory, run:
