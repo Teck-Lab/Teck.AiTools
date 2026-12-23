@@ -4,18 +4,34 @@ set -eu
 umask 077
 . /usr/local/lib/teck-multica/storage.sh
 install -m 644 /usr/local/share/teck-multica/workspaces-AGENTS.md "$HOME/multica_workspaces/AGENTS.md"
-# Sidecars join this container's network namespace once it exists.
-for attempt in $(seq 1 60); do
-    if curl -fsS --max-time 2 http://127.0.0.1:9222/json/version >/dev/null 2>&1 &&
-        curl -fsS --max-time 2 --unix-socket /run/multica-docker/docker.sock http://localhost/_ping >/dev/null 2>&1; then
-        break
-    fi
-    if [ "$attempt" -eq 60 ]; then
-        echo 'A Multica sidecar did not become ready. Check Chromium and Docker logs.' >&2
+
+case "${MULTICA_WORKER_MODE:-worker}" in
+    worker)
+        # Sidecars join this container's network namespace once it exists.
+        for attempt in $(seq 1 60); do
+            if curl -fsS --max-time 2 http://127.0.0.1:9222/json/version >/dev/null 2>&1 &&
+                curl -fsS --max-time 2 --unix-socket /run/multica-docker/docker.sock http://localhost/_ping >/dev/null 2>&1; then
+                break
+            fi
+            if [ "$attempt" -eq 60 ]; then
+                echo 'A Multica sidecar did not become ready. Check Chromium and Docker logs.' >&2
+                exit 1
+            fi
+            sleep 2
+        done
+        set -- --runtime-name "OMP Docker"
+        ;;
+    leader)
+        # The image defaults to the full worker. Render without its CDP endpoint.
+        unset DOCKER_HOST AGENT_BROWSER_CDP AGENT_BROWSER_PIN_TAB TECK_KIND_MODE
+        node /usr/local/lib/teck-multica/configure-omp.mjs
+        set -- --runtime-name "OMP Leader" --max-concurrent-tasks 1
+        ;;
+    *)
+        echo 'MULTICA_WORKER_MODE must be worker or leader.' >&2
         exit 1
-    fi
-    sleep 2
-done
+        ;;
+esac
 
 multica config set app_url "${MULTICA_APP_URL:?Set the public Multica app URL}"
 multica config set server_url "${MULTICA_SERVER_URL:?Set the internal Multica proxy URL}"
@@ -33,5 +49,4 @@ if [ -r "${AGENT_OFFICE_CONFIG:-/home/agent/.config/agent-office/producer.json}"
 fi
 exec multica daemon start --foreground --no-auto-update \
     --device-name "${MULTICA_DAEMON_DEVICE_NAME:-Multica Docker worker}" \
-    --runtime-name "OMP Docker" \
-    --workspaces-root /home/agent/multica_workspaces
+    --workspaces-root /home/agent/multica_workspaces "$@"

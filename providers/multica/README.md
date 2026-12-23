@@ -52,6 +52,12 @@ Use `MULTICA_WORKER_IMAGE_TAG=local` on the same Docker Engine to try these imag
 
 The worker uses the same OMP model roles, advisor roster, extensions, workspace instructions, OpenSpec and Claude skill selection as the sandbox kit. Chat, Responses and the Jev 1.14 judge all use the credential proxy on port 8081. The proxy sends requests directly to LiteLLM. Multica API traffic uses port 8080 and Hindsight uses port 8082. The local sandbox continues using Docker Sandbox secret injection.
 
+### Dedicated squad leader
+
+Set `MULTICA_WORKER_MODE=leader` on a separate daemon using the same worker image and credential proxy. It registers as **OMP Leader**, accepts one Multica task at a time and starts without the Docker and Chromium sidecars. It drops the sidecar connection settings and renders the shared OMP configuration without a CDP endpoint. RTK, Jev, Hindsight, the LiteLLM routes and the container's `rcopy` backend stay in place.
+
+Give the leader its own daemon ID and volumes. Assign only the coordinator to this runtime. Delegate bulk file reads, builds and browser tests to the full worker. The mode controls startup and concurrency, while Multica assignments control which agents run here. The default `worker` mode still requires both sidecars.
+
 ## Create directly from the published image
 
 Prerequisites: Docker Sandboxes `sbx` with v3 kit support, a reachable self-hosted Multica service, a healthy LiteLLM gateway, and host-side `litellm` and `hindsight` service secrets (`sbx secret set litellm` and `sbx secret set hindsight`). Use a LiteLLM virtual key that permits `gpt-6.2-sol`, `gpt-6.3-astra`, `deepseek-v4.1-flash`, `gpt-6-luna`, and `jev-1.14`. Approve the bindings to `litellm.tecklab.dk` and `hindsight-api.tecklab.dk` when prompted. Store a Multica PAT once as a global Docker custom secret. Enter it at the prompt; do not put it on the command line:

@@ -468,9 +468,10 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.ok(!configValues.hindsight.apiToken);
     const worker = join(root, '.omp', 'agent');
     mkdirSync(worker, { recursive: true });
-    execFileSync(process.execPath, [
+    const renderWorker = mode => execFileSync(process.execPath, [
       join(import.meta.dirname, '../container/configure-omp.mjs'), join(root, 'kits', 'multica'),
-    ], { env: { ...process.env, HOME: root, USERPROFILE: root } });
+    ], { env: { ...process.env, HOME: root, USERPROFILE: root, MULTICA_WORKER_MODE: mode } });
+    renderWorker('worker');
     const remoteConfig = YAML.parse(readFileSync(join(worker, 'config.yml'), 'utf8'));
     const remoteProvider = YAML.parse(readFileSync(join(worker, 'models.yml'), 'utf8')).providers.litellm;
     assert.deepEqual(remoteConfig.modelRoles, configValues.modelRoles);
@@ -483,6 +484,11 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.equal(remoteProvider.headers?.['x-headroom-base-url'], undefined);
     assert.deepEqual(remoteProvider.models, modelProvider.models.map(model =>
       model === judge ? { ...model, baseUrl: 'http://worker-credentials:8081' } : model));
+    renderWorker('leader');
+    const leaderConfig = YAML.parse(readFileSync(join(worker, 'config.yml'), 'utf8'));
+    assert.equal(leaderConfig.browser, undefined);
+    assert.deepEqual({ ...leaderConfig, browser: remoteConfig.browser }, remoteConfig);
+    assert.deepEqual(YAML.parse(readFileSync(join(worker, 'models.yml'), 'utf8')).providers.litellm, remoteProvider);
     assert.ok(!readFileSync(join(root, 'kits', 'multica', 'multica.dockerfile'), 'utf8').includes('mcp.json'));
     assert.match(readFileSync(join(root, 'kits', 'multica', 'multica.dockerfile'), 'utf8'), /COPY skills\/ /);
     assert.match(readFileSync(join(root, 'kits', 'multica', 'multica.dockerfile'), 'utf8'), /COPY WATCHDOG\.yml /);
