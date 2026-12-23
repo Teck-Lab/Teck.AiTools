@@ -80,9 +80,19 @@ test('the cloud leader keeps writes on the assigned worker and integration behin
   }
 });
 
+test('planning and publication distinguish the reviewed PR head from queue CI', () => {
+  for (const path of [
+    'runtime/omp/skills/multica-openspec/SKILL.md', 'kits/multica/workspaces-AGENTS.md',
+  ]) {
+    const text = readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+    assert.match(text, /newer main tip alone does not require/i, path);
+    assert.match(text, /merge_group.*PR head and target branch/, path);
+  }
+});
+
 test('Teck.Cloud final delivery binds one independent verdict to each reviewed head', () => {
   const guidance = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-  for (const path of ['agents/coordinator.md', 'squad-instructions.md', 'workflow-product-review.md']) {
+  for (const path of ['agents/coordinator.md', 'squad-instructions.md', 'workflow-product-review.md', 'kits/multica/workspaces-AGENTS.md']) {
     const text = guidance(path);
     assert.match(text, /Hopper's latest Multica verdict/, path);
     assert.match(text, /full head SHA/, path);

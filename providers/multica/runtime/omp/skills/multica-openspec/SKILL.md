@@ -19,6 +19,8 @@ For Teck.Cloud, map criteria to existing tests, missing assertions and the small
 
 Plan each required check once. Check the reviewed head, target, acceptance and required CI before merge. Keep assembled acceptance and final parent CI on the parent PR.
 
+For final Teck.Cloud PRs from `integration/*` into `main`, treat the planning base as context. A newer main tip alone does not require syncing, replanning or reapproval. GitHub tests the combined result in `merge_group`. Keep review bound to the PR head and target branch. Renew review and checks if either changes. Resolve real conflicts and preserve explicit pins and holds.
+
 Before approval, name the owner, environment, dependencies and available fixtures for each live check. Put acceptance that requires multiple children on the assembled parent before its final merge. Keep child-local checks and required CI on each PR. Preserve explicit child and direct-to-main gates unless the project lead approves a change.
 
 1. Inspect the repository and its existing `openspec/` configuration. If it has no OpenSpec root and the issue warrants one, run `openspec init --tools none` from the repository root. This creates only the repo's OpenSpec structure; the agent skills are already installed globally in the sandbox. Do not initialize unrelated repositories.
