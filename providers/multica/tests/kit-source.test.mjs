@@ -283,7 +283,7 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.equal(mixin.args.serverHost.env, undefined);
     const network = mixin.capabilities.find(capability => capability.type === 'com.docker.sandbox/network-policy@1');
     assert.deepEqual(
-      network.config.runtime.allow.filter(host => host.includes('cloudflarestorage.com')),
+      network.config.runtime.allow.filter(rule => /^(?:[\w*-]+\.)*cloudflarestorage\.com(?::\d+)?$/i.test(rule)),
       ['*.eu.r2.cloudflarestorage.com:443'],
     );
     assert.ok(network.config.runtime.allow.every(host => host !== 'auth.openai.com:443'));
