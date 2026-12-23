@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+
+test('worker startup waits for sidecars only on the full worker', { skip: process.platform !== 'linux' }, t => {
+  const home = mkdtempSync(join(tmpdir(), 'multica-worker-'));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  mkdirSync(join(home, 'multica_workspaces'));
+  writeFileSync(join(home, 'workspaces-AGENTS.md'), 'fixture');
+  const script = readFileSync(new URL('../container/worker.sh', import.meta.url), 'utf8')
+    .replaceAll('/usr/local/share/teck-multica', '$HOME')
+    .replaceAll('/usr/local/lib/teck-multica', '$HOME');
+  writeFileSync(join(home, 'storage.sh'), readFileSync(new URL('../kits/multica/storage.sh', import.meta.url)));
+  const stub = (name, body) => writeFileSync(join(home, name), '#!/bin/sh\n' + body + '\n', { mode: 0o755 });
+  stub('curl', 'echo "$*" >> "$HOME/probes"');
+  stub('node', 'echo "render $*"');
+  stub('multica', `
+    echo "$*"
+    if [ "$1" = daemon ]; then
+      echo "sidecars=$DOCKER_HOST$AGENT_BROWSER_CDP$AGENT_BROWSER_PIN_TAB$TECK_KIND_MODE"
+      echo "keys=$LITELLM_API_KEY,$HINDSIGHT_API_TOKEN"
+    fi`);
+  const start = mode => spawnSync('sh', ['-s'], {
+    input: script, encoding: 'utf8',
+    env: {
+      PATH: home + ':/usr/bin:/bin', HOME: home, MULTICA_WORKER_MODE: mode,
+      MULTICA_APP_URL: 'https://app.example', MULTICA_SERVER_URL: 'http://worker-credentials:8080',
+      MULTICA_DAEMON_DEVICE_NAME: 'Test runtime', DOCKER_HOST: 'socket', AGENT_BROWSER_CDP: '9222',
+      AGENT_BROWSER_PIN_TAB: '1', TECK_KIND_MODE: 'host',
+    },
+  });
+  const leader = start('leader');
+  assert.equal(leader.status, 0, leader.stderr);
+  assert.ok(leader.stdout.includes('render ' + home + '/configure-omp.mjs'));
+  assert.match(leader.stdout, /daemon start .*--device-name Test runtime .*--runtime-name OMP Leader --max-concurrent-tasks 1$/m);
+  assert.match(leader.stdout, /^sidecars=$/m);
+  assert.match(leader.stdout, /^keys=proxy-managed,proxy-managed$/m);
+  const invalid = start('typo');
+  assert.equal(invalid.status, 1);
+  assert.match(invalid.stderr, /MULTICA_WORKER_MODE/);
+  assert.equal(invalid.stdout, '');
+  const worker = start(undefined);
+  assert.equal(worker.status, 0, worker.stderr);
+  assert.match(worker.stdout, /daemon start .*--runtime-name OMP Docker$/m);
+  assert.doesNotMatch(worker.stdout, /max-concurrent-tasks|render /);
+  assert.match(worker.stdout, /^sidecars=socket92221host$/m);
+  const probes = readFileSync(join(home, 'probes'), 'utf8').trim().split('\n');
+  assert.equal(probes.length, 2);
+  assert.match(probes[0], /9222\/json\/version/);
+  assert.match(probes[1], /docker\.sock .*_ping/);
+});
