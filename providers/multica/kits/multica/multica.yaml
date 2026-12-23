@@ -22,6 +22,7 @@ capabilities:
         allow:
           - "${{ kit.args.appHost }}:443"
           - "${{ kit.args.serverHost }}:443"
+          - "*.eu.r2.cloudflarestorage.com:443"
           - steel-cdp.tecklab.dk:443
           - api.anthropic.com:443
           - api.openai.com:443
