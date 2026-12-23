@@ -60,7 +60,7 @@ Prerequisites: Docker Sandboxes `sbx` with v3 kit support, a reachable self-host
 sbx secret set-custom --host multica.tecklab.dk --env MULTICA_BOOTSTRAP_PAT --placeholder 'mul_{rand}'
 ```
 
-The `mul_` prefix is required by Multica's token login. The host proxy substitutes the real PAT only when the placeholder appears in a request header to `multica.tecklab.dk`. Use a PAT created under **Settings → API Token**. This kit pins Multica CLI v0.17.0. The shared mixin pins official `@oh-my-pi/pi-coding-agent@19.7.0`, `@anthropic-ai/claude-code@2.1.330`, and `@debugmcp/mcp-debugger@0.26.0`.
+The `mul_` prefix is required by Multica's token login. The host proxy substitutes the real PAT only when the placeholder appears in a request header to `multica.tecklab.dk`. Use a PAT created under **Settings → API Token**. This kit pins Multica CLI v0.17.1. The shared mixin pins official `@oh-my-pi/pi-coding-agent@19.7.0`, `@anthropic-ai/claude-code@2.1.330`, and `@debugmcp/mcp-debugger@0.26.0`.
 
 The sandbox daemon allows up to 20 concurrent Multica runs, matching Multica's default. Agent-level concurrency settings can still impose a lower limit. Runs beyond the available slots stay queued until a slot is free.
 
@@ -117,7 +117,7 @@ Before replacing an older kit, follow the [LiteLLM Headroom rollout](https://git
 
 The local sandbox and remote worker source `kits/multica/storage.sh` before starting Multica. The daemon checks every 2 hours, with a 60 GiB soft quota for its workspace root. Inactive tasks become eligible for artifact cleanup after 6 hours and clean unchanged checkouts after 24 hours. Quota pressure can reclaim eligible files earlier. The whole-task expiry rules stay at the Multica defaults of 14 days for completed tasks and 24 hours after a closed issue's last update.
 
-Multica 0.17.0 can delete a local `agent/*` branch at the next cleanup if no worktree has it checked out, even with unpushed commits. The checkout retention period provides no grace period for those branches. Preserve unpublished work before switching branches.
+Multica 0.17.1 can delete a local `agent/*` branch at the next cleanup if no worktree has it checked out, even with unpushed commits. The checkout retention period provides no grace period for those branches. Preserve unpublished work before switching branches.
 
 Run `multica daemon gc --dry-run` to preview cleanup. The quota excludes the rest of the filesystem. Use the task's `$TMPDIR` for scratch data and reuse the per-runtime NuGet, Trivy and Playwright directories. Nx stores generated cache data in `.nx/.cache` so Multica can reclaim it without clearing the entire `.nx` directory. Clean disposable .NET builds by project. Generic `bin` and `obj` directory matches could remove unrelated files.
 
