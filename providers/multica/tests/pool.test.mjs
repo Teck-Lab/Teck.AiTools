@@ -137,7 +137,7 @@ test('staged shared kits are complete and provider overlay is separate', () => w
     assert.equal(document.toJS().kind, name === 'base' ? 'workload' : 'mixin');
   }
   assert.match(readFileSync(join(destination, 'omp/omp.dockerfile'), 'utf8'), /@oh-my-pi\/pi-coding-agent@19\.7\.0/);
-  const version = '0.17.1';
+  const version = '0.17.3';
   const provider = JSON.parse(readFileSync(join(here, '../provider.json'), 'utf8'));
   const multica = YAML.parse(readFileSync(join(destination, 'multica/multica.yaml'), 'utf8'));
   const dockerfile = readFileSync(join(destination, 'multica/multica.dockerfile'), 'utf8');
