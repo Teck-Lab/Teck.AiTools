@@ -26,7 +26,7 @@ COPY --chmod=0755 agent-browser.sh /usr/local/bin/agent-browser
 RUN rm /usr/local/bin/ovnfs \
     && groupadd --gid 2375 teck-docker \
     && usermod --append --groups teck-docker agent \
-    && chown -R agent:agent /home/agent
+    && chown -R agent:agent /home/agent /opt/teck-aspire
 
 ENV DOCKER_HOST=unix:///run/multica-docker/docker.sock \
     AGENT_BROWSER_CDP=9222 \
@@ -51,6 +51,8 @@ RUN set -eux; \
     rtk init --agent omp --global --no-patch; \
     multica version; gitleaks version; actionlint -version; CHECKPOINT_DISABLE=1 terraform version; \
     omp --version; agent-browser --version; docker compose version; docker buildx version
+
+RUN --network=none timeout -k 5s 180s /bin/sh /usr/local/lib/teck-multica/verify-tools.sh
 
 USER root
 WORKDIR /home/agent

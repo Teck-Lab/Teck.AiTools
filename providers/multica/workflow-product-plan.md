@@ -1,5 +1,7 @@
 Plan each required check once. Check the reviewed head, target, acceptance and required CI before merge. Keep assembled acceptance and final parent CI on the parent PR.
 
+For documentation-only changes, check formatting, links, rendered Markdown and commands against the current scripts and pinned versions. Run focused checks and required CI. Start services only when the request, an acceptance criterion or repository policy explicitly requires runtime verification. Report optional startup failures and continue the assigned work without adding a repair or approval gate.
+
 Before approval, name the owner, environment, dependencies and available fixtures for each live check. Put acceptance that requires multiple children on the assembled parent before its final merge. Keep child-local checks and required CI on each PR. Preserve explicit child and direct-to-main gates unless the project lead approves a change.
 
 For a sync, identify source, target, intended paths, conflict decisions and existing checks. Preserve inherited behavior. A reviewer suggestion alone cannot authorize an amendment. Keep optional improvements outside the approved plan.
