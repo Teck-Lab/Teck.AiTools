@@ -94,7 +94,7 @@ test('Teck.Cloud final delivery binds one independent verdict to each reviewed h
   const guidance = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
   for (const path of ['agents/coordinator.md', 'squad-instructions.md', 'workflow-product-review.md', 'kits/multica/workspaces-AGENTS.md']) {
     const text = guidance(path);
-    assert.match(text, /Hopper's latest Multica verdict/, path);
+    assert.match(text, /(?:Hopper|the assigned independent reviewer)'s latest Multica verdict/, path);
     assert.match(text, /full head SHA/, path);
     assert.match(text, /explicit holds/, path);
     assert.match(text, /never bypass the queue/i, path);
@@ -105,7 +105,24 @@ test('Teck.Cloud final delivery binds one independent verdict to each reviewed h
   const review = guidance('workflow-product-review.md');
   assert.match(review, /read-only reviewer .*security-reviewer .*quality-reviewer .*in parallel/);
   assert.match(review, /APPROVE or REQUEST_CHANGES/);
-  assert.match(guidance('workflow-product-plan-review.md'), /project lead's plan approval/);
+});
+
+test('one independent Product plan review authorizes implementation across all handoffs', () => {
+  for (const path of [
+    'README.md', 'agents/coordinator.md', 'agents/planner.md', 'agents/reviewer.md',
+    'squad-instructions.md', 'workflow-product-plan-review.md', 'workflow-product-implementation.md',
+    'kits/multica/workspaces-AGENTS.md', 'runtime/omp/skills/multica-openspec/SKILL.md',
+    'runtime/omp/WATCHDOG.md',
+  ]) {
+    const text = readFileSync(new URL('../' + path, import.meta.url), 'utf8').replace(/\s+/g, ' ');
+    assert.match(text, /Product parents and standalone work move directly to In Progress after independent Plan Review passes/, path);
+    assert.doesNotMatch(text, /applicable plan approval|(?:obtain|record) (?:the )?project[- ]lead(?:'s)? (?:plan )?approval (?:once|on the reviewed scope)|if missing, use Plan Approval/i, path);
+  }
+  for (const path of ['runtime/omp/skills/multica-openspec/SKILL.md', 'kits/multica/workspaces-AGENTS.md', 'runtime/omp/WATCHDOG.md']) {
+    const text = readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+    assert.match(text, /Platform.*human Plan Approval/, path);
+    assert.doesNotMatch(text, /\b(?:Hopper|Dijkstra)\b/, path);
+  }
 });
 
 test('Product templates delegate completion to Multica and retain Platform approval', () => {
