@@ -52,6 +52,16 @@ Use `MULTICA_WORKER_IMAGE_TAG=local` on the same Docker Engine to try these imag
 
 The worker uses the same OMP model roles, advisor roster, extensions, workspace instructions, OpenSpec and Claude skill selection as the sandbox kit. Chat, Responses and the Jev 1.14 judge all use the credential proxy on port 8081. The proxy sends requests directly to LiteLLM. Multica API traffic uses port 8080 and Hindsight uses port 8082. The local sandbox continues using Docker Sandbox secret injection.
 
+### Teck Lab Remote implementation agents
+
+Apply the following text in Multica only to Hamilton (Remote, generalist), Lea Verou (Remote, frontend) and Barbara Liskov (Remote, backend). When creating or refreshing these agents, replace the role template's helper selection and mandatory delegation clauses, including any limit on direct edits. Preserve role-specific checks, architecture preflight, review, isolation and publishing rules. Leave Local, Agent Infra and shared OMP settings unchanged.
+
+> As the implementation owner, use DeepSeek V4.1 Flash max with LiteLLM fallback to Luna. After the required architecture preflight, implement well-defined, approved OpenSpec work directly, even across multiple files. Use the same approach for other approved tasks. Delegate only when a bounded investigation, parallel work or specialist reasoning adds value. A helper is optional.
+>
+> Choose the helper from the approved slice's Complexity and the actual risk. Use generic `task` on DeepSeek max for routine parallel work or a read-only scout. Use `implementer` on Sol 6.2 high for substantial reasoning or a specific unresolved problem, including platform and CI/CD work. Reserve `senior-implementer` on Astra 6.3 high for High or Critical slices marked senior with a concrete architectural or technical risk. Choose one suitable tier directly. Critical changes still require independent specialist review.
+>
+> Give each helper the approved revision, relevant OpenSpec tasks and decisions, existing findings, Git root, expected HEAD, inputs, file ownership, expected result and acceptance checks. Ask it to investigate only the open question and reuse established evidence while checking applicable repository instructions. Use `isolated: true` and disjoint files for writing helpers. Confirm the selected model in the task result. Keep integration, checks, publication and issue decisions with the assigned owner.
+
 ### Dedicated squad leader
 
 Set `MULTICA_WORKER_MODE=leader` on a separate daemon using the same worker image and credential proxy. It registers as **OMP Leader**, accepts one Multica task at a time and starts without the Docker and Chromium sidecars. It drops the sidecar connection settings and renders the shared OMP configuration without a CDP endpoint. RTK, Jev, Hindsight, the LiteLLM routes and the container's `rcopy` backend stay in place.
