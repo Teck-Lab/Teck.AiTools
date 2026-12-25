@@ -9,7 +9,9 @@ test('worker startup waits for sidecars only on the full worker', { skip: proces
   const home = mkdtempSync(join(tmpdir(), 'multica-worker-'));
   t.after(() => rmSync(home, { recursive: true, force: true }));
   mkdirSync(join(home, 'multica_workspaces'));
-  writeFileSync(join(home, 'workspaces-AGENTS.md'), 'fixture');
+  const instructions = readFileSync(new URL('../kits/multica/workspaces-AGENTS.md', import.meta.url), 'utf8');
+  writeFileSync(join(home, 'workspaces-AGENTS.md'), instructions);
+  const installed = join(home, 'multica_workspaces', 'AGENTS.md');
   const script = readFileSync(new URL('../container/worker.sh', import.meta.url), 'utf8')
     .replaceAll('/usr/local/share/teck-multica', '$HOME')
     .replaceAll('/usr/local/lib/teck-multica', '$HOME');
@@ -27,6 +29,7 @@ test('worker startup waits for sidecars only on the full worker', { skip: proces
     input: script, encoding: 'utf8',
     env: {
       PATH: home + ':/usr/bin:/bin', HOME: home, MULTICA_WORKER_MODE: mode,
+      AGENT_OFFICE_CONFIG: join(home, 'no-producer.json'),
       MULTICA_APP_URL: 'https://app.example', MULTICA_SERVER_URL: 'http://worker-credentials:8080',
       MULTICA_DAEMON_DEVICE_NAME: 'Test runtime', DOCKER_HOST: 'socket', AGENT_BROWSER_CDP: '9222',
       AGENT_BROWSER_PIN_TAB: '1', TECK_KIND_MODE: 'host',
@@ -34,6 +37,7 @@ test('worker startup waits for sidecars only on the full worker', { skip: proces
   });
   const leader = start('leader');
   assert.equal(leader.status, 0, leader.stderr);
+  assert.equal(readFileSync(installed, 'utf8'), instructions);
   assert.ok(leader.stdout.includes('render ' + home + '/configure-omp.mjs'));
   assert.match(leader.stdout, /daemon start .*--device-name Test runtime .*--runtime-name OMP Leader --max-concurrent-tasks 1$/m);
   assert.match(leader.stdout, /^sidecars=$/m);
@@ -42,8 +46,10 @@ test('worker startup waits for sidecars only on the full worker', { skip: proces
   assert.equal(invalid.status, 1);
   assert.match(invalid.stderr, /MULTICA_WORKER_MODE/);
   assert.equal(invalid.stdout, '');
+  writeFileSync(installed, 'outdated workspace instructions');
   const worker = start(undefined);
   assert.equal(worker.status, 0, worker.stderr);
+  assert.equal(readFileSync(installed, 'utf8'), instructions);
   assert.match(worker.stdout, /daemon start .*--runtime-name OMP Docker$/m);
   assert.doesNotMatch(worker.stdout, /max-concurrent-tasks|render /);
   assert.match(worker.stdout, /^sidecars=socket92221host$/m);
