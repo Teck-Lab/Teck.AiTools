@@ -19,7 +19,8 @@ ARG OMNISHARP_VERSION=1.40.0
 ARG MARKSMAN_VERSION=2024-12-18
 ARG TERRAFORM_LS_VERSION=0.39.0
 ARG HELM_LS_VERSION=0.5.4
-ARG DOTNET_SDK_VERSION=10.0.401
+ARG DOTNET_SDK_VERSION=11.0.101
+ARG DOTNET_COMPAT_SDK_VERSION=10.0.405
 ARG DOTNET_INSTALL_SHA256=0eeb52c76e35a5431ca707ad2bc75e38006a05393045d8532ae44c15d9474523
 ARG GOOGLE_CHROME_VERSION=153.0.8010.36-1
 ARG GOOGLE_CHROME_SHA256=9bb44e33031c2f2857cf36b4343051a12f93058e4b781e3c76313df87f6c8d32
@@ -44,6 +45,7 @@ RUN apt-get update \
     && curl --fail --show-error --silent --location https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh \
     && echo "${DOTNET_INSTALL_SHA256}  /tmp/dotnet-install.sh" | sha256sum --check \
     && chmod 0755 /tmp/dotnet-install.sh \
+    && /tmp/dotnet-install.sh --version "${DOTNET_COMPAT_SDK_VERSION}" --install-dir /usr/share/dotnet --no-path \
     && /tmp/dotnet-install.sh --version "${DOTNET_SDK_VERSION}" --install-dir /usr/share/dotnet --no-path \
     && ln -sf /usr/share/dotnet/dotnet /usr/local/bin/dotnet \
     && rm -f /tmp/dotnet-install.sh \

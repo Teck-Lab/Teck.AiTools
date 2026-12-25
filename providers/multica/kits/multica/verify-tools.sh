@@ -20,6 +20,7 @@ for dir in "$HOME" "$npm_cache" "$HOME/.cache" "$HOME/.config" "$HOME/.local/bin
 done
 
 echo 'Extracting the Aspire bundle'
+aspire --version | grep -q '^17\.0\.2[+]'
 timeout -k 5s 90s aspire setup --non-interactive
 bundle="$(dirname "$(readlink -f /usr/local/bin/aspire)")/../bundle"
 test -x "$bundle/dcp/dcp"
@@ -29,7 +30,9 @@ test -x "$bundle/dashboard/Aspire.Dashboard"
 echo 'Checking .NET restore and build without external feeds'
 # Keep first-run sentinels and any development certificate out of the image.
 export DOTNET_CLI_HOME="$scratch" DOTNET_GENERATE_ASPNET_CERTIFICATE=false DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true
-dotnet new console --no-restore --output app
+test "$(dotnet --version)" = "11.0.101"
+dotnet --list-sdks | grep -q '^10\.0\.405 '
+dotnet new console --framework net11.0 --no-restore --output app
 mkdir feed
 dotnet restore app --source "$scratch/feed" --disable-build-servers
 dotnet build app --no-restore --disable-build-servers

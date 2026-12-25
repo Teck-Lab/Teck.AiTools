@@ -6,7 +6,7 @@ description: Pinned coding agents and sandbox language tools, installed at image
 requires:
   - dk.tecklab/base >= 1
 provides:
-  - omp@19.7.0
+  - omp@19.8.14
   - bun@1.4.4
   - node@24.18.0
   - claude-code@2.1.330

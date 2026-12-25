@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { chmodSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync } from 'node:fs';
+import { chmodSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
 import { installKubernetesTools } from './kubernetes-tools.mjs';
 import { installDebugTools } from './debug-tools.mjs';
 
@@ -26,16 +26,21 @@ rmSync('/tmp/teck-helm.tar.gz');
 if (execFileSync('/usr/local/bin/helm', ['version', '--template', '{{.Version}}'], { encoding: 'utf8' }).trim() !== 'v' + helmCli.version) throw Error('Unexpected Helm CLI version');
 installDebugTools({ lock });
 mkdirSync('/usr/share/dotnet', { recursive: true });
-download(`https://builds.dotnet.microsoft.com/dotnet/Sdk/${lock.dotnet.version}/dotnet-sdk-${lock.dotnet.version}-linux-${arch}.tar.gz`, '/tmp/teck-dotnet.tar.gz', lock.dotnet.sha512[arch], 'sha512');
-run('tar', ['-xzf', '/tmp/teck-dotnet.tar.gz', '-C', '/usr/share/dotnet']);
-rmSync('/tmp/teck-dotnet.tar.gz');
+// Install the newer host last. Existing global.json pins and OmniSharp still require .NET 10.
+for (const sdk of [lock.dotnet10, lock.dotnet]) {
+  download(`https://builds.dotnet.microsoft.com/dotnet/Sdk/${sdk.version}/dotnet-sdk-${sdk.version}-linux-${arch}.tar.gz`, '/tmp/teck-dotnet.tar.gz', sdk.sha512[arch], 'sha512');
+  run('tar', ['-xzf', '/tmp/teck-dotnet.tar.gz', '-C', '/usr/share/dotnet']);
+  rmSync('/tmp/teck-dotnet.tar.gz');
+}
 link('/usr/share/dotnet/dotnet', '/usr/local/bin/dotnet');
-run('dotnet', ['--version']);
-run('dotnet', ['tool', 'install', 'Aspire.Cli', '--version', lock.aspire.version, '--tool-path', '/opt/teck-aspire']);
-// dotnet tool install can leave the real entrypoint at 0744. Root smoke checks
-// still pass, but Multica's unprivileged agent then gets EACCES (ASPIRE009).
-chmodSync(realpathSync('/opt/teck-aspire/aspire'), 0o755);
-link('/opt/teck-aspire/aspire', '/usr/local/bin/aspire');
+if (execFileSync('dotnet', ['--version'], { encoding: 'utf8' }).trim() !== lock.dotnet.version) throw Error('Unexpected default .NET SDK');
+const aspire = lock.aspire;
+mkdirSync('/opt/teck-aspire/bin', { recursive: true });
+download(`https://github.com/microsoft/aspire/releases/download/v${aspire.version}/aspire-cli-linux-${arch}-${aspire.version}.tar.gz`, '/tmp/teck-aspire.tar.gz', aspire.sha256[arch]);
+run('tar', ['-xzf', '/tmp/teck-aspire.tar.gz', '-C', '/opt/teck-aspire/bin']);
+rmSync('/tmp/teck-aspire.tar.gz');
+chmodSync('/opt/teck-aspire/bin/aspire', 0o755);
+link('/opt/teck-aspire/bin/aspire', '/usr/local/bin/aspire');
 if (!execFileSync('aspire', ['--version'], { encoding: 'utf8' }).trim().startsWith(lock.aspire.version)) throw Error('Unexpected Aspire CLI version');
 
 run('npm', ['install', '--global', '--prefix', '/opt/teck-devtools', '--no-audit', '--no-fund', ...Object.entries(lock.npm).map(([name, version]) => `${name}@${version}`)]);

@@ -6,8 +6,8 @@ description: .NET SDK, Aspire CLI bundle, language servers and native C++/.NET/J
 requires:
   - dk.tecklab/base >= 1
 provides:
-  - dotnet@10.0.401
-  - aspire@13.6.5
+  - dotnet@11.0.101
+  - aspire@17.0.2
   - typescript@5.9.3
   - helm@4.1.4
   - dk.tecklab/language-servers@1
