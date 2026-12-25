@@ -238,6 +238,13 @@ For closing reports use earlier run evidence and Hopper's verdicts. Summarize co
 
 ## MCP servers managed by Multica
 
+For Teck.Cloud, give only the independent PR reviewers the Multica connection
+`github-review` at `https://mcp.tecklab.dk/mcp/github-reviewer`. Use a separate
+MCPHub key scoped to `github-reviewer`. Keep publisher access separate. The
+reviewer needs PR and evidence reads plus the review actions. Confirm that the
+assigned connection can read the diff and prior reviews before requiring
+approvals. See [the reviewer instructions](agents/reviewer.md).
+
 The image allows outbound access to `mcp.tecklab.dk` and common Anthropic, OpenAI, OpenRouter, and Gemini API endpoints. For MCPHub, add the required remote servers under **Settings → MCP servers**, then assign them on each OMP agent's **MCP** tab. The URLs are `https://mcp.tecklab.dk/mcp/github`, `/mcp/github-projects`, `/mcp/firecrawl`, `/mcp/searxng`, and optionally `/mcp/hindsight`. Give each entry an `Authorization: Bearer <server-scoped MCPHub key>` header. GitHub Projects is a separate server and needs its own key; the official GitHub server's feature flags are configured on MCPHub, not in its client URL. The Hindsight MCP server offers explicit tools; OMP's native Hindsight memory above handles automatic recall and retention directly through `hindsight-api.tecklab.dk`. Multica sends assigned server configurations to OMP for each run. The shared OMP `mcp.json` is not included in this image, so it cannot override Multica-managed entries. `MCPHUB_API_KEY` is not needed in agent environment variables for these managed MCP entries.
 
 The Orca orchestration extension manages Orca Dispatches and issue-owned Orca child worktrees, so it does not belong in a Multica runtime. Multica handles its own run checkouts and native issues/sub-issues. Its GitHub App integration links pull requests to **Multica** issue IDs; it does not synchronize GitHub Issues. To create or update **GitHub** issues, sub-issues, blockers, and projects, assign the `Github` and `Github-Projects` MCPHub servers to the relevant Multica OMP agent. The MCPHub GitHub server is configured with `issues_granular` and `issue_dependencies`, which expose those relationship operations. No Orca OMP extension is needed for that access; the agent should discover the available MCP tools before using them.

@@ -136,6 +136,12 @@ test('Teck.Cloud final delivery binds one independent verdict to each reviewed h
   const review = guidance('workflow-product-review.md');
   assert.match(review, /read-only reviewer .*security-reviewer .*quality-reviewer .*in parallel/);
   assert.match(review, /APPROVE or REQUEST_CHANGES/);
+  assert.match(review, /independent reviewer mirrors the Multica verdict through github-review/);
+  const reviewer = guidance('agents/reviewer.md');
+  assert.match(reviewer, /create_pull_request_review with commitID set to the full reviewed head SHA/);
+  assert.match(reviewer, /Reuse an existing matching review/);
+  assert.match(reviewer, /never Plan Review/);
+  assert.match(reviewer, /Never approve your own work or use publisher credentials/);
 });
 
 test('one independent Product plan review authorizes implementation across all handoffs', () => {
