@@ -128,6 +128,7 @@ COPY --from=openspec /opt/teck-openspec/ /opt/teck-openspec/
 COPY --from=openspec /out/ /
 COPY start-daemon.sh /usr/local/lib/teck-multica/start-daemon.sh
 COPY storage.sh /usr/local/lib/teck-multica/storage.sh
+COPY verify-tools.sh /usr/local/lib/teck-multica/verify-tools.sh
 COPY install-openspec.sh /usr/local/lib/teck-multica/install-openspec.sh
 COPY install-claude-skills.sh /usr/local/lib/teck-multica/install-claude-skills.sh
 COPY rtk-config.toml /usr/local/share/teck-multica/rtk-config.toml

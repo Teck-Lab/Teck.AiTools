@@ -6,6 +6,8 @@ description: Pinned Multica CLI, OpenSpec, and ovnfs, local RTK, OMP skills, and
 requires:
   - dk.tecklab/base >= 1
   - omp >= 19.7.0
+  - aspire >= 13.6.5
+  - kubectl >= 1.36.6
 provides:
   - dk.tecklab/multica@0.17.3
 args:
@@ -31,9 +33,14 @@ capabilities:
   - type: com.docker.sandbox/lifecycle@1
     config:
       install:
-        - command: install -d -o agent -g agent -m 700 /home/agent/.multica /home/agent/.agents /home/agent/.agents/skills /home/agent/multica_workspaces /home/agent/.cache
+        - command: |
+            set -eu
+            chown agent:agent /home/agent
+            install -d -o agent -g agent -m 700 /home/agent/.multica /home/agent/.agents /home/agent/.agents/skills /home/agent/multica_workspaces /home/agent/.cache
+            install -d -o agent -g agent -m 700 /home/agent/.config /home/agent/.local /home/agent/.local/opt /home/agent/.bun /home/agent/.bun/install
+            chown -R agent:agent /opt/teck-aspire
           user: "0"
-          description: Initialize Multica state, OpenSpec skills, workspaces and the agent cache.
+          description: Initialize Multica and tool state and allow Aspire extraction without changing checkout ownership.
         - command: install -d -o agent -g agent -m 700 /home/agent/.omp/agent && install -o agent -g agent -m 600 /usr/local/share/teck-multica/models.yml /home/agent/.omp/agent/models.yml
           user: "0"
           description: Install the shared Teck OMP model catalog without provider keys.
@@ -76,6 +83,9 @@ capabilities:
         - command: gitleaks version && actionlint -version && CHECKPOINT_DISABLE=1 terraform version && command -v ovnfs && ovnfs version && command -v fusermount3
           user: agent
           description: Verify Git hook tools, ovnfs and its FUSE helper are available to Multica agents.
+        - command: timeout -k 5s 180s /bin/sh /usr/local/lib/teck-multica/verify-tools.sh
+          user: agent
+          description: Initialize Aspire and verify offline tool use with normal worker permissions.
         - command: |
             set -eu
             if [ ! -x /usr/local/lib/teck-multica/agent-browser ]; then

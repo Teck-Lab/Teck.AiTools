@@ -1,5 +1,7 @@
 # Multica-managed checkouts
 
+For documentation-only changes, check formatting, links, rendered Markdown and commands against the current scripts and pinned versions. Run focused checks and required CI. Start services only when the request, an acceptance criterion or repository policy explicitly requires runtime verification. Report optional startup failures and continue the assigned work without adding a repair or approval gate.
+
 Diagnose tool errors before escalating. OMP keeps shell state across calls. Scope scratch exports and cleanup to one subshell. Check the last command, working directory and temporary overrides, correct your own reversible mistakes, verify and continue without asking. Preserve edits and refs. Verify uncertain writes before retrying.
 
 If Git suddenly reports `not a git repository`, verify the assigned path. If your own scratch directory expired, clear only the overrides you set with `unset GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES` or retry the read in a clean subshell. Check `git -C <checkout> rev-parse --verify HEAD`, status and expected files. Resume in place when verified. Never dump the environment, reset the checkout or recreate managed refs as a troubleshooting shortcut.

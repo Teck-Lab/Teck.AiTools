@@ -10,6 +10,37 @@ import { kitNames, stageKitSources } from '../scripts/kit-source.mjs';
 const require = createRequire(import.meta.url);
 const YAML = require('../../../shared/runtime/kubernetes/vendor/yaml');
 
+test('sandbox and worker run the same bounded first-use checks as agent', () => {
+  const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+  const kit = YAML.parse(read('kits/multica/multica.yaml'));
+  const steps = kit.capabilities.find(c => c.type.endsWith('/lifecycle@1')).config.install;
+  const setup = steps.findIndex(step => step.user === 'agent' && step.command.includes('verify-tools.sh'));
+  assert.ok(setup > 0);
+  const permissions = steps.slice(0, setup).filter(step => step.user === '0').map(step => step.command).join('\n');
+  assert.match(permissions, /chown agent:agent \/home\/agent\n/);
+  assert.doesNotMatch(permissions, /chown -R agent:agent \/home\/agent(?:\s|$)/);
+  assert.match(permissions, /chown -R agent:agent \/opt\/teck-aspire/);
+  assert.match(read('kits/multica/multica.dockerfile'), /COPY verify-tools.sh \/usr\/local\/lib\/teck-multica\/verify-tools.sh/);
+  const worker = read('container/Container.Dockerfile').split('FROM teck-base AS worker')[1];
+  const [install, runtime] = worker.split('USER agent');
+  assert.match(install, /chown .*agent:agent .*teck-aspire/);
+  assert.ok(runtime.split('USER root')[0].includes('RUN --network=none ' + steps[setup].command));
+  const script = read('kits/multica/verify-tools.sh');
+  assert.match(script, /timeout .*aspire setup --non-interactive/);
+  assert.match(script, /test -x .*dcp\/dcp/);
+  assert.match(script, /dotnet build .*--no-restore/);
+  assert.match(script, /bun install --offline/);
+  assert.match(script, /kubectl kustomize/);
+  assert.match(script, /terraform init -backend=false/);
+});
+
+test('documentation checks stay bounded from planning through implementation', () => {
+  for (const file of ['workflow-product-plan.md', 'workflow-product-plan-review.md', 'kits/multica/workspaces-AGENTS.md']) {
+    const text = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+    assert.match(text, /documentation-only.*links.*commands.*explicitly requires.*startup/i, file);
+  }
+});
+
 test('routine package updates preserve planning approval and local security checks', () => {
   for (const file of [
     'kits/multica/workspaces-AGENTS.md', 'workflow-product-implementation.md',
@@ -332,7 +363,7 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.equal(lifecycle.config.install[0].user, '0');
     // The sandbox home can be root-owned. The agent must own the cache.
     const cache = '/home/agent/.cache';
-    const directories = lifecycle.config.install[0].command.split(' ');
+    const directories = lifecycle.config.install[0].command.split(/\s+/);
     assert.ok(directories.includes(cache));
     assert.doesNotMatch(JSON.stringify(lifecycle.config), /teck-cloud-coverage/);
     assert.match(lifecycle.config.install[1].command, /models\.yml \/home\/agent\/\.omp\/agent\/models\.yml/);
