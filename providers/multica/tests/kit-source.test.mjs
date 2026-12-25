@@ -26,6 +26,15 @@ test('sandbox and worker run the same bounded first-use checks as agent', () => 
   assert.match(install, /chown .*agent:agent .*teck-aspire/);
   assert.ok(runtime.split('USER root')[0].includes('RUN --network=none ' + steps[setup].command));
   const script = read('kits/multica/verify-tools.sh');
+  const tools = JSON.parse(read('../../shared/runtime/kits/workload/devtools.json'));
+  assert.ok(script.includes(`test "$(dotnet --version)" = "${tools.dotnet.version}"`));
+  assert.ok(script.includes(`--framework net${tools.dotnet.version.split('.').slice(0, 2).join('.')}`));
+  assert.ok(script.includes(tools.dotnet10.version.replaceAll('.', '\\.')));
+  assert.ok(script.includes(tools.aspire.version.replaceAll('.', '\\.')));
+  for (const arch of ['x64', 'arm64']) {
+    for (const sdk of [tools.dotnet, tools.dotnet10]) assert.match(sdk.sha512[arch], /^[0-9a-f]{128}$/);
+    assert.match(tools.aspire.sha256[arch], /^[0-9a-f]{64}$/);
+  }
   assert.match(script, /timeout .*aspire setup --non-interactive/);
   assert.match(script, /test -x .*dcp\/dcp/);
   assert.match(script, /dotnet build .*--no-restore/);

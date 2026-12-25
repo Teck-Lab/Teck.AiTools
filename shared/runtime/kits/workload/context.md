@@ -45,7 +45,7 @@ isolation boundary. This does not disable HTTPS certificate validation.
 
 ## Development toolchain
 
-.NET SDK 10.0.401 (with matching .NET/ASP.NET Core runtimes), Node/npm, Bun,
+.NET SDKs 11.0.101 and 10.0.405 (with matching .NET/ASP.NET Core runtimes), Node/npm, Bun,
 TypeScript, GCC/G++/Make, Python 3/pip/uv, Go, Java, Docker Engine/Compose/Buildx,
 kind 0.33.0, kubectl 1.37.1, Git/LFS/GPG and GitHub CLI are installed.
 Next.js DevTools MCP and Biome are available. Language servers for C#,
