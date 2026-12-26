@@ -1,5 +1,6 @@
 import { appendFileSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { orcaInputs } from './orca-inputs.mjs';
 import { kitNames as orca } from '../providers/orca/scripts/kit-source.mjs';
 import { kitNames as paseo } from '../providers/paseo/scripts/kit-source.mjs';
 import { kitNames as multica } from '../providers/multica/scripts/kit-source.mjs';
@@ -13,6 +14,8 @@ export function planKits(selected = 'all', changedFiles) {
     const shared = changedFiles.some(path => path.startsWith('shared/kits/') || path.startsWith('shared/runtime/') || path === 'tools/materialize.mjs');
     if (!shared) {
       const affected = names.filter(provider => changedFiles.some(path =>
+        provider === 'orca' && (path === 'tools/orca-inputs.mjs' || path === 'providers/orca/scripts/refresh-assets.mjs' ||
+          path.startsWith('providers/multica/') && orcaInputs.has(path.slice('providers/multica/'.length))) ||
         path.startsWith(`providers/${provider}/kits/`) ||
         path.startsWith(`providers/${provider}/runtime/`) ||
         path === `providers/${provider}/scripts/kit-source.mjs`));

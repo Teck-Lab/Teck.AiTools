@@ -16,7 +16,7 @@ and is separate from the portable Node CI suite.
 
 `npm run smoke:workflow-policy -- --sandbox <running-sandbox>` is an explicit
 model evaluation of issue selection and review routing. It sends the current
-workflow guidance and nine synthetic scenarios to the configured OmniRoute
+workflow guidance and nine synthetic scenarios to the configured LiteLLM
 orchestrator model. Run it only with authorization for that transfer. It uses
 an isolated temporary OMP profile with tools, extensions, rules, skills, memory,
 and session persistence disabled; it creates no issues or Orca workers. Results

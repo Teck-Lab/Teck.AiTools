@@ -64,7 +64,7 @@ jobs:
         run: |
           root=.artifacts/kit-validation
           tag=$(node -p "JSON.parse(require('fs').readFileSync('$root/plan.json')).tag")
-          for name in base omp devtools browser kubernetes workflow office omniroute mcphub; do
+          for name in base omp devtools browser kubernetes workflow office litellm mcphub; do
             image="localhost:5000/teck-kit-validation/$name:$tag"
             docker buildx build --builder "$BUILDER" --platform "linux/$ARCH" --provenance=false --sbom=false --push --tag "$image" --metadata-file "$root/metadata/$name.json" --progress plain --file "$root/contexts/$name/$name.yaml" "$root/contexts/$name" 2>&1 | tee "$root/$name-build.log"
             node scripts/kit-validation.mjs record --root "$root" --name "$name"

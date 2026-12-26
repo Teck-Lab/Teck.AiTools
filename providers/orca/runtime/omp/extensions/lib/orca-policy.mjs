@@ -142,7 +142,7 @@ export function coordinationArgs(args, role) {
   }
   return args.includes('--json') ? [...args] : [...args, '--json'];
 }
-export const coordinationActions = ['guide', 'status', 'run_create', 'run_list', 'run_show', 'run_use', 'task_list',
+export const coordinationActions = ['guide', 'status', 'browser_preview', 'run_create', 'run_list', 'run_show', 'run_use', 'task_list',
   'check', 'reply', 'message', 'report', 'ask', 'worker_list', 'worker_show', 'worker_read', 'worker_release', 'worker_retain',
   'worker_stop', 'worker_abandon', 'worktree_current', 'worktree_list', 'worktree_show', 'worktree_issue'];
 export const messageTypes = ['status', 'dispatch', 'worker_done', 'merge_ready', 'escalation', 'handoff', 'decision_gate', 'question', 'heartbeat'];
@@ -154,6 +154,15 @@ export function coordinationAction(input, role) {
   let args;
   switch (input.action) {
     case 'guide': args = ['skills', 'get', input.topic ?? 'orchestration']; if (input.reference) args.push('--reference', input.reference); break;
+    case 'browser_preview': {
+      if (!['coordinator', 'executor'].includes(role)) throw Error('Only the coordinator or executor opens previews');
+      const url = new URL(required('url'));
+      if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password ||
+          !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname))
+        throw Error('Use an HTTP(S) loopback URL without credentials for this worktree');
+      return ['browser', 'tab', 'create', '--worktree', 'current', '--url', url.href,
+        ...(input.focus === true ? ['--focus'] : []), '--json'];
+    }
     case 'status': args = ['status']; break;
     case 'run_create': args = ['orchestration', 'run-create', '--objective', required('objective')]; break;
     case 'run_list': args = ['orchestration', 'run-list']; break;

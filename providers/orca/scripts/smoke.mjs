@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { command, REMOTE_PROJECT, sandboxName, shellQuote } from './lifecycle.mjs';
@@ -36,7 +36,7 @@ try {
   assert.ok(created.pairingCode.startsWith('orca://pair?'));
   assert.equal(created.connection, undefined);
   report.checks.push('universal Node/host-shell create returns daemon pairing JSON');
-  const guest = `set -eu; test "$(git -C /home/agent/project rev-parse --show-toplevel)" = /home/agent/project; node --version; omp --version; test "$OMNIROUTE_API_KEY" = proxy-managed; test "$MCPHUB_API_KEY" = proxy-managed; test "$OMNIROUTE_BASE_URL" = https://omniroute.tecklab.dk/v1; test "$TECK_ORCA_FEATURE_ID" = ${shellQuote(featureId)}; test "$TECK_ORCA_SANDBOX_NAME" = ${shellQuote(name)}; for skill in orca-cli orchestration orca-workers orca-feature-workflow github-execution-planning; do test -r /home/agent/.omp/agent/skills/$skill/SKILL.md; done; test -r /home/agent/.omp/agent/skills/orchestration/references/placement-and-remote.md; test -r /home/agent/.omp/agent/skills/orca-cli/references/automations.md; PATH="/tmp/teck-relay-probe:$PATH"; . /etc/teck-orca/environment.sh; case ":$PATH:" in *:/tmp/teck-relay-probe:*) ;; *) exit 1 ;; esac; test -x /usr/local/bin/chromium`;
+  const guest = `set -eu; test "$(git -C /home/agent/project rev-parse --show-toplevel)" = /home/agent/project; node --version; omp --version; test "$LITELLM_API_KEY" = proxy-managed; test "$MCPHUB_API_KEY" = proxy-managed; grep -q "https://litellm.tecklab.dk/v1" /home/agent/.omp/agent/models.yml; rtk --version; ovnfs version; openspec --version; test "$TECK_ORCA_FEATURE_ID" = ${shellQuote(featureId)}; test "$TECK_ORCA_SANDBOX_NAME" = ${shellQuote(name)}; for skill in orca-cli orchestration orca-workers orca-feature-workflow github-execution-planning; do test -r /home/agent/.omp/agent/skills/$skill/SKILL.md; done; test -r /home/agent/.omp/agent/skills/orchestration/references/placement-and-remote.md; test -r /home/agent/.omp/agent/skills/orca-cli/references/automations.md; PATH="/tmp/teck-relay-probe:$PATH"; . /etc/teck-orca/environment.sh; case ":$PATH:" in *:/tmp/teck-relay-probe:*) ;; *) exit 1 ;; esac; test -x /usr/local/bin/chromium`;
   const output = command('sbx', ['exec', '-u', 'agent', name, 'sh', '-c', guest], { timeout: 60_000 });
   process.stderr.write(output);
   report.checks.push('guest Git, Node, OMP, complete Orca skills, feature identity and PATH are present');
@@ -48,10 +48,11 @@ try {
   const status = cli(['status']);
   report.runtimeStatus = status;
   assert.equal(status.runtime.reachable, true);
-  assert.equal(status.runtime.appVersion, '1.4.258');
+  assert.equal(status.runtime.appVersion, JSON.parse(readFileSync(join(repositoryRoot, 'runtime/versions.json'))).orca);
   cli(['worktree', 'list']);
   report.checks.push('guest CLI reaches its own daemon without an SSH permission gate');
-  const paired = spawnSync(process.execPath, [join(repositoryRoot, 'runtime/kits/orcad/bundle/common/out/cli/index.js'), 'status', '--pairing-code', created.pairingCode, '--json'], {
+  const desktopCli = process.env.ORCA_CLI_COMMAND || (process.platform === 'linux' ? 'orca-ide' : 'orca');
+  const paired = spawnSync(desktopCli, ['status', '--pairing-code', created.pairingCode, '--json'], {
     encoding: 'utf8', windowsHide: true, timeout: 90_000,
     env: { ...process.env, ORCA_USER_DATA_PATH: join(artifactRoot, 'client-profile') },
   });
@@ -98,7 +99,7 @@ try {
     }
     assert.equal(report.workerSmoke?.ok, true, report.workerSmoke?.error ?? 'Coordinator timed out');
     assert.equal(report.workerSmoke.worker.state, 'ready');
-    assert.equal(report.workerSmoke.worker.launch.effective.model, 'omniroute/teck-executor');
+    assert.equal(report.workerSmoke.worker.launch.effective.model, 'litellm/deepseek-v4.1-flash');
     const listed = cli(['worktree', 'list']);
     dispatchedChild = listed.worktrees.find((item) => item.parentWorktreeId === parent.worktree.id && item.id !== childResult.worktree.id);
     assert.ok(dispatchedChild?.id, 'Dispatched worker has no registered child worktree');

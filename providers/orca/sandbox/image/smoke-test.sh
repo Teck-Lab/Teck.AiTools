@@ -3,7 +3,7 @@ set -eu
 
 test "$(dotnet --version)" = "11.0.101"
 test "$(bun --version)" = "1.4.4"
-test "$(omp --version)" = "omp/18.20.0"
+test "$(omp --version)" = "omp/19.8.14"
 test "$(typescript-language-server --version)" = "4.4.1"
 test "$(tsc --version)" = "Version 5.9.3"
 test "$(npm list --global --depth=0 --json | jq -r '.dependencies["next-devtools-mcp"].version')" = "0.4.0"

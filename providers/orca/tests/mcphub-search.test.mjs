@@ -80,9 +80,9 @@ test("search negotiates MCP, sends the proxy sentinel and filters, reads SSE and
   });
 });
 
-test("missing MCPHub credentials never use OmniRoute or make a request", async () => {
+test("missing MCPHub credentials never use LiteLLM or make a request", async () => {
   const f = fixture();
-  f.options.environment = { OMNIROUTE_API_KEY: "model-key" };
+  f.options.environment = { LITELLM_API_KEY: "model-key" };
   await assert.rejects(
     searchThroughMCPHub({ query: "test" }, f.options),
     /MCPHUB_API_KEY/,

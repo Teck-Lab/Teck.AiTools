@@ -40,8 +40,8 @@ idle. A request_changes verdict completes the review successfully, not the code.
 Do not inspect unrelated files, runtime credentials or provider settings.`;
   report.phase = `reviewing-${expected}`; save();
   const worker = cli(['orchestration', 'worker-start', '--spec', spec, '--task-title', 'Read-only completed change review',
-    '--worktree', `id:${worktree.id}`, '--agent', 'omp', '--model', 'omniroute/teck-advisor:medium', '--timeout-ms', '90000']);
-  assert.equal(worker.launch.effective.model, 'omniroute/teck-advisor:medium');
+    '--worktree', `id:${worktree.id}`, '--agent', 'omp', '--model', 'litellm/gpt-6.2-sol:medium', '--timeout-ms', '90000']);
+  assert.equal(worker.launch.effective.model, 'litellm/gpt-6.2-sol:medium');
   const deadline = Date.now() + 360_000;
   while (Date.now() < deadline) {
     const delivery = cli(['orchestration', 'check', '--wait', '--types', 'worker_done,escalation,question', '--timeout-ms', '15000']);

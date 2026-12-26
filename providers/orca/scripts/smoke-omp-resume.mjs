@@ -33,7 +33,7 @@ try {
   report.worktree = parent.id;
   guest(['sh', '-c', `printf '%s\n' 'advisor: { enabled: false }' 'memory: { enabled: false }' > /tmp/teck-resume-test.yml`]);
   for (const marker of ['TECK_RESUME_MARKER_A', 'TECK_RESUME_MARKER_B']) {
-    const launch = `omp --no-title --no-tools --no-skills --no-rules --config /tmp/teck-resume-test.yml --model omniroute/teck-fast-text ${shellQuote(`This is a read-only smoke test. Respond exactly ${marker}.`)}`;
+    const launch = `omp --no-title --no-tools --no-skills --no-rules --config /tmp/teck-resume-test.yml --model litellm/gpt-6-luna ${shellQuote(`This is a read-only smoke test. Respond exactly ${marker}.`)}`;
     cli(['terminal', 'create', '--worktree', `id:${parent.id}`, '--title', marker, '--command', launch]);
   }
   const deadline = Date.now() + 120_000;
@@ -50,7 +50,7 @@ try {
   assert.equal(before?.length, 2, 'Both real OMP terminals must publish exact session files');
   assert.notEqual(before[0].sessionFile, before[1].sessionFile);
   assert.notEqual(before[0].owner.paneKey, before[1].owner.paneKey);
-  assert.ok(before.every(r => r.model === 'omniroute/teck-fast-text'));
+  assert.ok(before.every(r => r.model === 'litellm/gpt-6-luna'));
   report.sessions = before.map(r => ({ pane: r.owner.paneKey, sessionId: r.sessionId, model: r.model }));
   report.checks.push('two real Orca OMP terminals in one worktree record distinct root conversations');
   command('sbx', ['stop', name], { progress: true });
@@ -80,7 +80,7 @@ try:
   current=[json.loads(p.read_text()) for p in pathlib.Path('/home/agent/.local/state/teck-orca/omp-terminals').glob('*.json')]
   if len(current)==2 and all(r.get('sessionId') and r['bootId']!=rows[0]['bootId'] for r in current):
    assert {r['sessionId'] for r in current}=={r['sessionId'] for r in rows}, 'wrong sessions resumed'
-   assert all(r['model']=='omniroute/teck-fast-text' for r in current), 'wrong model restored'
+   assert all(r['model']=='litellm/gpt-6-luna' for r in current), 'wrong model restored'
    print(json.dumps({'ok':True,'sessions':[r['sessionId'] for r in current]}))
    break
   time.sleep(1)

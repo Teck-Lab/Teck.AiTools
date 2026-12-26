@@ -46,7 +46,7 @@ test('repeated feature creation shares one mountless daemon sandbox and one clon
   assert.equal(creates.length, 1);
   assert.equal(f.calls.filter((c) => c.args.includes('clone')).length, 1);
   assert.ok(creates[0].args.some((a) => a.endsWith(join('kits', 'workload'))));
-  assert.ok(creates[0].args.includes('OMNIROUTE_API_KEY=proxy-managed'));
+  assert.ok(creates[0].args.includes('LITELLM_API_KEY=proxy-managed'));
   assert.ok(creates[0].args.includes('MCPHUB_API_KEY=proxy-managed'));
   const publish = creates[0].args[creates[0].args.indexOf('--publish') + 1];
   const saved = JSON.parse(readFileSync(join(f.stateRoot, f.name, 'state.json')));

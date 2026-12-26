@@ -22,7 +22,7 @@ writeFileSync(join(root,'NuGet.Config'),'<configuration><packageSources><clear /
 run('dotnet',['build','Probe.csproj','--configfile','NuGet.Config','--verbosity','quiet']);
 assert.equal(run('dotnet',['run','--project','Probe.csproj','--no-build']),'42');
 assert.match(run('typescript-language-server',['--version']),/^\d+\./);
-for(const name of ['netcoredbg','agent-browser','chromium','git','gh','docker'])run('sh',['-c',`test -x "$(command -v ${name})"`]);
+for(const name of ['netcoredbg','agent-browser','chromium','git','gh','docker','rtk','ovnfs','openspec','fusermount3','gitleaks','terraform','actionlint'])run('sh',['-c',`test -x "$(command -v ${name})"`]);
 accessSync('/home/agent/.local/opt/js-debug/src/dapDebugServer.js');
 writeFileSync(join(root,'report.json'),JSON.stringify({schemaVersion:1,uid:process.getuid(),architecture:process.arch,versions,checks:['C# compile/run without NuGet sources','TypeScript compile','TypeScript LSP starts','OMP/Bun run','Kubernetes client versions','debug and browser executables']},null,2)+'\n');
 console.log('PASS: native non-root tool smoke');

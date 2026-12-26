@@ -79,7 +79,7 @@ warning never means dispatch failed and never authorizes a replacement worker.
 OMP accepts --model, not worker-start
 --effort. Do not pass cross-host --on or select the feature recipe again.
 
-The bundled 1.4.248 CLI supports `--surface terminal` on `agent launch` and
+The bundled Orca CLI supports `--surface terminal` on `agent launch` and
 agent-backed `worktree create`. For a direct OMP terminal launch in an existing
 checkout, use `orca agent launch --agent omp --surface terminal --model <role-model> --json`
 with the exact worktree selector when needed. This starts OMP through
@@ -141,8 +141,8 @@ be settled first. Do not fall back to raw worker-start or create another child.
 
 ## Executor: native implementation
 
-After binding the exact assignment and creating its native goal, start an
-implementation-worker with native task. A small change uses one focused helper;
+After binding the exact assignment and creating its native goal, start a
+native implementation task. Use implementation-worker (DeepSeek Max) by default, implementer (Sol High) for complex changes and senior-implementer (Astra High) for exceptional complexity. Start OMP in the verified Git root. Give each writing helper isolated: true, the starting HEAD and disjoint files. The parent inspects and integrates the patches. Report an isolation failure without falling back to shared writes. A small change uses one focused helper;
 larger work uses a bounded parallel wave with explicit file ownership, acceptance
 and prerequisite ordering. Do not manufacture frontend/backend/database teams or
 new GitHub sub-issues for a single sequential change. A task receipt is not actual
@@ -153,7 +153,7 @@ existing issue, goal objective, constraints, known context and test commands
 explicitly; native children do not inherit the entire conversation. The executor
 parent owns integration/glue, independently checks returned changes and acceptance,
 and runs the relevant combined verification. The extension prevents direct parent
-implementation or successful goal completion before an implementation-worker
+implementation or successful goal completion before a designated implementation helper
 actually starts. Helpers do not recursively have to spawn another copy first.
 
 Use task/wait and agent:// reads/messages for helper progress and results. Native
@@ -162,7 +162,7 @@ helper can claim its parent's Orca lifecycle, and read-only helpers cannot gain
 shell/eval/edit/publication rights by spawning another agent. Settle or cancel
 owned children before the parent reports.
 
-The implementation-worker enables one configured advisor; its Supervisor checks
+The implementation-worker enables the Architecture advisor and Supervisor. Supervisor checks
 scope/evidence every three model turns without waiting for catch-up. It is advice,
 not an additional code-acceptance gate. Other helper presets default to no advisor
 so fan-out does not recursively create watchdogs. Hindsight aliases the parent's

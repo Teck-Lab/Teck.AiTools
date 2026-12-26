@@ -5,9 +5,10 @@ import { join } from 'node:path';
 export function workflowFiles(ompRoot, launchRoot) {
   const roots = ['extensions/agent-office.ts', 'extensions/agent-office.mjs', 'extensions/orca-orchestration.mjs', 'extensions/lib/orca-policy.mjs', 'extensions/lib/github-plan-scope.mjs', 'extensions/lib/issue-worktree.mjs',
     'extensions/lib/office-tools.mjs', 'extensions/lib/office-usage.mjs', 'extensions/lib/office-plan.mjs', 'extensions/lib/office-mcp.mjs', 'extensions/lib/office-mcp-server.mjs', 'extensions/lib/agent-office.LICENSE',
+    'extensions/protect-credentials.js', 'extensions/hide-secret-scanning-values.js',
     'extensions/omniroute-research.ts', 'extensions/lib/mcphub-client.mjs', 'extensions/lib/mcphub-search.mjs', 'extensions/lib/mcphub-firecrawl.mjs',
     'orchestration.yml', 'RULES.md', 'WATCHDOG.yml', 'agents/technical-planner.md',
-    'agents/implementation-worker.md', 'agents/correctness-reviewer.md', 'agents/security-auditor.md',
+    'agents/implementation-worker.md', 'agents/implementer.md', 'agents/senior-implementer.md', 'agents/correctness-reviewer.md', 'agents/security-auditor.md',
     'skills/agent-office', 'skills/orca-feature-workflow', 'skills/orca-workers', 'skills/github-execution-planning', 'skills/github-publication',
     'skills/orca-cli', 'skills/orchestration', 'skills/orca-per-workspace-env', 'orca-guides.json',
     'skills/dotnet-unit-testing', 'skills/dotnet-integration-testing', 'skills/dotnet-test-execution', 'skills/dotnet-test-quality',
@@ -24,7 +25,7 @@ export function workflowFiles(ompRoot, launchRoot) {
   }
   for (const relative of roots) {
     const path = join(ompRoot, relative);
-    if (/\.(?:mjs|ts|yml|md|json|LICENSE)$/.test(relative)) files.push([relative, readFileSync(path)]);
+    if (/\.(?:mjs|js|ts|yml|md|json|LICENSE)$/.test(relative)) files.push([relative, readFileSync(path)]);
     else walk(path, relative);
   }
   for (const name of ['omp-launch.mjs', 'omp-launch-policy.mjs']) files.push([`runtime/${name}`, readFileSync(join(launchRoot, name))]);

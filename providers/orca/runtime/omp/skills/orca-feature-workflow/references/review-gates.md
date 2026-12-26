@@ -37,7 +37,7 @@ must remain unchanged while review is in progress. Do not create another child,
 editing owner, sandbox, issue tree or PR for review.
 
 Use the live `modelRoles.advisor` selector (bundled default
-`omniroute/teck-advisor`) for the reviewer. This selects the advisor model for a
+`litellm/gpt-6.2-sol`) for the reviewer. This selects the advisor model for a
 normal, explicitly tasked OMP session; it does not wait for WATCHDOG's cadence.
 Use medium reasoning for ordinary reviews. Use high reasoning for an identified
 security/auth, migration, data-loss or complex integration risk; name that risk
@@ -46,13 +46,11 @@ do not substitute the executor as its own reviewer or silently switch providers.
 Follow the live CLI's help and official orchestration guide; for example:
 
 ```text
-orca orchestration worker-start --task <review-task-id> --worktree id:<existing-worktree-id> --agent omp --model omniroute/teck-advisor:medium --json
+orca orchestration worker-start --task <review-task-id> --worktree id:<existing-worktree-id> --agent omp --model litellm/gpt-6.2-sol:medium --json
 ```
 
-Bundled advisor-model sessions use the launcher's session-local reviewer.yml
-overlay to disable their own WATCHDOG advisors. An explicit --advisor request
-overrides that default. Keep custom reviewer launches equally free of nested
-background reviews; do not edit shared user settings to achieve it.
+The session-local orchestration overlay disables background advisors by default.
+Use the verified Dispatch to distinguish a Sol reviewer from a Sol coordinator.
 
 Native review helpers are also allowed, including helpers used by the reviewer.
 The final reviewer must be independent of the implementation owner, own the
@@ -87,7 +85,7 @@ review. Native /review PR-URL mode uses authenticated gh, so it is not our
 GitHub App MCP publication/read path: obtain remote review snapshots through
 the App MCP and pass that exact evidence to the reviewer instead.
 
-The security-auditor task works with our existing API-key-backed OmniRoute
+The security-auditor task works with our existing API-key-backed LiteLLM
 models. OMP's separate /security scan subsystem requires a stored OAuth login;
 environment/API keys are insufficient. Keep that subsystem disabled under the
 current route. Do not switch to a personal account, invent a native scan ID or

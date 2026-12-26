@@ -69,7 +69,7 @@ test('complete portable package fits Orca limits and its native recipe runs with
  const version=JSON.parse(fs.readFileSync(join(repositoryRoot,'orca-plugin.json'))).version;
  const registry='ghcr.io/teck-lab/teck-orca',digest='sha256:'+'a'.repeat(64);
  const kitRelease={schemaVersion:1,version,sourceCommit:'b'.repeat(40),set:{ref:registry+':'+version,digest},
-   components:['base','omp','devtools','browser','kubernetes','workflow','office','omniroute','mcphub'].map(name=>({name,ref:registry+'/'+name+':'+version,digest})),
+   components:['base','omp','devtools','browser','kubernetes','workflow','office','litellm','mcphub'].map(name=>({name,ref:registry+'/'+name+':'+version,digest})),
    verification:{issuer:'https://token.actions.githubusercontent.com',identity:`https://github.com/Teck-Lab/Teck.Orca/.github/workflows/release-kits.yml@refs/tags/v${version}`}};
  const result=buildPortablePlugin({source:repositoryRoot,destination,kitRelease});
  assert.ok(result.totalBytes<50*1024**2);assert.ok(result.entries<2000);

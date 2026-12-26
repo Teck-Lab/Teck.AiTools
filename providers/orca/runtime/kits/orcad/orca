@@ -2,7 +2,7 @@
 set -eu
 export ORCA_USER_DATA_PATH=/home/agent/.local/share/teck-orca/orca
 export ORCA_USER_DATA="$ORCA_USER_DATA_PATH"
-export ORCA_VERSION=1.4.248
+export ORCA_VERSION=1.4.323
 export ORCA_APP_VERSION="$ORCA_VERSION"
 if [ "${1:-}" = serve ]; then
   shift

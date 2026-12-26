@@ -1,4 +1,6 @@
-import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { renderOmpConfig } from '../shared/runtime/omp-profile.mjs';
+import { orcaInputs } from './orca-inputs.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -22,7 +24,8 @@ function walk(root, prefix = '') {
 const shared = path.join(repo, 'shared');
 const overlay = path.join(repo, 'providers', provider);
 if (!existsSync(shared) || !existsSync(overlay)) throw new Error('Run npm run import first');
-const commonFiles = walk(shared);
+const commonFiles = walk(shared).filter(file => provider !== 'orca' ||
+  !/^(?:kits\/omniroute\/|runtime\/omp\/(?:compression-combos\.json|models\.yml)$)/.test(file.split(path.sep).join('/')));
 const overlayFiles = walk(overlay);
 const commonSet = new Set(commonFiles.map((file) => file.toLowerCase()));
 for (const file of overlayFiles) {
@@ -37,5 +40,34 @@ for (const [root, files] of [[shared, commonFiles], [overlay, overlayFiles]]) {
     mkdirSync(path.dirname(to), { recursive: true });
     copyFileSync(from, to);
   }
+}
+if (provider === 'orca') {
+  for (const [file, outputs] of orcaInputs) {
+    for (const output of outputs) {
+      const dest = path.join(target, output);
+      if (existsSync(dest)) throw Error('Orca asset collision: ' + output);
+      mkdirSync(path.dirname(dest), { recursive: true });
+      copyFileSync(path.join(repo, 'providers/multica', file), dest);
+    }
+  }
+  const read = file => readFileSync(path.join(target, file), 'utf8').replaceAll('\r\n', '\n');
+  const update = (file, render) => writeFileSync(path.join(target, file), render(read(file)));
+  update('runtime/omp/config.yml', renderOmpConfig);
+  update('runtime/kits/workload/context.md', text => text.replace('## Browser automation',
+    '## Interactive previews\n\nUse the Orca browser for interactive checks in the assigned worktree. Read skill://orca-cli/references/browser.md.\n\n## Separate headless browser checks'));
+  update('runtime/omp/agents/implementation-worker.md', text => text.replace('thinking-level: inherit', 'thinking-level: max'));
+  update('runtime/omp/agents/security-auditor.md', text => text.replaceAll('OmniRoute', 'LiteLLM'));
+
+  // The local source recipe installs one workload instead of the published
+  // mixins. Give it the same build stages and installation commands.
+  const workflow = read('kits/workflow/workflow.dockerfile');
+  const [stages, copies] = workflow.split('FROM scratch\n');
+  const install = read('kits/workflow/workflow.yaml').split('      install:\n')[1];
+  if (!copies?.includes('COPY --chown=') || !install?.includes('rtk init')) throw Error('Review Orca workload composition');
+  update('runtime/kits/workload/workload.dockerfile', text => text
+    .replace('FROM scratch\nCOPY --from=full-build / /', stages.slice(stages.indexOf('FROM ')) +
+      'FROM scratch\nCOPY --from=full-build / /\n' + copies.split('COPY --chown=')[0])
+    .replace('ca-certificates curl libnss3-tools', 'ca-certificates curl fuse3 libnss3-tools'));
+  update('runtime/kits/workload/workload.yaml', text => text.replace('      startup:\n', install + '      startup:\n'));
 }
 console.log(`Built ${provider}: ${commonFiles.length} shared + ${overlayFiles.length} provider files in ${target}`);

@@ -12,6 +12,9 @@ capabilities:
     config:
       runtime:
         allow:
+          - github.com:443
+          - api.github.com:443
+          - registry.npmjs.org:443
           - api.nuget.org:443
           - data.nuget.org:443
           - globalcdn.nuget.org:443

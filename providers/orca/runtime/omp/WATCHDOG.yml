@@ -37,25 +37,31 @@ advisors:
       The coordinator owns completion checks; the independent reviewer owns code
       acceptance. Do not duplicate either when the recorded evidence is consistent.
 
-  # Specialist analysis is requested explicitly for relevant risks or a concrete
-  # failure. These presets do not run periodic reviews of every implementation.
+  # Architecture checks concrete conflicts during implementation; other
+  # specialists remain available for explicit requests.
   - name: Architecture
-    enabled: false
+    enabled: true
     reviewMode: turn
-    reviewInterval: 5
-    model: omniroute/teck-advisor:medium
+    reviewInterval: 1
+    syncBacklog: "off"
+    scope: main
+    model: litellm/gpt-6.2-sol:medium
     tools: [read, grep, glob]
     instructions: |
-      Review changed public interfaces, module boundaries, and dependency direction.
-      Report a specific regression or broken existing contract supported by the diff;
-      avoid redesign requests, style preferences, and speculative future requirements.
-      Check workspace ownership only when this request actually delegates editing work.
+      During implementation, compare a proposed design, helper assignment, or edit
+      with the approved plan or OpenSpec revision and applicable repository AGENTS.md and
+      architecture docs. Report only a concrete conflict, citing the source path,
+      affected component, consequence, and smallest corrective action. A simpler
+      implementation is not authority to change an approved framework or boundary.
+      If the source was not read, ask the agent to read it before that decision.
+      Stay silent when the work follows the documented architecture. Do not review
+      unrelated code, demand an extra artifact, or replace the independent Orca review.
 
   - name: Security
     enabled: false
     reviewMode: turn
     reviewInterval: 5
-    model: omniroute/teck-advisor:medium
+    model: litellm/gpt-6.2-sol:medium
     tools: [read, grep, glob]
     instructions: |
       Review changed authentication, authorization, tenant isolation, untrusted input,
@@ -68,7 +74,7 @@ advisors:
     enabled: false
     reviewMode: agent-end
     reviewInterval: 1
-    model: omniroute/teck-advisor:high
+    model: litellm/gpt-6.2-sol:high
     tools: [read, grep, glob]
     instructions: |
       Diagnose an observed failing test, build error, or reproduced regression in the
@@ -79,7 +85,7 @@ advisors:
   - name: Final reviewer
     enabled: false
     reviewMode: agent-end
-    model: omniroute/teck-advisor:high
+    model: litellm/gpt-6.2-sol:high
     reviewInterval: 3
     tools: [read, grep, glob]
     instructions: |

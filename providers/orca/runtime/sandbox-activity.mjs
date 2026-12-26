@@ -35,7 +35,8 @@ console.log(JSON.stringify({truncated:result.truncated===true,issueLookupIncompl
  id:w.worktreeId,title:w.displayName||w.branch,issue:issue(w.linkedIssue),agents:(w.agents??[]).map(a=>({
   id:a.paneKey,title:a.displayName||a.conversationName||a.agentType,agent:a.agentType,state:a.state,
   updatedAt:a.updatedAt,tool:a.toolName,issue:assignments.get(a.paneKey)||null,
-  stateStartedAt:a.stateStartedAt,live:a.hasLivePty===true,observation:a.subagentObservation,
+  stateStartedAt:a.stateStartedAt,live:a.hasLivePty===true||(a.structuredHostOwned===true&&a.subagentObservation==='live'),
+  observation:a.subagentObservation,
   subagents:(a.subagents??[]).map(s=>({id:s.id,title:s.description||s.id,agent:s.agentType,state:s.state,startedAt:s.startedAt}))
  }))}))}));
 `;

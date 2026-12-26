@@ -159,10 +159,8 @@ export function runtimeEnvironment(identity = {}) {
     HOME: '/home/agent',
     ORCA_USER_DATA_PATH: '/home/agent/.local/share/teck-orca/orca',
     PATH: '/usr/local/bin:/opt/paseo-omp/bin:/home/agent/.local/bin:/usr/local/share/npm-global/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin',
-    OMNIROUTE_API_KEY: 'proxy-managed', MCPHUB_API_KEY: 'proxy-managed',
+    LITELLM_API_KEY: 'proxy-managed', MCPHUB_API_KEY: 'proxy-managed',
     HINDSIGHT_API_KEY: 'proxy-managed', HINDSIGHT_API_TOKEN: 'proxy-managed',
-    OMNIROUTE_BASE_URL: 'https://omniroute.tecklab.dk/v1',
-    OMNIROUTE_MODEL: 'teck-orchestrator', OMNIROUTE_RESEARCH_ENABLED: '1',
     MNEMOPI_DATA_DIR: '/home/agent/.local/share/teck-orca/memory',
     OMP_SKIP_SETUP: '1', ONNXRUNTIME_NODE_INSTALL: 'skip',
     AGENT_BROWSER_EXECUTABLE_PATH: '/usr/local/bin/chromium',
@@ -336,7 +334,7 @@ export function createLifecycle({ env = process.env, run = command, assetRoot = 
         creating = true;
         const environment = Object.entries(runtimeEnvironment({ projectId, featureId, sandboxName: name })).flatMap(([key, value]) => ['--env', `${key}=${value}`]);
         run('sbx', ['create', '--no-progress', '--name', name, '--cpus', String(cpus), '--memory', memory, '--skills', 'off', '--publish', `127.0.0.1:${publishedHostPort}:6768/tcp4`, ...environment,
-          join(assetRoot, 'runtime', 'kits', 'workload'), '--kit', join(assetRoot, 'runtime', 'kits', 'omniroute'), '--kit', join(assetRoot, 'runtime', 'kits', 'mcphub'), '--kit', join(assetRoot, 'runtime', 'kits', 'orcad')], { progress: true });
+          join(assetRoot, 'runtime', 'kits', 'workload'), '--kit', join(assetRoot, 'runtime', 'kits', 'litellm'), '--kit', join(assetRoot, 'runtime', 'kits', 'mcphub'), '--kit', join(assetRoot, 'runtime', 'kits', 'orcad')], { progress: true });
       }
       acquireLease();
       prepare(name, projectId, featureId);

@@ -14,7 +14,7 @@ function fixture(result = { content: [{ type: 'text', text: JSON.stringify({ mar
       headers: { 'Content-Type': 'application/json', 'Mcp-Session-Id': 'firecrawl-probe' },
     });
   };
-  return { requests, options: { fetch, environment: { MCPHUB_API_KEY: 'proxy-managed', OMNIROUTE_API_KEY: 'model-only' } } };
+  return { requests, options: { fetch, environment: { MCPHUB_API_KEY: 'proxy-managed', LITELLM_API_KEY: 'model-only' } } };
 }
 
 test('URL reads use self-hosted Firecrawl through MCPHub, preserve Markdown and close the session', async () => {
@@ -48,7 +48,7 @@ test('Firecrawl tool errors and empty results fail without a paid-service fallba
 
 test('missing MCPHub auth never borrows the model credential', async () => {
   const f = fixture();
-  f.options.environment = { OMNIROUTE_API_KEY: 'model-only' };
+  f.options.environment = { LITELLM_API_KEY: 'model-only' };
   await assert.rejects(fetchThroughMCPHub('https://example.com', f.options), /MCPHUB_API_KEY/);
   assert.equal(f.requests.length, 0);
 });

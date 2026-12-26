@@ -37,7 +37,7 @@ Edit common files under `shared/`. Edit provider-only files and full overrides u
 
 The Multica server deployment belongs in `Teck.Coolify/src/multica`. The [Multica provider](providers/multica/README.md) publishes a long-lived Docker Sandbox (`sbx`) kit and Linux worker images for the Coolify stack. Both use the shared development tools and upstream Multica daemon.
 
-The [OmniRoute compression profiles](docs/omniroute-compression.md) define named server-side combos and map each shared OMP model to the appropriate profile.
+Orca and Multica use the same LiteLLM model catalogue, local RTK and server-side Headroom. Orca uses its native SSH plugin, worktree orchestration and desktop browser. Multica provides its own daemon and managed Git credentials. The [OmniRoute compression profiles](docs/omniroute-compression.md) apply to the legacy routing used by Paseo.
 
 ## Published Docker Sandbox kits
 

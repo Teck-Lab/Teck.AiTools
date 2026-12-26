@@ -29,8 +29,12 @@ test('approved launcher runs through the host shell, preserves UTF-8 stdin and r
 
 test('the immutable runtime contains OMP and network policy with no bundled custom daemon', () => {
   const files = runtimeFiles();
+  assert.ok(!Object.keys(files).some(name => name.includes('__pycache__') || name.endsWith('.pyc')));
+  const image = 'omp/skills/unslop/references/refs/story-dashboard-frames.webp';
+  assert.deepEqual(files['assets/' + image], readFileSync(new URL('../../runtime/' + image, import.meta.url)));
   assert.match(files['assets/kits/workload/workload.yaml'].toString(), /\*\.quay\.io:443/);
-  assert.match(files['assets/kits/workload/workload.yaml'].toString(), /18\.18\.3/);
+  const { omp } = JSON.parse(readFileSync(new URL('../../runtime/versions.json', import.meta.url)));
+  assert.ok(files['assets/kits/workload/workload.yaml'].toString().includes('ompVersion:\n    default: "' + omp + '"'));
   assert.match(files['assets/kits/workload/workload.yaml'].toString(), /1\.4\.4/);
   assert.ok(!Object.keys(files).some(name => /orcad|entry\.mjs|job\.mjs|manage-daemon/.test(name)));
   assert.ok(!files['assets/kits/workload/context.md'].toString().includes('bundled Orca daemon'));

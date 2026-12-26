@@ -7,6 +7,7 @@ on:
       - providers/orca/kits/**
       - providers/orca/runtime/**
       - providers/orca/scripts/kit-source.mjs
+      - providers/orca/scripts/refresh-assets.mjs
       - providers/paseo/kits/**
       - providers/paseo/runtime/**
       - providers/paseo/scripts/kit-source.mjs
@@ -16,6 +17,7 @@ on:
       - shared/kits/**
       - shared/runtime/**
       - tools/materialize.mjs
+      - tools/orca-inputs.mjs
   workflow_dispatch:
     inputs:
       provider:
@@ -114,6 +116,9 @@ jobs:
             node providers/multica/scripts/kit-source.mjs --out "$RUNNER_TEMP/kits"
           else
             node tools/materialize.mjs "$PROVIDER"
+            if [[ "$PROVIDER" == orca ]]; then
+              node build/orca/scripts/refresh-assets.mjs
+            fi
             node "build/$PROVIDER/scripts/kit-source.mjs" --out "$RUNNER_TEMP/kits"
           fi
           echo "context=$RUNNER_TEMP/kits/$COMPONENT" >> "$GITHUB_OUTPUT"

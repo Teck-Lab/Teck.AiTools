@@ -13,9 +13,13 @@ OMP is installed as `omp`, with the shared Teck model roles, GitHub MCP policy,
 TDD and review guidance. Use the GitHub MCP for remote writes. Credentials are
 proxy-managed by Docker Sandboxes; never print, copy or persist real values.
 
-Use agent-browser and the installed Chromium for sandbox browser automation.
-Keep TLS validation enabled and use a separate browser session per task. Node,
-Bun, .NET, Git/LFS, Docker Engine/Compose, kind 0.33.0, kubectl 1.35.8,
+Use Orca Desktop for interactive previews in the assigned SSH worktree. Read
+skill://orca-cli/references/browser.md. Open a local preview with the Orca
+browser_preview action. Keep the page ID and use the native Orca CLI for
+UI interaction. Keep Playwright for repeatable tests and agent-browser for
+separate headless checks. Keep TLS validation enabled.
+ Node,
+Bun, .NET, Git/LFS, Docker Engine/Compose, kind 0.33.0, kubectl 1.37.1,
 development tools and language servers
 are available. Docker Engine runs project/test containers; Docker Sandboxes
 manages this VM and its SSH transport.

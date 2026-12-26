@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 const digestPattern = /^sha256:[a-f0-9]{64}$/;
 const versionPattern = /^[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?$/;
-const components = ['base', 'omp', 'devtools', 'browser', 'kubernetes', 'workflow', 'office', 'omniroute', 'mcphub'];
+const components = ['base', 'omp', 'devtools', 'browser', 'kubernetes', 'workflow', 'office', 'litellm', 'mcphub'];
 const registry = 'ghcr.io/teck-lab/teck-orca';
 
 // This lock is release output, not a mutable tag lookup. The approved plugin
@@ -40,7 +40,7 @@ export function selectKitRelease(assetRoot, { sourceDevelopment = false } = {}) 
   // to a large local build or a mutable registry tag.
   if (sourceDevelopment && existsSync(join(assetRoot, 'assets/kits/workload/workload.yaml'))) {
     return { kind: 'source-development', args: [join(assetRoot, 'assets/kits/workload'),
-      '--kit', join(assetRoot, 'assets/kits/omniroute'), '--kit', join(assetRoot, 'assets/kits/mcphub')] };
+      '--kit', join(assetRoot, 'assets/kits/litellm'), '--kit', join(assetRoot, 'assets/kits/mcphub')] };
   }
   throw Error('This plugin has no published sandbox kit release. Install a released Teck plugin; no sandbox was created.');
 }

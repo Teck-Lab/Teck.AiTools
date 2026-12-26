@@ -46,7 +46,7 @@ export async function provisionProject({ projectId, displayName, cloneUrl, repoP
         creating = true;
         const environment = Object.entries(runtimeEnvironment({ projectId, sandboxName: name, displayName })).flatMap(([key, value]) => ['--env', `${key}=${value}`]);
         run('sbx', ['create', '--no-progress', '--name', name, '--cpus', String(cpus), '--memory', memory, '--skills', 'off', ...environment,
-          join(assetRoot, 'runtime/kits/workload'), '--kit', join(assetRoot, 'runtime/kits/omniroute'),
+          join(assetRoot, 'runtime/kits/workload'), '--kit', join(assetRoot, 'runtime/kits/litellm'),
           '--kit', join(assetRoot, 'runtime/kits/mcphub'), '--kit', join(assetRoot, 'runtime/kits/orcad')], { progress: true });
         const inventory = JSON.parse(run('sbx', ['ls', '--json']));
         state.sandboxId = inventory.find(row => row.name === name)?.id;
