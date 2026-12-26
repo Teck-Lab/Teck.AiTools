@@ -8,6 +8,12 @@ import { createPlanningScope } from './lib/github-plan-scope.mjs';
 import { issueWorktree, executionKey, projectTargets } from './lib/issue-worktree.mjs';
 
 const execute = promisify(execFile);
+function explicitLimit(value) {
+  if (value == null || value === '') return undefined;
+  if (!/^[1-9]\d*$/.test(value) || !Number.isSafeInteger(Number(value)))
+    throw Error('A configured Orca goal token limit must be a positive integer.');
+  return Number(value);
+}
 // OMP rebinds the extension per native agent in the same process. Only actual
 // child turns can record delegation; copied prompts/tool receipts cannot.
 const nativeFamilies = new Map();
@@ -18,11 +24,12 @@ Never inspect source, implement, integrate code, run tests or publish code as co
 Workers are not coordinators: implement only their assigned scope using their role's allowed tools.
 Use orca_dispatch(role=planner,issue=<authorized parent issue URL>) to delegate canonical GitHub planning writes on the existing slow model role. One plan writer at a time: the coordinator pauses its plan edits while the planner owns the assignment. Planners create/reuse children, record acceptance/test expectations and real dependencies, and return exact issue IDs and read-back evidence. Researchers and native technical-planner research helpers remain read-only. The coordinator checks the returned graph before dispatching execution.
 If an executor finds a missed blocker, diagnose the failing layer and report evidence, the affected acceptance criterion, prerequisite/decision and proposed next action. Keep its goal incomplete. The coordinator sends only the affected question to planner/researcher, revises real dependency edges and runs ready prerequisite work while unrelated work continues. Resume the existing assignment when viable; do not rebuild the whole plan or turn every failed command into an issue.
-All roles may use native OMP task/wait subagents as needed for their assignment. Unrestricted eval is an executor capability; read-only and coordinator roles use native task plus agent:// messages instead.
+For runtime-only requests (start Aspire, check services, verify local sign-ins or preview an app), use orca_dispatch(role=operator,worktree=current) in the project sandbox. Keep the existing checkout and check for a healthy running instance before launching. No implementation worker, code edits, GitHub issues or publication. Operators use Bash directly after the assigned goal is active. If a code change becomes necessary, report it separately.
+Implementation and review roles may use native OMP task/wait subagents. Unrestricted eval is executor-only.
 An Orca executor is the assignment owner: after creating its exact native goal, delegate implementation using task. Use implementation-worker (DeepSeek Max) by default, implementer (Sol High) for complex changes and senior-implementer (Astra High) for exceptional complexity. Start OMP in the verified Git root. Give each writing helper isolated: true, the starting HEAD and disjoint files. The parent inspects and integrates the patches. Report an isolation failure without falling back to shared writes. For a small change use one focused helper; for independent work use a bounded parallel wave with file ownership and dependencies. The parent integrates, verifies acceptance/TDD evidence and handles Orca messages. Do not create a ceremonial helper or duplicate its implementation.
 Use native wait and agent:// reads/messages to follow actual progress. A task receipt is not proof of execution. Helpers may delegate further within their inherited role boundaries; they do not recursively need another implementation-worker.
 An Orca reviewer leads one final review. For code/deployment changes, start correctness-reviewer and security-auditor native helpers in parallel on the same stable snapshot, then independently validate/deduplicate their findings and issue one verdict. A documentation-only review may use one correctness helper and record why a security pass is inapplicable. All review helpers stay read-only; never run duplicate full reviews just to count agents.
-Assign canonical execution issues/sub-issues to Orca executors with bounded goals. Every role may use native helpers for its scoped work; helpers do not replace the tracked primary executor.
+Assign canonical implementation issues to Orca executors with bounded goals. Native helpers report to their assigned parent.
 For work across project sandboxes, the coordinator uses orca(action=project_targets) and orca_dispatch with target_environment and target_project from the selected paired server. Keep one Run, one checkout per project and task, and separate review and publication per repository. If a target is missing or ambiguous, stop that part and report it. Workers request cross-project work from their coordinator. Native helpers stay in their own sandbox. Track remote workers by Dispatch ID only.
 Use one executor child worktree per canonical issue (or stable workspace_key without GitHub) within the feature. Follow-ups, repairs, verification and retries reuse it; changing the title or Run does not justify a new checkout. The adapter resolves existing issue ownership before launch, reclaims a settled current-Run terminal or starts a new terminal in the same verified idle child after release. Active, uncertain or ambiguous ownership blocks another executor instead of creating a replacement. Legacy duplicates require an explicit child choice after reconciliation. Separate parallel lanes require a stable parallel_key and parallel_reason describing file ownership and dependencies; prefer native helpers for smaller parallel work. Reuse the same integration issue/key across integration and review-fix rounds. Never edit the coordinator feature checkout.
 Give each dispatch a concise title describing its work. The adapter adds issue/role labels and a readable unique child name automatically, then labels only the verified worker pane. A naming warning never authorizes launching a replacement worker.
@@ -31,7 +38,7 @@ Use native wait and agent:// reads/messages for helper results and follow-ups. S
 Use existing OMP roles; never invent model aliases.
 Use a native OMP goal for the authorized delivery scope, matching the GitHub milestone when supplied.
 Use native todo phases for your next coordination actions; Orca owns parallel worker state.
-Create the native goal with goal(op=create) before dispatch. Workers also create their assigned goal before work.
+Create the native goal with goal(op=create) in its own turn and wait for confirmation before dispatch or work. Never supply token_budget. Only explicit session or assigned limits apply. Keep collecting existing results even when a goal is paused or budget-limited.
 Keep issues and tests together; do not manufacture sub-issues merely to delegate.
 Workers follow skill://orca-workers and their live Task/Dispatch. Research is conditional.
 One final independent review per deliverable/PR by default; correction rounds review the changed delta.
@@ -87,11 +94,13 @@ export default function activate(pi, dependencies = {}) {
   const requireParent = ctx => { if (isNative(ctx)) throw Error('Orca lifecycle tools belong to the owning session; return native helper results to the parent.'); };
   const z = pi.zod;
   const environment = dependencies.environment ?? process.env;
+  const invalidRequests = new Map();
   const officeContext = () => pi.getAllTools().some(t => isOfficeTool(t.name)) ? [officeInstructions] : [];
   const reply = data => ({ content: [{ type: 'text', text: JSON.stringify(data) }], details: data,
     ...(data?.ok === false ? { isError: true } : {}) });
   const entries = ctx => ctx.sessionManager.getBranch?.() ?? ctx.sessionManager.getEntries?.() ?? [];
   function restore(ctx) {
+    invalidRequests.clear();
     const branch = entries(ctx);
     const saved = branch.filter(e => e.type === 'custom' && e.customType === 'teck-orca-contract').at(-1)?.data;
     launchRole = saved?.launchRole ?? resolveRole(ctx.model, ctx.models);
@@ -193,12 +202,13 @@ export default function activate(pi, dependencies = {}) {
   async function tools(ctx) {
     const available = pi.getAllTools().map(t => t.name);
     const active = baselineTools ??= pi.getActiveTools();
-    // Every role retains native task/wait and agent:// messaging. Arbitrary
-    // eval is exposed only to an editing executor.
+    // Keep result collection available to every role. Operators do their own work.
     const names = [...new Set([...active.filter(n => permittedTool(role, n, {})), 'read', 'goal', 'todo', 'orca',
       ...(permittedTool(role,'git_inspect',{})?['git_inspect']:[]),
       ...(role === 'coordinator' ? ['orca_dispatch'] : [])])];
-    for (const name of ['task', 'wait', 'write', ...(role==='executor'?['eval']:[])]) if (available.includes(name)) names.push(name);
+    for (const name of ['task', 'wait', 'write', ...(role==='executor'?['eval']:[])]) {
+      if (available.includes(name) && (name !== 'task' || role !== 'operator')) names.push(name);
+    }
     for (const name of available.filter(isOfficeTool)) names.push(name);
     if(['planner','researcher','reviewer','publisher'].includes(role)&&available.includes('lsp'))names.push('lsp');
     // Argument-sensitive tools stay visible; tool_call is the authoritative boundary.
@@ -342,12 +352,17 @@ export default function activate(pi, dependencies = {}) {
     if (role !== 'coordinator' && !currentAssignment && !['orca', 'read'].includes(name))
       return { block: true, reason: 'This worker needs an Orca assignment and live Task/Dispatch before starting a native goal or implementation.' };
     let revision;
-    if (name === 'goal' && input.op === 'create' && currentAssignment) {
-      // Native pre-execution argument revision prevents scope/budget guessing
-      // loops while still creating a genuine OMP goal with its own runtime.
-      revision = { ...input, objective: currentAssignment.objective };
-      if (currentAssignment.token_budget === undefined) delete revision.token_budget;
-      else revision.token_budget = currentAssignment.token_budget;
+    if (name === 'goal' && (Object.hasOwn(input,'token_budget') ||
+        input.op === 'create' && (currentAssignment || environment.TECK_ORCA_GOAL_TOKEN_BUDGET))) {
+      // Strict tool schemas can populate optional fields even for get/resume.
+      // Models cannot choose a spending cap or change an existing one.
+      revision = { ...input };
+      delete revision.token_budget;
+      if (input.op === 'create') {
+        if (currentAssignment) revision.objective = currentAssignment.objective;
+        const limit = explicitLimit(currentAssignment ? currentAssignment.token_budget : environment.TECK_ORCA_GOAL_TOKEN_BUDGET);
+        if (limit) revision.token_budget = limit;
+      }
     }
     if (name === 'orca') {
       if (input.action === 'browser_preview' && role !== 'coordinator' && !authority)
@@ -361,7 +376,7 @@ export default function activate(pi, dependencies = {}) {
     }
     if (role !== 'coordinator' && name === 'goal' && ['complete', 'drop', 'resume'].includes(input.op) && !matchingGoal())
       return { block: true, reason: 'This native goal is not bound to the current Dispatch; preserve it and report the mismatch. Do not complete or discard unrelated goals.' };
-    if (!['goal', 'todo', 'read', 'orca', 'ask'].includes(name) &&
+    if (!['goal', 'todo', 'read', 'orca', 'ask', 'wait'].includes(name) &&
         (goal?.status !== 'active' || role !== 'coordinator' && !matchingGoal()))
       return { block: true, reason: 'Create/resume the native goal before work. A completed, paused or budget-limited goal does not authorize further work.' };
     if(role==='executor'&&!delegatedImplementation()&&(implementationTool(name,input)||name==='goal'&&input.op==='complete'))
@@ -408,7 +423,7 @@ export default function activate(pi, dependencies = {}) {
       objective: z.string().optional(), id: z.string().optional(), run: z.string().optional(),
       dispatch_id: z.string().optional(), task_id: z.string().optional(), from: z.string().optional(), to: z.string().optional(),
       subject: z.string().optional(), body: z.string().optional(), type: z.enum(messageTypes.filter(type => type !== 'worker_done')).optional(),
-      outcome: z.enum(['succeeded', 'failed']).optional(), phase: z.string().optional(),
+      outcome: z.enum(['succeeded', 'failed']).optional().describe('Only for action=report. Omit for ordinary messages.'), phase: z.string().optional(),
       types: z.string().optional(), ack: z.string().optional(), resume: z.string().optional(), timeout_ms: z.number().optional(), limit: z.number().optional(),
       url: z.string().optional(), focus: z.boolean().optional(), worktree: z.string().optional(), issue: z.string().optional(), reference: z.string().optional() }),
     async execute(_id, input, signal, _update, ctx) {
@@ -422,7 +437,17 @@ export default function activate(pi, dependencies = {}) {
         save();
         return reply(await flushReport(signal));
       }
-      const result=await run(coordinationAction(withAuthority(input), role), signal);
+      const args=coordinationAction(withAuthority(input), role);
+      // A rejected argument will fail identically. Do not retry the same CLI
+      // request while polling other tools, or retain message bodies as keys.
+      const key=createHash('sha256').update(JSON.stringify(args)).digest('hex');
+      if (invalidRequests.has(key)) return reply({ok:false,error:{code:'invalid_argument',
+        message:'Already rejected. Correct the arguments before retrying. '+invalidRequests.get(key)}});
+      const result=await run(args, signal);
+      if (result?.ok===false && result.error?.code==='invalid_argument') {
+        if (invalidRequests.size >= 32) invalidRequests.delete(invalidRequests.keys().next().value);
+        invalidRequests.set(key,result.error.message ?? '');
+      }
       if (input.action === 'project_targets') return reply(await projectTargets(result,run,signal));
       const runId=result?.run?.id??result?.runId??result?.id??(input.action==='run_use'?input.id:undefined);
       if(role==='coordinator'&&['run_create','run_use'].includes(input.action)&&result?.ok!==false){
@@ -469,22 +494,25 @@ export default function activate(pi, dependencies = {}) {
     return { ...result, naming };
   }
   pi.registerTool({ name: 'orca_dispatch', label: 'Dispatch Orca goal', approval: 'write', strict: true,
-    description: 'Assign an acceptance-bounded goal. Executors reuse one child per issue/task in this feature, including follow-ups after terminal release. Active or uncertain ownership blocks duplication. Explicit parallel lanes need file ownership and dependency reasons.',
-    parameters: z.object({ role: z.enum(['executor', 'planner', 'researcher', 'reviewer', 'publisher']), objective: z.string().describe('Observable deliverable only. Keep lifecycle/reporting instructions in constraints, not the native goal objective.'),
+    description: 'For runtime-only work use operator in the current workspace. For implementation use executor with a stable task key. Active or uncertain ownership blocks duplicate checkout creation.',
+    parameters: z.object({ role: z.enum(Object.keys(workerRoles)), objective: z.string().describe('Observable deliverable only. Keep lifecycle/reporting instructions in constraints, not the native goal objective.'),
       issue: z.string().optional(), acceptance: z.array(z.string()).min(1), constraints: z.string(),
       target_environment: z.string().optional().describe('Paired server ID from orca(action=project_targets). Omit both target fields for local work.'),
       target_project: z.string().optional().describe('Exact projectId on that server. Use the same target and issue or workspace_key on follow-ups.'),
-      worktree: z.string().optional().describe('Issue executors automatically reuse their child, even when new-child is requested. Exact id selects a legacy child for adoption; terminal is optional after release. Other roles require an explicit snapshot checkout.'),
+      worktree: z.string().optional().describe('Use current for local operators. Executors automatically reuse their issue child. Use an exact checkout ID for review and publication.'),
       workspace_key: z.string().optional().describe('Stable task identifier when no GitHub issue exists. Reuse it across retries and follow-ups.'),
       parallel_key: z.string().optional().describe('Stable lane name only for deliberately planned independent parallel implementation, never a retry counter.'),
       parallel_reason: z.string().optional().describe('Why a separate parallel checkout is needed; name file ownership boundaries and dependencies.'),
       title: z.string().optional().describe('Short description for the GUI, e.g. Verify Billing finalize. Issue number and role are added automatically.'),
       name: z.string().optional().describe('Optional readable slug for a new child worktree; defaults to issue, role and task title with a unique suffix.'), run: z.string().optional(), deps: z.array(z.string()).optional(),
-      token_budget: z.number().int().positive().optional(),
       terminal: z.string().optional(), retry_request: z.string().optional() }),
     async execute(_id, input, signal, _update, ctx) {
       requireParent(ctx);
       if (role !== 'coordinator' || goal?.status !== 'active') throw Error('An active coordinator goal is required');
+      input = {...input};
+      delete input.token_budget;
+      const limit = explicitLimit(environment.TECK_ORCA_WORKER_TOKEN_BUDGET);
+      if (limit) input.token_budget = limit;
       if (dependencies.remoteModels && !input.target_environment)
         throw Error('Desktop coordinator requires target_environment and target_project from project_targets.');
       let placement = dispatchPlacement(input), routing;

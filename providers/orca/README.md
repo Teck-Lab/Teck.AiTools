@@ -38,6 +38,20 @@ Test the App separately with a read-only repository lookup. Avoid adding global
 personal credentials. Claude login and a repository setup script are optional
 for this OMP smoke test.
 
+### Run a local stack
+
+Ask OMP in the sandbox to start Aspire and report the live URLs. The coordinator
+assigns one runtime operator on the task model in the current workspace. The
+operator checks for a running stack and handles startup and verification directly.
+It can run Bash, so the no-edit instruction relies on agent compliance.
+Implementation still requires the regular executor.
+
+Goal mode stays enabled. For explicit per-session token caps set
+`TECK_ORCA_GOAL_TOKEN_BUDGET` for the coordinator and/or
+`TECK_ORCA_WORKER_TOKEN_BUDGET` for each new worker before starting the
+coordinator. Both are optional positive integers. Omit them to leave new goals
+uncapped by this extension. Existing goals and assignments retain their limits.
+
 ### Coordinate across project sandboxes
 
 Create one workspace in each project first. In a **local Orca Desktop workspace**
@@ -258,7 +272,7 @@ sessions alone do not require sub-issues. See the canonical
 [issue decision rule](runtime/omp/skills/github-execution-planning/references/issue-structure.md).
 
 The lead coordinates planning and acceptance. Native OMP task/wait helpers are
-available to every role; use Orca task-role workers for independently owned visible
+available to delivery roles. Use Orca task-role workers for independently owned visible
 checkouts. Each executor starts a real `implementation-worker` turn before
 implementation: one focused helper for a small change, or a parallel wave with
 disjoint file ownership for independent parts. Helpers perform RED/implementation/
@@ -304,7 +318,7 @@ Dispatch rather than repeating coordinator planning. Full official Orca guides
 remain bundled; placement/recovery references, label catalogs and PR-stack
 mechanics load only when needed.
 
-The existing OMP modelRoles mappings remain in place. The default/plan session coordinates planning and acceptance. It can delegate canonical issue/sub-issue/dependency writing to a verified Orca planner on the existing slow role, then check returned IDs and records before dispatch. Researchers remain read-only; one writer owns the plan at a time. Every role can use native OMP task/wait helpers as needed, including planners, researchers, executors and reviewers. Unrestricted eval is executor-only; it does not provide a read-only delegation boundary. Canonical execution issues/sub-issues use tracked Orca executors with bounded goals; their native helpers support that owner. Native helpers use OMP's own lifecycle and return to their parent; the parent owns scope, evidence and final acceptance. The coordinator's native goal matches the authorized milestone/delivery scope, while each Orca worker owns its bounded goal. Apply the same planning/dependency-wave pattern within sub-issues, creating durable sub-sub-issues only when independently trackable work warrants them. Explicit independent reviews replace periodic WATCHDOG loops. See [goals and milestones](runtime/omp/skills/orca-feature-workflow/references/goals-and-milestones.md). The sandbox bundles `orca` and `orca-ide`, routed to Orca's managed guest runtime and user-data directory.
+The existing OMP modelRoles mappings remain in place. The default/plan session coordinates planning and acceptance. It can delegate canonical issue/sub-issue/dependency writing to a verified Orca planner on the existing slow role, then check returned IDs and records before dispatch. Researchers remain read-only; one writer owns the plan at a time. Delivery roles can use native OMP task/wait helpers as needed, including planners, researchers, executors and reviewers. Unrestricted eval is executor-only; it does not provide a read-only delegation boundary. Canonical execution issues/sub-issues use tracked Orca executors with bounded goals; their native helpers support that owner. Native helpers use OMP's own lifecycle and return to their parent; the parent owns scope, evidence and final acceptance. The coordinator's native goal matches the authorized milestone/delivery scope, while each Orca worker owns its bounded goal. Apply the same planning/dependency-wave pattern within sub-issues, creating durable sub-sub-issues only when independently trackable work warrants them. Explicit independent reviews replace periodic WATCHDOG loops. See [goals and milestones](runtime/omp/skills/orca-feature-workflow/references/goals-and-milestones.md). The sandbox bundles `orca` and `orca-ide`, routed to Orca's managed guest runtime and user-data directory.
 
 After accepting a settled worker report, the coordinator releases that worker's owned terminal through Orca, preserving its child worktree and archived output. Immediate follow-up work can reuse the terminal; keeping it alive otherwise requires an explicit user request. Keeping worktrees or forbidding workspace deletion does not request terminal retention. This policy is in Teck's shared OMP rules and its own workflow skills; the official Orca skill snapshots remain unchanged. Existing sandboxes retain their installed workflow until updated. After current work finishes, close OMP sessions and use Teck sandbox ? Updates ? Update for the project, then reopen OMP. Session history and project files are preserved; the reconnect command alone does not update workflow rules.
 
@@ -417,7 +431,7 @@ Existing OMP model roles are retained. The coordinator owns the authorized
 GitHub milestone/delivery goal, canonical issue plan and final acceptance. Orca
 Tasks/Dispatches provide visible workers with independent sessions/checkouts.
 Canonical execution issues/sub-issues retain tracked Orca executors with bounded
-goals. Every role may also use native OMP task/eval helpers: planner, researcher,
+goals. Native OMP task/wait helpers are available to the planner, researcher,
 executor, reviewer and coordinator. OMP owns those helpers' lifecycle; their
 parent owns scope, evidence and acceptance. Native helpers do not each need an
 Orca Dispatch or GitHub issue.

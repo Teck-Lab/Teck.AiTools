@@ -5,7 +5,7 @@ import { homedir } from 'node:os';
 import { join, relative, isAbsolute } from 'node:path';
 import { isOfficeTool } from './office-tools.mjs';
 export { isOfficeTool } from './office-tools.mjs';
-export const workerRoles = { executor: 'task', planner: 'slow', researcher: 'slow', reviewer: 'advisor', publisher: 'task' };
+export const workerRoles = { executor: 'task', operator: 'task', planner: 'slow', researcher: 'slow', reviewer: 'advisor', publisher: 'task' };
 const same = (a, b) => a && b && a.provider === b.provider && a.id === b.id;
 export function resolveRole(model, models, assignedRole) {
   // --model overrides OMP's session default. A worker's default can therefore
@@ -62,9 +62,9 @@ export function permittedTool(role, name, input = {}) {
   if (isOfficeTool(name)) return true;
   // Knowledge capture is separate from repository editing/publication authority.
   if (['recall', 'retain', 'reflect', 'learn'].includes(name)) return true;
-  // Native OMP delegation is available to every role. The parent remains
-  // accountable for the helper's scope, permissions and returned evidence.
-  if (['task', 'wait'].includes(name)) return true;
+  // Operators handle runtime work directly. Every role can collect results.
+  if (name === 'wait') return true;
+  if (name === 'task') return role !== 'operator';
   // eval exposes arbitrary Bun/JS and can bypass read-only/coordinator tool
   // restrictions. Native task/wait still provide delegation for every role.
   if (name === 'eval') return role === 'executor';
@@ -72,7 +72,8 @@ export function permittedTool(role, name, input = {}) {
   if (name === 'ask') return role === 'coordinator';
   if (['goal', 'todo', 'orca', 'orca_dispatch'].includes(name)) return name !== 'orca_dispatch' || role === 'coordinator';
   if (name === 'read') {
-    if (['executor', 'planner', 'reviewer', 'researcher', 'publisher'].includes(role)) return true;
+    if (['executor', 'operator', 'planner', 'reviewer', 'researcher', 'publisher'].includes(role)) return true;
+    if (role === 'coordinator' && /^(?:proc|agent):\/\/(?:[A-Za-z0-9_-]+)?$/.test(input.path ?? '')) return true;
     const path = input.path ?? '';
     if (path.includes('..')) return false;
     if (/^skill:\/\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_./-]+)?$/.test(path)) return true;
@@ -103,6 +104,7 @@ export function permittedTool(role, name, input = {}) {
     if (reading.has(tool)) return role !== 'coordinator';
     return role === 'publisher' && publishing.has(tool);
   }
+  if (role === 'operator') return ['bash', 'grep', 'glob', 'find'].includes(name);
   if (role === 'executor') return ['edit', 'write', 'bash', 'grep', 'glob', 'find', 'lsp', 'ast_edit', 'ast_grep', 'debug', 'web_search'].includes(name);
   if (['planner', 'researcher', 'reviewer', 'publisher'].includes(role)) return ['grep', 'glob', 'find', 'ast_grep', 'web_search'].includes(name);
   return false; // Includes xd://, native github and arbitrary MCP bridges.
@@ -156,7 +158,7 @@ export function coordinationAction(input, role) {
   switch (input.action) {
     case 'guide': args = ['skills', 'get', input.topic ?? 'orchestration']; if (input.reference) args.push('--reference', input.reference); break;
     case 'browser_preview': {
-      if (!['coordinator', 'executor'].includes(role)) throw Error('Only the coordinator or executor opens previews');
+      if (!['coordinator', 'executor', 'operator'].includes(role)) throw Error('Only the coordinator or executor or runtime operator opens previews');
       const url = new URL(required('url'));
       if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password ||
           !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname))
@@ -181,11 +183,13 @@ export function coordinationAction(input, role) {
       break;
     case 'reply': args = ['orchestration', 'reply', '--id', required('id'), '--body', required('body')]; break;
     case 'message': case 'report':
+      if (input.action === 'message' && input.type === 'worker_done') throw Error('Use report for worker_done.');
       args = ['orchestration', 'send', '--type', input.action === 'report' ? 'worker_done' : input.type ?? 'status',
         '--subject', required('subject'), '--body', required('body')];
-      for (const [key, flag] of [['to', '--to'], ['from', '--from'], ['task_id', '--task-id'], ['dispatch_id', '--dispatch-id'], ['phase', '--phase'], ['outcome', '--outcome']])
+      for (const [key, flag] of [['to', '--to'], ['from', '--from'], ['task_id', '--task-id'], ['dispatch_id', '--dispatch-id'], ['phase', '--phase']])
         if (input[key]) args.push(flag, input[key]);
       if (input.action === 'report' && !['succeeded', 'failed'].includes(input.outcome)) throw Error('A report requires succeeded or failed outcome');
+      if (input.action === 'report') args.push('--outcome', input.outcome);
       break;
     case 'ask': args = ['orchestration', 'ask', '--from', required('from'),
       ...(input.resume ? ['--resume', input.resume] : ['--question', required('body')]), '--timeout-ms', '60000']; break;
@@ -207,7 +211,7 @@ const genericWorkerName = value => /^(?:worker[-_ ])?task[-_ ][a-z0-9]+$/i.test(
 export function dispatchLabels(input, suffix) {
   const clean = value => typeof value === 'string' ? value.split(/[\r\n\u2028\u2029]/)[0].replace(/[\p{Cc}\p{Cf}]/gu, ' ').replace(/\s+/gu, ' ').trim() : '';
   const slug = value => clean(value).normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-  const role = { executor: 'Executor', planner: 'Planner', researcher: 'Researcher', reviewer: 'Reviewer', publisher: 'Publisher' }[input.role] ?? 'Worker';
+  const role = { executor: 'Executor', operator: 'Operator', planner: 'Planner', researcher: 'Researcher', reviewer: 'Reviewer', publisher: 'Publisher' }[input.role] ?? 'Worker';
   const issue = /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/issues\/([1-9]\d{0,19})$/.exec(input.issue ?? '')?.[1];
   let scope = clean(input.title) || clean(input.objective);
   if (!scope || genericWorkerName(scope)) scope = 'Assigned work';
@@ -247,6 +251,11 @@ export function dispatchPlacement(input) {
     if (worktree !== 'new-child' && !/^id:.+/.test(worktree)) throw Error('Use new-child or the owned remote checkout ID.');
     return {worktree, reuse:false};
   }
+  if (input.role === 'operator') {
+    if (input.terminal || input.worktree && input.worktree !== 'current')
+      throw Error('Run local operations in the current workspace without reusing a terminal.');
+    return {worktree:'current',reuse:false};
+  }
   const worktree = input.worktree ?? (input.role === 'executor' ? 'new-child' : undefined);
   if (typeof worktree !== 'string' || !worktree || worktree.trim() !== worktree || worktree.includes('\0'))
     throw Error('An exact worktree placement is required');
@@ -284,6 +293,11 @@ export function assignment(input) {
   if (!workerRoles[input.role] || !input.objective?.trim() || !input.acceptance?.length || input.acceptance.some(a => !a.trim())) throw Error('Worker role, objective and acceptance criteria are required');
   if (input.role === 'planner' && !/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/issues\/[1-9][0-9]*$/.test(input.issue ?? ''))
     throw Error('A planner requires its authorized parent GitHub issue URL');
+  if (input.role === 'operator') return `TECK_ORCA_ASSIGNMENT ${JSON.stringify(input)}\n\n` +
+    'Create your assigned native goal first and wait for confirmation before Bash. Handle runtime operations directly in this checkout. ' +
+    'Check for an existing healthy service before starting anything. Follow the repository launcher, report verified URLs promptly and keep secrets out of output. ' +
+    'No implementation helpers, source edits, issue creation or publication. Escalate actual code fixes to the coordinator. ' +
+    'Complete the goal with evidence, then send worker_done and idle. On terminal failure drop the goal and report failed.';
   return `TECK_ORCA_ASSIGNMENT ${JSON.stringify(input)}\n\n` +
     'Use the native OMP goal tool to create this assignment objective before work. Keep its acceptance criteria in native todos. ' +
     'Follow the live Orca Task/Dispatch preamble. Own this assignment; native OMP helpers use no separate Orca Dispatches. Do not create a competing PR. ' +
