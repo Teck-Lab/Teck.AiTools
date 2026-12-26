@@ -1,0 +1,103 @@
+{
+  "dotnet": {
+    "version": "11.0.101",
+    "sha512": {
+      "x64": "295c0ef8402bc44557afca3ec502aae5cff0fd3b0311e3aa617b15b04d5346bec039012c109fc27f116ab4db2b96f3af0846d72b38dfc5fd7d1aa2c0fc2d6c06",
+      "arm64": "cb8d2352cd729ecfdbf77df0f4fcd35304913bf4a6ad446c07a83b88190a51ec95a643372deca51e5d5ae24a7e539f347daefb7f8b3a20daf7c84d7d6847de7e"
+    }
+  },
+  "dotnet10": {
+    "version": "10.0.405",
+    "sha512": {
+      "x64": "04194d97c08e371b9a91fa0617ad23dc6b228d3f7c776201c01af1433d569f95f3f30c88c6617c3bbc70f54eb8b4c4333a8b02bdb3ec80fb684dce54e2a37da5",
+      "arm64": "edd11c67120c01ca567547f5eaf018fbff6dad7f3bf09b2528b81f4e52c99aec931be3a486552578b988937ef3fabf7a097e9d9fdc91473c79503ae3cee8d7bb"
+    }
+  },
+  "aspire": {
+    "version": "17.0.2",
+    "sha256": {
+      "x64": "ca97426d5fee28fa866e4a9f5d262edbc097fc0abcbcb67692764432d706ea81",
+      "arm64": "57fdc8b44270efdc6d262d5ab424da5f570477cbe1d4573699a8093d87d53687"
+    }
+  },
+  "npm": {
+    "typescript": "5.9.3",
+    "typescript-language-server": "4.4.1",
+    "next-devtools-mcp": "0.4.0",
+    "@biomejs/biome": "2.5.14",
+    "vscode-langservers-extracted": "4.10.0",
+    "@tailwindcss/language-server": "0.16.0",
+    "pyright": "1.1.414",
+    "bash-language-server": "5.8.0",
+    "yaml-language-server": "1.24.0",
+    "dockerfile-language-server-nodejs": "0.15.0"
+  },
+  "native": {
+    "kind": {
+      "version": "0.33.0",
+      "sha256": {
+        "x64": "aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d",
+        "arm64": "20022bee6cfcd5086cb7234d218e3454e6090022f2a8f55d1fa7fcf42c3867a2"
+      }
+    },
+    "kubectl": {
+      "version": "1.36.6",
+      "sha256": {
+        "x64": "29818b6729dc9262b692307470d0558d027725e738be5dd47c760261868a2634",
+        "arm64": "35507ef408c3d38849e5d3203e18f8e861db822aa664101a9ced0869edd06046"
+      }
+    },
+    "omnisharp": {
+      "version": "1.40.0",
+      "sha256": {
+        "x64": "a5c68aed11a4f51c1e815cfc6dbefe30d7f302297b826370e32403546b57da65",
+        "arm64": "e82abcb5fbf5b5b696ed6bfaa14d473668ea14866e549b082daf7f7cc396e061"
+      }
+    },
+    "marksman": {
+      "version": "2024-12-18",
+      "sha256": {
+        "x64": "b9cb666c643dfd9b699811fdfc445ed4c56be65c1d878c21d46847f0d7b0e475",
+        "arm64": "b8d6972a56f3f9b7bbbf7c77ef8998e3b66fa82fb03c01398e224144486c9e73"
+      }
+    },
+    "terraform": {
+      "version": "0.39.0",
+      "sha256": {
+        "x64": "7750edc736845fd8c04ff0fc6332423c12d8275b358668c8c17e8aedc43ef971",
+        "arm64": "62f32ea22cb78e5e5667ed638ad6e0fbde30ab59228d073c3c9bb249f89c7f5a"
+      }
+    },
+    "helm": {
+      "version": "0.5.4",
+      "sha256": {
+        "x64": "5d857ba25c461d3218bb98d9e98cb61bc948bfa92b124667d7e6ed695fe2da5f",
+        "arm64": "565d4a298d15e69a1bc7275a7fcf287d364668e53fdf09110d76aac5c820f78c"
+      }
+    },
+    "helmCli": {
+      "version": "4.1.4",
+      "sha256": {
+        "x64": "70b2c30a19da4db264dfd68c8a3664e05093a361cefd89572ffb36f8abfa3d09",
+        "arm64": "13d03672be289045d2ff00e4e345d61de1c6f21c1257a45955a30e8ae036d8f1"
+      }
+    }
+  },
+  "chrome": {
+    "version": "153.0.8010.36-1",
+    "sha256": "9bb44e33031c2f2857cf36b4343051a12f93058e4b781e3c76313df87f6c8d32"
+  },
+  "debug": {
+    "netcoredbg": {
+      "version": "3.2.0-1092",
+      "sha256": {
+        "x64": "080eb3b2d2152465f599d3b33d1ee6e747794e11cc0a3773ec689f5e5f2c5afa",
+        "arm64": "065ff49badec8a695dbea2de6ab6a330c774a191e426a217ab8cc05250627ccb"
+      }
+    },
+    "jsDebug": {
+      "version": "1.140.0",
+      "sha256": "27dab92937ec1ab35821ae955aac867544fe06a1b6307229049f2d789af10968"
+    }
+  }
+}

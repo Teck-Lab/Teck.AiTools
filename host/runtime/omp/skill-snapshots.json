@@ -1,0 +1,3129 @@
+{
+  "source": "Teck.Paseo import with Orca lifecycle skills",
+  "files": [
+    {
+      "name": "agent-office/SKILL.md",
+      "sha256": "bee58db8d609194b21e5e9ec9383579b4b9bc6e26081330df5b765d54ee3ae85"
+    },
+    {
+      "name": "aspire-deployment/references/aws.md",
+      "sha256": "7892c04f1b3b7cffcb070c9334dbfe294d346efcaabdc0bb5402d742f443b50e"
+    },
+    {
+      "name": "aspire-deployment/references/azure.md",
+      "sha256": "ad28d5d3a48084cad4ec403dd4f4a6b0a93998bfb73218f3624d0e5a69baf12c"
+    },
+    {
+      "name": "aspire-deployment/references/cicd.md",
+      "sha256": "14734e8baff415834414885919db56830abdeadc0086e62e81c56b7856c5fd36"
+    },
+    {
+      "name": "aspire-deployment/references/docker-compose.md",
+      "sha256": "928c00a52ed97cff3e93344f631a971c55799d521a5b74bb6f2c52d39cec1b1b"
+    },
+    {
+      "name": "aspire-deployment/references/github-actions-azure-csharp.yml",
+      "sha256": "edd51e0076ba1a0c6d2cbf79e101d0c9b025a43ce2d1ceef0accb68a168bd719"
+    },
+    {
+      "name": "aspire-deployment/references/github-actions-azure-typescript.yml",
+      "sha256": "ed159b42af22cd5f005fe3a92de59fffcb4516bb678f2b236db3748dd6bb7d11"
+    },
+    {
+      "name": "aspire-deployment/references/javascript.md",
+      "sha256": "032832652c021aec9bf8443de8363cb8bcee83d740e4678ab02bcf8c151bbb1e"
+    },
+    {
+      "name": "aspire-deployment/references/kubernetes.md",
+      "sha256": "e079ecef3bcb2ab1ec68e08714f19e275c23c98bb95cc3dd590713dd64ee00b9"
+    },
+    {
+      "name": "aspire-deployment/references/preflight.md",
+      "sha256": "a1138a34814f3bafb59cdbd8112653974ff21a9ee18651b00d293af3af8e1c64"
+    },
+    {
+      "name": "aspire-deployment/SKILL.md",
+      "sha256": "540e6691e1ae6960e39935339dae60531ed30384c567a8e1d6898092d4a1fd18"
+    },
+    {
+      "name": "aspire-init/references/init-workflow.md",
+      "sha256": "0a6ecf67295871575ee1a2fe7698d1d203d26cb13df848431740fe24eba4dd5c"
+    },
+    {
+      "name": "aspire-init/references/templates.md",
+      "sha256": "6312f06cecc7298cd9afe9663d779fcf78148a35b16df5d562b200ea6b9af6f9"
+    },
+    {
+      "name": "aspire-init/SKILL.md",
+      "sha256": "e94d229ec1eca13d6579723b3bc3c15420049638550077b316d2ac2167f39f9a"
+    },
+    {
+      "name": "aspire-monitoring/references/diagnostics-bridge.md",
+      "sha256": "e71edc5d64ae6e6c710b94cd1f75c83ec7644d527123067ecb1682b4907cf890"
+    },
+    {
+      "name": "aspire-monitoring/references/monitoring.md",
+      "sha256": "f133f931e86633e14b21111b8432b794717dcba48a825ca86ccc1a78963b7bec"
+    },
+    {
+      "name": "aspire-monitoring/references/playwright-handoff.md",
+      "sha256": "915db809d8b5f5e44ffd5a5e4a2eb18ffb37ff8f4e4a4d496f53146909d54a7d"
+    },
+    {
+      "name": "aspire-monitoring/SKILL.md",
+      "sha256": "5c7567f7d9d51209891d9484f6eed6f568328e1e0c2f649dc384833d10f9ec44"
+    },
+    {
+      "name": "aspire-orchestration/references/agent-workflows.md",
+      "sha256": "bc6e9231379137a944da2d371a8281d0bb9bc092475fa467aeff9387f243745f"
+    },
+    {
+      "name": "aspire-orchestration/references/app-commands.md",
+      "sha256": "a5bee858ffff175bf0b8e9c7e0d207dda8aa61c93f664fdafcbffba336c453cf"
+    },
+    {
+      "name": "aspire-orchestration/references/detection.md",
+      "sha256": "fd63573b98c9cf360a27be7e352ff04eb3891523f977e044a9550f952bcb61ce"
+    },
+    {
+      "name": "aspire-orchestration/references/resource-management.md",
+      "sha256": "5739cc030088aa1610c8bef1c3208ee80baf5dced9dabda43b354e7f69c8e872"
+    },
+    {
+      "name": "aspire-orchestration/references/safety-guardrails.md",
+      "sha256": "96df969c3f354bf3bc38d46fa535c43c3da70f502c60679da0e429e3db8c0d82"
+    },
+    {
+      "name": "aspire-orchestration/SKILL.md",
+      "sha256": "9573687702e978e12109468369b6c5d9c54285d0f56b5b547e929e48ea2832c1"
+    },
+    {
+      "name": "aspire-project-v2-migration/references/compatibility-and-validation.md",
+      "sha256": "2710d7706b8f10b7a570ef3765cdc42da680deb3d5b6eaefd6d5c7ef93e3824e"
+    },
+    {
+      "name": "aspire-project-v2-migration/references/migration-patterns.md",
+      "sha256": "f6dc53200d282f8530bae6a87efdc30d3ca23a318fcb4a9e0e62491835ce5131"
+    },
+    {
+      "name": "aspire-project-v2-migration/SKILL.md",
+      "sha256": "6a70d44f0b235d9aac0ecd3d3d9239ca9c70fca0fc8fe37416023881671e9166"
+    },
+    {
+      "name": "aspire-terminals/references/apphost-terminals.md",
+      "sha256": "2f42e7d67c79b3c27e31a9bf6b62ef0bfe73cf22da537f91f68459855ba1f5a0"
+    },
+    {
+      "name": "aspire-terminals/references/automation-and-cli.md",
+      "sha256": "280a78d8ea3f1f845b347f18a6244a30229740a6c85973b1cd6ee42b3b45a8d9"
+    },
+    {
+      "name": "aspire-terminals/references/resource-terminals.md",
+      "sha256": "bb9e12c00a3c818c581e53dc59d9c059072f203c7340cc6e74fad0fc36b9e7c1"
+    },
+    {
+      "name": "aspire-terminals/references/tapes.md",
+      "sha256": "872733fd3305f29c5d6c35a777e632503f539f62a795ce5ed9297c886119bf9e"
+    },
+    {
+      "name": "aspire-terminals/SKILL.md",
+      "sha256": "fe93d9895c0a94d1d5db48bd207d4d2d20f4ada3a4057ef9d2cc1d89a1ffdcb3"
+    },
+    {
+      "name": "aspire/references/aspire-13-3-breaking-changes.md",
+      "sha256": "557bc82cca31f7a84fbebebaed8f4fbb4eca44fddde5108aa8430d5afada9188"
+    },
+    {
+      "name": "aspire/references/aspire-13-5-breaking-changes.md",
+      "sha256": "feef8c8375a922960c725e83c8459c9f05ef5b41a1fb64abb2277faced9b41ee"
+    },
+    {
+      "name": "aspire/SKILL.md",
+      "sha256": "4e72386a86c69abda592776fc5c5191cbf445c5e5e3b9c9f1bb2f162f6b307c2"
+    },
+    {
+      "name": "aspireify/references/apphost-wiring.md",
+      "sha256": "e96b5501ffe7ebe6497f59a9d0f07632918e9d5907b624b0b5690e2fc6beeb93"
+    },
+    {
+      "name": "aspireify/references/csharp-authoring.md",
+      "sha256": "5de9554b6690ca53feb83fa838dc4c913cd9bb8852631c79faeaa165028a7c76"
+    },
+    {
+      "name": "aspireify/references/docker-compose.md",
+      "sha256": "79e733a4955610b5d22c774d2d8d1dca7eecc9acb423c91542bb3d83beb34686"
+    },
+    {
+      "name": "aspireify/references/full-solution-apphosts.md",
+      "sha256": "3d6e838f618dd81c2e67065ba4a1c08dc6082e778b75908bae58bb180a5c42a6"
+    },
+    {
+      "name": "aspireify/references/javascript-apps.md",
+      "sha256": "5403d5c7308f907755bc2d42c0e2d81b0fc5fc2bf11d15a4a02d234a14bcf693"
+    },
+    {
+      "name": "aspireify/references/opentelemetry.md",
+      "sha256": "b2e596a1caecac9883c7540df6f9a7e017be3c54ce8f0c6572b20d89c4343f80"
+    },
+    {
+      "name": "aspireify/references/scan-and-propose.md",
+      "sha256": "7016faf3c95fa41f69eb16a520a348243d394f2e092b3e2a72ee7fce444b9193"
+    },
+    {
+      "name": "aspireify/references/service-defaults.md",
+      "sha256": "3358181641ecfbb9d8021a2bff181575e29a8eb95c120771808cf507a8bf23f6"
+    },
+    {
+      "name": "aspireify/references/typescript-authoring.md",
+      "sha256": "1d99d0a064c151b7aae55044ad38886d0bb090d61bb81e586d40b39dd666eb9f"
+    },
+    {
+      "name": "aspireify/references/validation.md",
+      "sha256": "688e71fd1ac17ae4b4f6e58a22e3002e5cfa8079e63fdc1e84d16293666ff9ad"
+    },
+    {
+      "name": "aspireify/SKILL.md",
+      "sha256": "70beed83e20871af5098af0b8596560aa15a36404b051b648bf5ba41b5a0dfa4"
+    },
+    {
+      "name": "background-services/LICENSE",
+      "sha256": "1e123c7e84d46506859859e2c0e2bc32890d588dbc2574c3f12a935c98eddb35"
+    },
+    {
+      "name": "background-services/SKILL.md",
+      "sha256": "cb6374e63d852689579fa30969582de4082accf2293c65107bad72a786c2be34"
+    },
+    {
+      "name": "browser-end-to-end-testing/references/nx-bun-aspire.md",
+      "sha256": "ddf19764e5dc48ad59c254ab2b37fdc5499f479f73a748e1166fc0945c7c88c5"
+    },
+    {
+      "name": "browser-end-to-end-testing/SKILL.md",
+      "sha256": "ffd64e12036249a8fc3f651d2e1b05f155aa6085b217d59e23652e20b1a4f114"
+    },
+    {
+      "name": "building-admin-dashboard-customizations/references/data-loading.md",
+      "sha256": "8f394a141dc73c95eb83cd76169382006cce704e6d04130424b4f54a2cf6ef08"
+    },
+    {
+      "name": "building-admin-dashboard-customizations/references/display-patterns.md",
+      "sha256": "4e9558317546cc9b5c8e1bed0b760e784d5db9c966011051157bd066746fc57d"
+    },
+    {
+      "name": "building-admin-dashboard-customizations/references/forms.md",
+      "sha256": "6ccc790b8afd0dbb02ad382427b857daa0fd8739ea1493cdab1d2fd1dbd47955"
+    },
+    {
+      "name": "building-admin-dashboard-customizations/references/navigation.md",
+      "sha256": "72d176888d4f0b60337a5c2d0ce81437060e38640b6f12c8b7f32bfa15c05eb8"
+    },
+    {
+      "name": "building-admin-dashboard-customizations/references/table-selection.md",
+      "sha256": "3491ffde802e9617d9e931d9413a04b43caf69a13e71c74821a76cfa643ed642"
+    },
+    {
+      "name": "building-admin-dashboard-customizations/references/typography.md",
+      "sha256": "48ac23c81bce178bd607fac29d79c46e9e5004e49ac69e7e62a137d185a05a16"
+    },
+    {
+      "name": "building-admin-dashboard-customizations/SKILL.md",
+      "sha256": "366c8469e4c85add6ff816601837fd3e7f2d8b1618796bc594e0c21218e9f3e2"
+    },
+    {
+      "name": "building-storefronts/references/frontend-integration.md",
+      "sha256": "9edbe922d81b1ddcf3c5cd1870342673b319612120a0bf604058ee7e75ce840d"
+    },
+    {
+      "name": "building-storefronts/SKILL.md",
+      "sha256": "e31485dfbf8135546d63d77c5993d03a55a22d783075cd769ee93adf1747e6fb"
+    },
+    {
+      "name": "building-with-medusa/reference/api-routes.md",
+      "sha256": "67b0259cc469feed8910adf39210e037ff32ec49368c18f30b080067abfef3ba"
+    },
+    {
+      "name": "building-with-medusa/reference/authentication.md",
+      "sha256": "523e85d36a6d9961b7981debe821b98ed030639f4cf8469adadacec8f0395bc1"
+    },
+    {
+      "name": "building-with-medusa/reference/custom-modules.md",
+      "sha256": "22d73fa1a0e801a07a00313519cf69ce057544b0d94fffa10b6c05ea18810daf"
+    },
+    {
+      "name": "building-with-medusa/reference/data-models.md",
+      "sha256": "b8accce2d95d920b49bf4f85a94ff0b5bc41b03c7001cd19581a88f5be83dbaf"
+    },
+    {
+      "name": "building-with-medusa/reference/error-handling.md",
+      "sha256": "1d14b0237006655358f50955ccfb0031ab13007baf436ca583e061fa2a0e3972"
+    },
+    {
+      "name": "building-with-medusa/reference/frontend-integration.md",
+      "sha256": "9edbe922d81b1ddcf3c5cd1870342673b319612120a0bf604058ee7e75ce840d"
+    },
+    {
+      "name": "building-with-medusa/reference/module-links.md",
+      "sha256": "e5263ef69623f8fc32107955349920bf10fb80953a90caaa7149ad6d8c056463"
+    },
+    {
+      "name": "building-with-medusa/reference/querying-data.md",
+      "sha256": "8df889cd0ffedb97a23c861d1ce1a14220a608865c470df6e30b1b178e3234d5"
+    },
+    {
+      "name": "building-with-medusa/reference/scheduled-jobs.md",
+      "sha256": "b77d23182b1c487009de2df9b6f9bc547e127aa32a774303f1e83d246a88ae0b"
+    },
+    {
+      "name": "building-with-medusa/reference/subscribers-and-events.md",
+      "sha256": "6f3feec6aa94f918bd89c6c96600333ed400de6526c0ec35f5bfd24422f6d70c"
+    },
+    {
+      "name": "building-with-medusa/reference/troubleshooting.md",
+      "sha256": "df604df82e6dbe0a85941e4fc92b29d68a8eef767c69c5bc04b2ac3ee1a81867"
+    },
+    {
+      "name": "building-with-medusa/reference/workflow-hooks.md",
+      "sha256": "fdb16ad7ed551dcb50f330a1adfe2e297b681717c7d78f79a971324780e1b7b9"
+    },
+    {
+      "name": "building-with-medusa/reference/workflows.md",
+      "sha256": "c841eea1613f7b3bf563513cefe2de18391468f431c4aa0b84aed777685a1b87"
+    },
+    {
+      "name": "building-with-medusa/SKILL.md",
+      "sha256": "148d3f383b4eb90c45f076bfd6f324ef6aafc8fe89c84050c404e29369c73399"
+    },
+    {
+      "name": "cms-migration/reference/PAYLOAD-FIELD-REFERENCE.md",
+      "sha256": "a716216645e2150d5c8d514dd8f54a78c120e97ebc20f9dd2f3f1b0d6f3f23cb"
+    },
+    {
+      "name": "cms-migration/SKILL.md",
+      "sha256": "f1799f2471e4d1a35189a6af406677ffb1bc1f83f0681ce0f6a6c7d0fc75c594"
+    },
+    {
+      "name": "crap-score/SKILL.md",
+      "sha256": "3a6dd399605afd70393a27be48d2edc1a2843be050011f733d09cd5ff6c5acbd"
+    },
+    {
+      "name": "csharp-wolverinefx/LICENSE",
+      "sha256": "1e123c7e84d46506859859e2c0e2bc32890d588dbc2574c3f12a935c98eddb35"
+    },
+    {
+      "name": "csharp-wolverinefx/SKILL.md",
+      "sha256": "7ba69011f0a84841a4825f5137ff419431e8c89c9827f207b43fef04993b61e4"
+    },
+    {
+      "name": "diagram-design/assets/example-arc-diagram-dark.html",
+      "sha256": "acd6b0c9d174b7d915d1e4e1a98a6019c30b02b8e5264f53f4ef2657dcbde77e"
+    },
+    {
+      "name": "diagram-design/assets/example-arc-diagram-full.html",
+      "sha256": "e785227378c5bde8a09d323ba743cf0f53b8dccb5e029325e99cccaed6a8f669"
+    },
+    {
+      "name": "diagram-design/assets/example-arc-diagram.html",
+      "sha256": "49044919cbfcdbd2b4b6025df2d52e42a553dddbf2fde2523e5185ba8d5cec08"
+    },
+    {
+      "name": "diagram-design/assets/example-architecture-containment-dark.html",
+      "sha256": "853399a330a541d63d5ca05834bb9f1545364fff61546754190899a49e54d28a"
+    },
+    {
+      "name": "diagram-design/assets/example-architecture-containment-full.html",
+      "sha256": "4b96ed9774d236c3b4968a10be0f7b5c8805095b0206d249bd8e53b4e893debe"
+    },
+    {
+      "name": "diagram-design/assets/example-architecture-containment.html",
+      "sha256": "10013c62e6449880627c2271edacfdc094f006a16e365a55f117e844097fe2de"
+    },
+    {
+      "name": "diagram-design/assets/example-architecture-dark.html",
+      "sha256": "b471f857f2d8745705925ee49659d8506de291c3a7b3761a3fb47a0394b9c8df"
+    },
+    {
+      "name": "diagram-design/assets/example-architecture-delta-dark.html",
+      "sha256": "d3f0984c7ff145656bb400ff294e9595d7f5f1209d156edbb5e5676e8ee199b9"
+    },
+    {
+      "name": "diagram-design/assets/example-architecture-delta-full.html",
+      "sha256": "cd23ff4b3dcc2a734a13ab31807ce46c1e26dd82c3a91bac7b161f0d3abaeea0"
+    },
+    {
+      "name": "diagram-design/assets/example-architecture-delta.html",
+      "sha256": "0a88e1e44fcac97be87accccb429c4930380938f59534468090e82c45ceabfc6"
+    },
+    {
+      "name": "diagram-design/assets/example-architecture-full.html",
+      "sha256": "6c3951cbb3cdb94b1825efbfabbf5dda996c20106f00fa1d06511d58792b0248"
+    },
+    {
+      "name": "diagram-design/assets/example-architecture.html",
+      "sha256": "a9e8b59854d31e70288abba522509494f82a319bc684c3694e08e67dfc990bc5"
+    },
+    {
+      "name": "diagram-design/assets/example-axonometric-plan-campus-animated.html",
+      "sha256": "72420915d79afb6daaa6f6215ac08754b4d2dc02b8c844cb5e25b52771002350"
+    },
+    {
+      "name": "diagram-design/assets/example-axonometric-plan-campus-dark.html",
+      "sha256": "7d13e33fcfa93e177179c357c0ad884fbb73d826ba79123420ad513ea174ba7c"
+    },
+    {
+      "name": "diagram-design/assets/example-axonometric-plan-campus-full.html",
+      "sha256": "e1d28913537b8e206af137c8e6fbc212cb47203de3f69baa4fac2cee96beea19"
+    },
+    {
+      "name": "diagram-design/assets/example-axonometric-plan-campus.html",
+      "sha256": "5d03a724dd85ec929dd17643294dbec7a6fd6165ee010fd0fef44dc72bdf1e31"
+    },
+    {
+      "name": "diagram-design/assets/example-axonometric-plan-coffee-shop-animated.html",
+      "sha256": "7c948dc5daf9c9568c6ce1b22fae4c2b0c0c330794785f767655ebaf7da6e70e"
+    },
+    {
+      "name": "diagram-design/assets/example-axonometric-plan-coffee-shop-dark.html",
+      "sha256": "0d5836e9b4ca2f85c4a1fd976ef0b7f89a29a29fb169dcb59b483a4e731bd46b"
+    },
+    {
+      "name": "diagram-design/assets/example-axonometric-plan-coffee-shop-full.html",
+      "sha256": "ba03f90070b4bda66dc8cdbe3ba8334fadfa77e94f8ddde3d3aa3aa6b4d97e5a"
+    },
+    {
+      "name": "diagram-design/assets/example-axonometric-plan-coffee-shop.html",
+      "sha256": "90f8f78c306ea5b96b64c6c5c5e68c85e13fdd9a4f40aecc25dccf1f9b34283e"
+    },
+    {
+      "name": "diagram-design/assets/example-axonometric-plan-dark.html",
+      "sha256": "fa041519f9e71e518069334397886c6e545f9286b28dcdbc254a6aaa96a1034a"
+    },
+    {
+      "name": "diagram-design/assets/example-axonometric-plan-full.html",
+      "sha256": "13a7506ec0f4576a4f10313ba954b9c85a88bda258542c0c2017189f15a06adc"
+    },
+    {
+      "name": "diagram-design/assets/example-axonometric-plan-warehouse-animated.html",
+      "sha256": "e43acc91d852143ea615cd30b4251627a3e1224c95e433565c185bb4045620f6"
+    },
+    {
+      "name": "diagram-design/assets/example-axonometric-plan-warehouse-dark.html",
+      "sha256": "a85d79254ec2e1813a13055efb9951b84ea55a04f43aa6fb6c880aa448924d38"
+    },
+    {
+      "name": "diagram-design/assets/example-axonometric-plan-warehouse-full.html",
+      "sha256": "596cf38433b5c5a3c0a1af348863a61e6c31ecff3c1b46e04d989b10822c37a5"
+    },
+    {
+      "name": "diagram-design/assets/example-axonometric-plan-warehouse.html",
+      "sha256": "aed38ba8afc9c560fe22c7cbba1448e3c8f0efe43853d2c457b32e76d1bfef76"
+    },
+    {
+      "name": "diagram-design/assets/example-axonometric-plan.html",
+      "sha256": "1ffd4767dbb9c0fd49190582a7304d0aac4cd6df7cd7d538eb6e84cd1803f30a"
+    },
+    {
+      "name": "diagram-design/assets/example-bar-dark.html",
+      "sha256": "17175ed34c9588f3d5902ed97f5718a47d8c17fbad4326056f47d2131d060304"
+    },
+    {
+      "name": "diagram-design/assets/example-bar-full.html",
+      "sha256": "ac8eff087cc5f2f04cffda1cb63b4e95641e9b05ca151a580e4df0016ddd08e1"
+    },
+    {
+      "name": "diagram-design/assets/example-bar.html",
+      "sha256": "b82fea59d393f0754f1543cf1e8d9189542fb93cf458bcd256a0c56fa060461b"
+    },
+    {
+      "name": "diagram-design/assets/example-beeswarm-dark.html",
+      "sha256": "597cf05ad582eb0dbe8040949c6f164096ce84631e6d3ba85d5fbf778d2b1dc7"
+    },
+    {
+      "name": "diagram-design/assets/example-beeswarm-full.html",
+      "sha256": "515edbc59376ad9bc99afc8cf9d55c0fa6a7e68f8eca95a02cf282086857e6cc"
+    },
+    {
+      "name": "diagram-design/assets/example-beeswarm.html",
+      "sha256": "e69a9b7ac33fae509c02a1ef06b39e1a548cd3925644e7cefd3ff2119a88a060"
+    },
+    {
+      "name": "diagram-design/assets/example-box-plot-dark.html",
+      "sha256": "28bc2a9b9df1e715b07c11a57b2ab8d0ee59ed5ebc782dacd74f3401e0cdd39b"
+    },
+    {
+      "name": "diagram-design/assets/example-box-plot-full.html",
+      "sha256": "a9bf7fc36d4db874b0fda6d27140fb6d3b9e51b06b13ca657e8dfb414a5fe617"
+    },
+    {
+      "name": "diagram-design/assets/example-box-plot.html",
+      "sha256": "16449419e0cca7dc153bc23c9c416dcb149ddcdfe4ca45c9535708719aa0b909"
+    },
+    {
+      "name": "diagram-design/assets/example-bubble-dark.html",
+      "sha256": "e5297625f2a81cebcd63250dcd7455f5c84160da501354f530dfcf59baf0ab9e"
+    },
+    {
+      "name": "diagram-design/assets/example-bubble-full.html",
+      "sha256": "6aaf526da9c9eccb82c3f88d502e831268003c01f1de6cdc171b2a8970b03b99"
+    },
+    {
+      "name": "diagram-design/assets/example-bubble.html",
+      "sha256": "48f6b009e1a05d780a66a8f9f3c3c9323da5aa3a6f7f6c50003558b4ba163657"
+    },
+    {
+      "name": "diagram-design/assets/example-bump-dark.html",
+      "sha256": "0e1ed31a2850405f60a00df02942532642bcd1bd5c2d728721e2087045c12840"
+    },
+    {
+      "name": "diagram-design/assets/example-bump-full.html",
+      "sha256": "aa62110a0d9dc11b19477013de1da1e09d37efb58f1b56b4af47fe9e80a7de0f"
+    },
+    {
+      "name": "diagram-design/assets/example-bump.html",
+      "sha256": "cdf62733836ff70f2b04e3a9062609b24f17d3b8be60d110a8182f9bc12a02a7"
+    },
+    {
+      "name": "diagram-design/assets/example-data-flow-dark.html",
+      "sha256": "a3f5f27b4a690a6d806c735bf2db42b1e3d7f235387018200830329379829917"
+    },
+    {
+      "name": "diagram-design/assets/example-data-flow-full.html",
+      "sha256": "606d1f7650ea6db8e84f977beb591616fa32df9bc3085c09072da81885db5133"
+    },
+    {
+      "name": "diagram-design/assets/example-data-flow.html",
+      "sha256": "f65978b77410fff9993fc099f4cf0d25bcaf67ce98fea2e281976e2406783b99"
+    },
+    {
+      "name": "diagram-design/assets/example-datalake-dark.html",
+      "sha256": "1f4a64b1fb3e24808d85617f3fb0a76a496929c3c9b3ba4cfc7e769e343c1def"
+    },
+    {
+      "name": "diagram-design/assets/example-datalake-full.html",
+      "sha256": "ba943db97ffe83cea198fc8b56d4e7c350fd129b869c23339b6bcf552ee5e7f3"
+    },
+    {
+      "name": "diagram-design/assets/example-datalake.html",
+      "sha256": "579fe3bc65fc82d342e00c565a2d0d6cc5f5c81ca51d6b832beb9a78ba3b959a"
+    },
+    {
+      "name": "diagram-design/assets/example-db-schema-dark.html",
+      "sha256": "c1f566f092642c8c58969b7609598272ea78eae5beb172f35afe1d1366078c6a"
+    },
+    {
+      "name": "diagram-design/assets/example-db-schema-full.html",
+      "sha256": "897c88e8cde6537409e0b0359495dfa33e658dc40581fdf0039bc65a0433cd25"
+    },
+    {
+      "name": "diagram-design/assets/example-db-schema.html",
+      "sha256": "5b65adae081c31b8f4a9772d8ba4a4066e759625197e2111885ac503cf8c2104"
+    },
+    {
+      "name": "diagram-design/assets/example-dependency-dark.html",
+      "sha256": "2e7f6d263d67bd751ca8d00111dcccd4a6a18d4d4241a709321cd043b630785d"
+    },
+    {
+      "name": "diagram-design/assets/example-dependency-full.html",
+      "sha256": "8498d290f2a74e85e99836ca1146879c6068e476ac8f2a847daa837c4cd1cd7d"
+    },
+    {
+      "name": "diagram-design/assets/example-dependency.html",
+      "sha256": "c75e1d72834ed4bbdd57f7470136d272f13d0cc7c41b02e84ae187553a6e893b"
+    },
+    {
+      "name": "diagram-design/assets/example-deployment-dark.html",
+      "sha256": "2c0c99d16f6d85fac54552bd4fe102ce9e0286fdf8eabd97ab4d90e5a97667e6"
+    },
+    {
+      "name": "diagram-design/assets/example-deployment-full.html",
+      "sha256": "9187eaafb9107e979c2e43bcde77edf63e974fc59cf72a50fef33ea8df460650"
+    },
+    {
+      "name": "diagram-design/assets/example-deployment.html",
+      "sha256": "8e4cee0bc1105dcd040b19d0000f84c69f81bde75d4cb16d2261fab617a7aee5"
+    },
+    {
+      "name": "diagram-design/assets/example-dp-integration-dark.html",
+      "sha256": "d28f525d2c7d0666b61d6e80133d006da942f1dfeefa41b0c8d32faf2120ca64"
+    },
+    {
+      "name": "diagram-design/assets/example-dp-integration-full.html",
+      "sha256": "fa9393528e19170873437c3f661fb7aa3cbaa94fa4001985f9d8faa7479708c6"
+    },
+    {
+      "name": "diagram-design/assets/example-dp-integration.html",
+      "sha256": "d521d09532183ee10d5ebdcea9cbc509a45d90cd85c35973ba40dbe94f338291"
+    },
+    {
+      "name": "diagram-design/assets/example-dp-security-matrix-dark.html",
+      "sha256": "1d93ac4553013cbb5d5fe962517601a0dadf03a8d1bf9ae522f10d7a83e05968"
+    },
+    {
+      "name": "diagram-design/assets/example-dp-security-matrix-full.html",
+      "sha256": "8f34f504368ba9fd13c2bb20b028d2fc27800fbb46c238e73b0aa65101ca4ad0"
+    },
+    {
+      "name": "diagram-design/assets/example-dp-security-matrix.html",
+      "sha256": "9ae674dcec652483ea75a9368f88fd4c61a447b34354b2f2386049c10491e83f"
+    },
+    {
+      "name": "diagram-design/assets/example-er-dark.html",
+      "sha256": "c007c14d88a48a8ea30b1144dd4ac392ee7891a2278262e2a6f6836b43aa7fdf"
+    },
+    {
+      "name": "diagram-design/assets/example-er-full.html",
+      "sha256": "e778b7e790c3fd3f9219807aef3115bda4d7b1efb9998df413bcd224f77ed163"
+    },
+    {
+      "name": "diagram-design/assets/example-er.html",
+      "sha256": "dcbca24c5eeeb84711510a60fae190754503f9b57d9551936b086f3fb589f617"
+    },
+    {
+      "name": "diagram-design/assets/example-event-modeling-dark.html",
+      "sha256": "367030eae9b906d2553b2e54cf83ce676b48d14dc219d29f51fd1cd6526810de"
+    },
+    {
+      "name": "diagram-design/assets/example-event-modeling-full.html",
+      "sha256": "d36023c30ecc3a7c1af61ead4fcb6fb2ddafb1793731bd71d1ee55eb3941a6f0"
+    },
+    {
+      "name": "diagram-design/assets/example-event-modeling.html",
+      "sha256": "142b4e758159448e05d31a3b3c55e0da12662920bd22bc9bd21c01cd85abeb74"
+    },
+    {
+      "name": "diagram-design/assets/example-exploded-ai-stack-animated.html",
+      "sha256": "f8448f23ac359dc698cf19a1288080f1f804fb8f157fbc830aa7d50fc1c930a0"
+    },
+    {
+      "name": "diagram-design/assets/example-exploded-ai-stack-dark.html",
+      "sha256": "2c249164a0959ad426b7d6e071c5c66fc05037e6a425601ea1b90025b81f29b0"
+    },
+    {
+      "name": "diagram-design/assets/example-exploded-ai-stack-full.html",
+      "sha256": "0f1ba200c4f6391fde4e1b350889ec50d63c4c1ead0fee680b1bcf4b4e9cce6f"
+    },
+    {
+      "name": "diagram-design/assets/example-exploded-ai-stack.html",
+      "sha256": "d2ac4530f8e3fb8eb9b4f344704ab9c36c3e983e6e5f8725250df1aa06b0ef2b"
+    },
+    {
+      "name": "diagram-design/assets/example-exploded-dark.html",
+      "sha256": "408cdc4779bf0db7456cdda4651cd1678adbb129c5c06ba6bf0d6632b544770c"
+    },
+    {
+      "name": "diagram-design/assets/example-exploded-full.html",
+      "sha256": "3f1ab91f536a6dd3547a61e2150b31a49bf9ba154ecc6f3bb813fd3d9269f16c"
+    },
+    {
+      "name": "diagram-design/assets/example-exploded-keyboard-animated.html",
+      "sha256": "7fac285e6daf22592a35cf1dedd6c54673923815b6c1f2ab20477464978e7566"
+    },
+    {
+      "name": "diagram-design/assets/example-exploded-keyboard-dark.html",
+      "sha256": "95ab0d91853a75c45e8b66de73373ae55bcd71fb722fda15ad586b6b0c04b0b4"
+    },
+    {
+      "name": "diagram-design/assets/example-exploded-keyboard-full.html",
+      "sha256": "8b1fb4cee1d8a80f710296cdf25e3985ae4041a3b6a3084b35e8e695de3527ca"
+    },
+    {
+      "name": "diagram-design/assets/example-exploded-keyboard.html",
+      "sha256": "858d60f2af6025301751a296125aca03cd7ea253d3efa8fef0e74df953992dc8"
+    },
+    {
+      "name": "diagram-design/assets/example-exploded-phone-animated.html",
+      "sha256": "de0bb80121f68b34449a08f028da0d1b5007aae88848ae79c8db7419a8d77067"
+    },
+    {
+      "name": "diagram-design/assets/example-exploded-phone-dark.html",
+      "sha256": "7dc2c3785b4456b54229f8c5fe56a22253614fc464ba7550e7f73c0619c21731"
+    },
+    {
+      "name": "diagram-design/assets/example-exploded-phone-full.html",
+      "sha256": "87c750c84a4e8811e09eef44cb9fba5567ff7fbc559718683b92922b954f6c4f"
+    },
+    {
+      "name": "diagram-design/assets/example-exploded-phone.html",
+      "sha256": "3866a52045df1b95333b09347b010871a73422f785bd7aad5de14fcf1f2189ef"
+    },
+    {
+      "name": "diagram-design/assets/example-exploded-unboxing-animated.html",
+      "sha256": "b0b081c3435ec728c776638757f69b8bbe286d40eadcafb0c1816d65b315eb00"
+    },
+    {
+      "name": "diagram-design/assets/example-exploded-unboxing-dark.html",
+      "sha256": "3bbe1e9be1c611e49796bdfe47bf69c714ec5e0ff5a13921cce548cfafe94f0b"
+    },
+    {
+      "name": "diagram-design/assets/example-exploded-unboxing-full.html",
+      "sha256": "601554b9fc46d378031b89f78454a595821a0a693d4eeb916c088d2ec157c628"
+    },
+    {
+      "name": "diagram-design/assets/example-exploded-unboxing.html",
+      "sha256": "9cbec60cb42ca24315f5e3392485699d24a3d22cd0879e128eae5d3988b4333f"
+    },
+    {
+      "name": "diagram-design/assets/example-exploded.html",
+      "sha256": "07eb320afdaa31516c221a80a9ae6a8e72be62185a8b790841237db823ef638a"
+    },
+    {
+      "name": "diagram-design/assets/example-fishbone-dark.html",
+      "sha256": "f884b81b83f7ce40cf85b8aa6c3a55db99b7fb2d38502deff222aaff36d7db47"
+    },
+    {
+      "name": "diagram-design/assets/example-fishbone-full.html",
+      "sha256": "cb55d2df262eec426d61503758aaef8c1f31322e71ac8fec5a2912655bfc337c"
+    },
+    {
+      "name": "diagram-design/assets/example-fishbone.html",
+      "sha256": "d0925f006f7ae339b7e3467886dc069e73def905e1316a5de00b2baeb61a63b2"
+    },
+    {
+      "name": "diagram-design/assets/example-flowchart-dark.html",
+      "sha256": "9b69415f880744d1c3dff23cf1dfa6bfbcc3bf38178456ce6668a74b783647ef"
+    },
+    {
+      "name": "diagram-design/assets/example-flowchart-full.html",
+      "sha256": "68bdada8201f46df8c76aa27be10194bc8d870a683696d400435817a19f0b696"
+    },
+    {
+      "name": "diagram-design/assets/example-flowchart.html",
+      "sha256": "f9c92596d77b010417b78f710ae96cf161395831ad8e51153caa41fa4a31446c"
+    },
+    {
+      "name": "diagram-design/assets/example-gantt-dark.html",
+      "sha256": "5859b97315691859d777479a22641e8bd7324f9bc48aa6c4a9f2e31185613c1c"
+    },
+    {
+      "name": "diagram-design/assets/example-gantt-full.html",
+      "sha256": "171c7bed870d24976124e3f56aa884bd107d46380dd212bb0300fd92badd91b2"
+    },
+    {
+      "name": "diagram-design/assets/example-gantt.html",
+      "sha256": "4e017a543771aec9338e15df3be5f9278fa4883e306373c4ea0555b65c7c43a4"
+    },
+    {
+      "name": "diagram-design/assets/example-git-graph-dark.html",
+      "sha256": "6b7334c101f6c626706d020eece580c44acd7ce8c9e66d0de96286de575faa2a"
+    },
+    {
+      "name": "diagram-design/assets/example-git-graph-full.html",
+      "sha256": "702a368f8a46d28dbb2a69d3bb710d1fb434b0081877a17e2f8fcc9b7257e6ec"
+    },
+    {
+      "name": "diagram-design/assets/example-git-graph.html",
+      "sha256": "ea63cd687bd0cf1789e187469778f85ef06dbbb2daaa4c8f46849148933d8813"
+    },
+    {
+      "name": "diagram-design/assets/example-heatmap-dark.html",
+      "sha256": "6ec2953db65dbabcdbd5abe3d43f7e001524317ddd3e1230398f9de927e547c0"
+    },
+    {
+      "name": "diagram-design/assets/example-heatmap-full.html",
+      "sha256": "f3b92bf979a5504fd2c5bc4c107830ec50b43cc6685f662976a28739c9691f2d"
+    },
+    {
+      "name": "diagram-design/assets/example-heatmap.html",
+      "sha256": "18ee707bd2235b0530250218a4aa98574db42abcbfa02dae92c70b48cb0261da"
+    },
+    {
+      "name": "diagram-design/assets/example-high-level-dark.html",
+      "sha256": "d47d9056f2972d8ae68ddaabefdaf65c644cfafa2e19123e9ee0a675d19a0438"
+    },
+    {
+      "name": "diagram-design/assets/example-high-level-full.html",
+      "sha256": "359dc10e77c8de97550dbfab993c4ce4d683bd089a44302e20c1dcd4ad27501e"
+    },
+    {
+      "name": "diagram-design/assets/example-high-level-vertical-dark.html",
+      "sha256": "aabf08d05808d96ef6c5b16395830234022ce1f48abf8c56b2719acdde9a8aa2"
+    },
+    {
+      "name": "diagram-design/assets/example-high-level-vertical-full.html",
+      "sha256": "70a7fd733caba9e8c1bd05ea96b10bb22cb15594f24435058acfd4735f6fa3ae"
+    },
+    {
+      "name": "diagram-design/assets/example-high-level-vertical.html",
+      "sha256": "371385a4fd00a7d9f3896ac44417352bd7276e86488c3f4eaa72bd6df2902ae7"
+    },
+    {
+      "name": "diagram-design/assets/example-high-level.html",
+      "sha256": "7fc2cd00413de7a5221dde192403f87a8bef883984f8331f64c56f3bc387fa5e"
+    },
+    {
+      "name": "diagram-design/assets/example-import-drawio.html",
+      "sha256": "4404af257bf1216ef9959f3340cd82f2117d29d548b571e94ccf7931d4dd6bcd"
+    },
+    {
+      "name": "diagram-design/assets/example-import-excalidraw.html",
+      "sha256": "457081f92b45f30cf4de85e114801fd44ba31824190d95cc10ab2b58375869ab"
+    },
+    {
+      "name": "diagram-design/assets/example-import-mermaid.html",
+      "sha256": "3bbd9f4f86fc833f3f55876063e965747649ad4b493eaed4c40f9d61e2a2b24c"
+    },
+    {
+      "name": "diagram-design/assets/example-import-plantuml.html",
+      "sha256": "95cc95bca1bbfc327e442783c71427fabe02383a0d0793bd91fd7b2e5c474106"
+    },
+    {
+      "name": "diagram-design/assets/example-it-state-dark.html",
+      "sha256": "3b571ce2bc0810586d8c125936fa1d90a898bad74b1079a6d8c6699024ae4c15"
+    },
+    {
+      "name": "diagram-design/assets/example-it-state-full.html",
+      "sha256": "ca864942c8d70da13e2ee19a35661c45be8c42ae79317eb08da2b1f5689a51ba"
+    },
+    {
+      "name": "diagram-design/assets/example-it-state.html",
+      "sha256": "9a91ec8959b77734745ddfa19f3dbf2992a3bf1134cb7352b9778ab3253e8d5b"
+    },
+    {
+      "name": "diagram-design/assets/example-journey-dark.html",
+      "sha256": "c1866ca355d8859d27f6e99d9e2415daf204c313ed4463ae9663ba9e930a9949"
+    },
+    {
+      "name": "diagram-design/assets/example-journey-full.html",
+      "sha256": "e739a7a1dbdd24bd3d9faae798ca02ed7d25b6e6944db1f43307287d541b348d"
+    },
+    {
+      "name": "diagram-design/assets/example-journey.html",
+      "sha256": "3703a5f553e1daabbf17d9785626ab63508bde326967bbce1390c1a72a0f2b37"
+    },
+    {
+      "name": "diagram-design/assets/example-kanban-dark.html",
+      "sha256": "30809cae8600a1852131362df275d9ab1c6aeedc65d3855caed264d48e19f5dc"
+    },
+    {
+      "name": "diagram-design/assets/example-kanban-full.html",
+      "sha256": "e557f78ae75b4f088f148ff7e3006d8c4aa0f8dfc0824e237ba656eb566021f8"
+    },
+    {
+      "name": "diagram-design/assets/example-kanban.html",
+      "sha256": "9171e229f6ca68c228a8ab3f47bd4a4b69f2ea77c2738282713a5f6271b32e1e"
+    },
+    {
+      "name": "diagram-design/assets/example-layers-dark.html",
+      "sha256": "412df7b0710cf14cd95c1e806e708241bda6b3bc8e1f142107adf857ed6aa7d1"
+    },
+    {
+      "name": "diagram-design/assets/example-layers-full.html",
+      "sha256": "6d9a2dc1eaa4f2d7309d93b8dedb9e379bb9debe42787030ee474725d26e68d8"
+    },
+    {
+      "name": "diagram-design/assets/example-layers.html",
+      "sha256": "e4edabd125d9d9de3e27d2a530b7e791042910e97ec71c3d8e23912eafda5082"
+    },
+    {
+      "name": "diagram-design/assets/example-line-dark.html",
+      "sha256": "a9615747b04505d9d3875b70d9e8a85328c362833bf965798456146701015a81"
+    },
+    {
+      "name": "diagram-design/assets/example-line-full.html",
+      "sha256": "d121a15bc242986e2ce490ea34623ceba4eca96d6e16a531ab985fbc60dfd079"
+    },
+    {
+      "name": "diagram-design/assets/example-line.html",
+      "sha256": "8d53adb388306a8593a72c4eea063b8a95a0ba79d2134f51313a645c2554e227"
+    },
+    {
+      "name": "diagram-design/assets/example-loop-dark.html",
+      "sha256": "8ef6feecb47dc6043e1a7714fd0a795e357d484d38df35b594be85105029eb01"
+    },
+    {
+      "name": "diagram-design/assets/example-loop-full.html",
+      "sha256": "975a0d3e2954b928473fdc4e6e1720c84ebf23a84cc295434ea2ec74894d4cc5"
+    },
+    {
+      "name": "diagram-design/assets/example-loop-terminal.html",
+      "sha256": "93a2f86cca043537bf472973c6c1d51de54d85208ec54cd448c40e3f09aa73e8"
+    },
+    {
+      "name": "diagram-design/assets/example-loop.html",
+      "sha256": "7346157c67b6994b274772d0ffeb6c5ae2e935991246bd541e4aab84e31f3a8d"
+    },
+    {
+      "name": "diagram-design/assets/example-marimekko-dark.html",
+      "sha256": "91371c8c9915cd5a9fa5d04ddd425d2a17df8b495e2c1a195de8e73130bb3f44"
+    },
+    {
+      "name": "diagram-design/assets/example-marimekko-full.html",
+      "sha256": "e809f059a9df5634a62bcf0444311bb391b2168b45f4c4d4842a2692f1ff48b5"
+    },
+    {
+      "name": "diagram-design/assets/example-marimekko.html",
+      "sha256": "2b1407bcdc69114d3c74ac4a7e257d5081212b87c2aff05913044fc622c46b4a"
+    },
+    {
+      "name": "diagram-design/assets/example-medallion-dark.html",
+      "sha256": "de936de0ee480c4fe9d789f576e1f9bbbc69613c903b73435879f5cbf02cb23e"
+    },
+    {
+      "name": "diagram-design/assets/example-medallion-full.html",
+      "sha256": "8d75d30cb7ae0d3a5479a929d0b288b8ec8cc9072e1ed167d68e97c64321b376"
+    },
+    {
+      "name": "diagram-design/assets/example-medallion.html",
+      "sha256": "ccd63d89878af1f9d1bcc83e126ea11254f4bbfedb3d87a21e7242793cb2c526"
+    },
+    {
+      "name": "diagram-design/assets/example-nested-dark.html",
+      "sha256": "8c9862a5a41d2fc5485b51cb9aab318595ceadd2f799ccab7b57e3183906c4c5"
+    },
+    {
+      "name": "diagram-design/assets/example-nested-full.html",
+      "sha256": "2b87e484fee759346562080dc7639549176af7998389cb0a8be7303649246494"
+    },
+    {
+      "name": "diagram-design/assets/example-nested.html",
+      "sha256": "fd4001be8af64a8aeae2c9b46e6f476030fcd8791ea3f9b508a503fc5bc70ffb"
+    },
+    {
+      "name": "diagram-design/assets/example-org-chart-dark.html",
+      "sha256": "2cb9f912a9ab635fe72924425a23aabb3ddfcbc704e6fdbc12cd0399b2d1de5f"
+    },
+    {
+      "name": "diagram-design/assets/example-org-chart-full.html",
+      "sha256": "f74b14ed6e30a7cf8bcdc8e78dd97c7549d6c73187dea81a13c06edb6e6b1d78"
+    },
+    {
+      "name": "diagram-design/assets/example-org-chart.html",
+      "sha256": "82356766f5d5af0c10fa60a728c784674138c45416933c15f58d5553a7f4b9b4"
+    },
+    {
+      "name": "diagram-design/assets/example-paved-road-animated.html",
+      "sha256": "a17f220a610f0616a1d416bde05cb8591182293ac6cd25e3746eaaf08663fc19"
+    },
+    {
+      "name": "diagram-design/assets/example-polar-dark.html",
+      "sha256": "7c284696cfed61e832dd4dde814840901967cca64bd54a4cddfff7cbeaddb04e"
+    },
+    {
+      "name": "diagram-design/assets/example-polar-full.html",
+      "sha256": "be8080fa08a05dd27191d3a26585d1246153f9fbdcd5122533833ae57eb016b0"
+    },
+    {
+      "name": "diagram-design/assets/example-polar.html",
+      "sha256": "3bbfe08f63c9be96cecfdb7432b8236d2f0788bf6008e69254cbbef18cd3fc39"
+    },
+    {
+      "name": "diagram-design/assets/example-policy-trace-animated.html",
+      "sha256": "1303da75c366e6013dadbc4be0126ab9db34ed0c7a2fdae507c9bd449e871307"
+    },
+    {
+      "name": "diagram-design/assets/example-process-dark.html",
+      "sha256": "eb0a12c31ab57cce1f300e03c40aedb6d1a2d035320901688b12f32a3805475d"
+    },
+    {
+      "name": "diagram-design/assets/example-process-full.html",
+      "sha256": "801c93a1cde612566800cf6a07dd77ce5c030d4d065153946bdb84d2d88b8bf8"
+    },
+    {
+      "name": "diagram-design/assets/example-process.html",
+      "sha256": "7c336a00d6a63fbebd2f9055af8df1b421f25a209900aa70c4028cd747982fb5"
+    },
+    {
+      "name": "diagram-design/assets/example-pyramid-dark.html",
+      "sha256": "831bc6531d0b3b0eba1b348722a0b3e4d5548f287f5380ddb7e26d3f5edcb80c"
+    },
+    {
+      "name": "diagram-design/assets/example-pyramid-full.html",
+      "sha256": "ca4c4c9a61072c25ec6e3446c8247f201b89d781d3d2000783fb7a4d50680e1f"
+    },
+    {
+      "name": "diagram-design/assets/example-pyramid.html",
+      "sha256": "a49c1dd8f932ea82253c7fbbec54365cb722ae65fba975a15c2aa392c27c5fbf"
+    },
+    {
+      "name": "diagram-design/assets/example-quadrant-consultant.html",
+      "sha256": "0eff4b878e56a0ca3104457128254b1c5b329dc7ed6f891c10807063ccdfb983"
+    },
+    {
+      "name": "diagram-design/assets/example-quadrant-dark.html",
+      "sha256": "ac1edf5d9c1251a51a93eb82db17fc1820811f1934ec59c1272ea7f89c501465"
+    },
+    {
+      "name": "diagram-design/assets/example-quadrant-full.html",
+      "sha256": "b4182d3f570e7379b0124667a3268b41f704541d6c6b2e44a4bede954b851457"
+    },
+    {
+      "name": "diagram-design/assets/example-quadrant.html",
+      "sha256": "95f6100d6059a773bcce44d42a9eedba925226c65cacf6613b8488330ae09934"
+    },
+    {
+      "name": "diagram-design/assets/example-queue-animated.html",
+      "sha256": "826566166454ba86fafd1731f6e591bbdbae0cb6bb49f5968222c49660d5535f"
+    },
+    {
+      "name": "diagram-design/assets/example-radar-dark.html",
+      "sha256": "e24eabbc722e67b83ac498407247e1c09d162ff19e047944a323d44594a68258"
+    },
+    {
+      "name": "diagram-design/assets/example-radar-full.html",
+      "sha256": "5a95adc1d24f5f02b0e5f2c27d901b8c221f50d5586da0e387cc58ecbf34976b"
+    },
+    {
+      "name": "diagram-design/assets/example-radar.html",
+      "sha256": "9572164b5aa0d8d1e0e713e8ffb7ef750d0b04e06d3eb842829fa4bdaaaff2c1"
+    },
+    {
+      "name": "diagram-design/assets/example-requirement-traceability-dark.html",
+      "sha256": "57d580a3afc4d55b417c75ec74bb515823f7fe852151f757c6e4d870a83c742d"
+    },
+    {
+      "name": "diagram-design/assets/example-requirement-traceability-full.html",
+      "sha256": "add40cda3a230d2f46a0f8e0b84a993505dd1221a0fe198cf996e8558205016d"
+    },
+    {
+      "name": "diagram-design/assets/example-requirement-traceability.html",
+      "sha256": "2714f14ef1b15264a566997ae523b46ca0c13a4f2cc145817f43eb78ae56de39"
+    },
+    {
+      "name": "diagram-design/assets/example-ridgeline-dark.html",
+      "sha256": "b430c4ec58ab69c044cba2eb39e20adbc8769cbd85fb5f41d8c3f75136d62f90"
+    },
+    {
+      "name": "diagram-design/assets/example-ridgeline-full.html",
+      "sha256": "33fd98b39d5316ca4b65a65c8cd331c55d032ae5d7de3c94feb5e506168718b9"
+    },
+    {
+      "name": "diagram-design/assets/example-ridgeline.html",
+      "sha256": "8c6a17edea0742642bfa991ba353c414d2e7608fff09c073d52c3f9de2d71337"
+    },
+    {
+      "name": "diagram-design/assets/example-sankey-dark.html",
+      "sha256": "4c2a4ff17cfba1412aee8b6569e76c1d314d9ce64d6038c99e89505225b9baf1"
+    },
+    {
+      "name": "diagram-design/assets/example-sankey-full.html",
+      "sha256": "33f52288399db22c20374ecbfd26ec597b77f3512c03115cea240ece21485bb9"
+    },
+    {
+      "name": "diagram-design/assets/example-sankey.html",
+      "sha256": "5997eca7d06b41cc779abed904ef1b782a5d9be160f9dffcb0fef067142b904f"
+    },
+    {
+      "name": "diagram-design/assets/example-sbgn-dark.html",
+      "sha256": "66a7bd8d24698ac6be39b5446ccfcf85b30febaa1624e4f2d494428be377de10"
+    },
+    {
+      "name": "diagram-design/assets/example-sbgn-full.html",
+      "sha256": "9d9abbea9421019070d088212cc05760b69b739213315b97f4dece24732ef410"
+    },
+    {
+      "name": "diagram-design/assets/example-sbgn.html",
+      "sha256": "58fb8b36be1a47d0bcf9a0eaefd4e9eabb3988f69024a184ec740726bc483253"
+    },
+    {
+      "name": "diagram-design/assets/example-scatter-dark.html",
+      "sha256": "2ddaddaff0268f8668dde187319af30da00bcdb1f2fa5b6f7c3974a4c884faf4"
+    },
+    {
+      "name": "diagram-design/assets/example-scatter-full.html",
+      "sha256": "af03bf90e91b1a4449ee5b776f08df07a40dec1c1fa27457dc75540c8fa4e379"
+    },
+    {
+      "name": "diagram-design/assets/example-scatter.html",
+      "sha256": "baa3fe5115e6a0448fd90629c20729b78eb735d5d95b74501f8d3d0fd8183980"
+    },
+    {
+      "name": "diagram-design/assets/example-schedule-network-dark.html",
+      "sha256": "af2895af046fb61946facf400f83985c9238f998fbfb8beed6b71a3fda4d4f2e"
+    },
+    {
+      "name": "diagram-design/assets/example-schedule-network-full.html",
+      "sha256": "2ef5c8e630d839c40323772f0299acc01e70d1a3086c2d29522d4b0bd2981a1e"
+    },
+    {
+      "name": "diagram-design/assets/example-schedule-network.html",
+      "sha256": "b5694bbc7a480455d4059c7e839127d2fc3f08d7dd0ffdee225c443b4d5fe7dd"
+    },
+    {
+      "name": "diagram-design/assets/example-sequence-dark.html",
+      "sha256": "f2c0fc2e127bce07c78ff09e6b8540f4993d1d85deafbca73af4834b8944e89b"
+    },
+    {
+      "name": "diagram-design/assets/example-sequence-full.html",
+      "sha256": "8e891b0498e318431dbf0a87c7e5a15d4ab51ff513cfea1fc7a71a68642143c9"
+    },
+    {
+      "name": "diagram-design/assets/example-sequence-oauth-dark.html",
+      "sha256": "5d4755a698aa868126b51049445d3468a7b40401e902a80319a62a31a7969e64"
+    },
+    {
+      "name": "diagram-design/assets/example-sequence-oauth-full.html",
+      "sha256": "f067c6bce636a823ac0aaa66c035bb31d75f793f77fb36729110fd9287213fe9"
+    },
+    {
+      "name": "diagram-design/assets/example-sequence-oauth.html",
+      "sha256": "40b38df11cb54fe055c223a44ddaa7363a2ec0c030dc995e7951a1fb8df42083"
+    },
+    {
+      "name": "diagram-design/assets/example-sequence.html",
+      "sha256": "aac9bfcad5a001206567a577e9816e3d0904bb3e1afc9d8505fb576b93292db8"
+    },
+    {
+      "name": "diagram-design/assets/example-service-blueprint-dark.html",
+      "sha256": "b09196833e457a760a435bbee90d21d09525b42ea467e0c0484b8573eb67f6bb"
+    },
+    {
+      "name": "diagram-design/assets/example-service-blueprint-full.html",
+      "sha256": "23a36032d1f4ed031c1bd353a03504e4a53b29a766f2020f9619949f3fd67f53"
+    },
+    {
+      "name": "diagram-design/assets/example-service-blueprint.html",
+      "sha256": "e7c29fa4e09c5a7cff1ec75ee2310e3f1d623f4df80854dc2d72a2dd87c31c87"
+    },
+    {
+      "name": "diagram-design/assets/example-slopegraph-dark.html",
+      "sha256": "36cdffff3d70fa34b091dd0e7814a8892cc6c3436525c666402d790cbbdc5ecc"
+    },
+    {
+      "name": "diagram-design/assets/example-slopegraph-full.html",
+      "sha256": "1815f1854f486c5163780f2d8f9cf9c0b96a7e42594099dfb31bd14c453a1f55"
+    },
+    {
+      "name": "diagram-design/assets/example-slopegraph.html",
+      "sha256": "c20f22a1ba7ae6388d3fae506927242173475f6447da655a96f06f92adfd706e"
+    },
+    {
+      "name": "diagram-design/assets/example-state-dark.html",
+      "sha256": "d5a29f22ee80fef6fe6f857e767fb0bf4afca8bc8f8cbb478f33286d76f88706"
+    },
+    {
+      "name": "diagram-design/assets/example-state-full.html",
+      "sha256": "683febd8bf1c1658f52f44829d2e72e73453484b54d36409737961718fa2a83c"
+    },
+    {
+      "name": "diagram-design/assets/example-state-lifecycle-dark.html",
+      "sha256": "caf933ffcfffd7cc46e4354d5d3dd4d2c0ea8fc5c56e5fefb9b0ec63dc3358d9"
+    },
+    {
+      "name": "diagram-design/assets/example-state-lifecycle-full.html",
+      "sha256": "6b354ce8290c458d3fdce5d30f8f759c8879c9ca490c115156ff6e746c4d3cc2"
+    },
+    {
+      "name": "diagram-design/assets/example-state-lifecycle.html",
+      "sha256": "0c8406d87facec01143bc4356d896a3ffdc7c429ae481e7ee9fbcd06bfae674c"
+    },
+    {
+      "name": "diagram-design/assets/example-state.html",
+      "sha256": "33a210ded8261c3117222a7d897a17ccddae89267c4779f19eeaf868a5545a15"
+    },
+    {
+      "name": "diagram-design/assets/example-steps-dark.html",
+      "sha256": "8b843dc4b13dab50ee21655c3fda409a391e8b2c4e57a9e1e677a1388d2c6bcc"
+    },
+    {
+      "name": "diagram-design/assets/example-steps-full.html",
+      "sha256": "7b61dc17af1da242c6ddbb3957b592975a400482b359cb7649355ac82f77cda5"
+    },
+    {
+      "name": "diagram-design/assets/example-steps.html",
+      "sha256": "86c1a6acba504c9d04237c5a66d94dce01ef64ec4f89edca16a5fa8a74f6f14d"
+    },
+    {
+      "name": "diagram-design/assets/example-story-map-dark.html",
+      "sha256": "0c288216307ff36b43b513445e0e63fa83ed5902695ead17fdd507a470acc6b7"
+    },
+    {
+      "name": "diagram-design/assets/example-story-map-full.html",
+      "sha256": "fd3a8394c161f8db01c51eb8c3e89b3e0e6fbc85da45c221820dc4ff18036362"
+    },
+    {
+      "name": "diagram-design/assets/example-story-map.html",
+      "sha256": "2e8765e83ee8fb3c62bd31105d3a73b9f11400035036466d14ec59874e194dde"
+    },
+    {
+      "name": "diagram-design/assets/example-streamgraph-dark.html",
+      "sha256": "986d4485111c165a18f0eb86055aa326f932c618d26c32f90d6b9457f9189515"
+    },
+    {
+      "name": "diagram-design/assets/example-streamgraph-full.html",
+      "sha256": "dbc513480b04e07056c6ca0532017ea56b107c278eb70360868fa484b762aedc"
+    },
+    {
+      "name": "diagram-design/assets/example-streamgraph.html",
+      "sha256": "92f45dca6ce38436d1a790424ec1212b4b5eed74a1a309f85fa037c68facbff5"
+    },
+    {
+      "name": "diagram-design/assets/example-swimlane-dark.html",
+      "sha256": "d7038fab163c5fc5f56b58502a0d1e07d2961d08a6f6cd10a729864d670186de"
+    },
+    {
+      "name": "diagram-design/assets/example-swimlane-full.html",
+      "sha256": "dc7bf931bb2ee07072f0fe1e151b0b39a79e0da0317836f897c46b5d2a88953d"
+    },
+    {
+      "name": "diagram-design/assets/example-swimlane.html",
+      "sha256": "c044be167127091b9bc442fdfe7d1dea439a7de23ea2c9819fb8382e511bb6e9"
+    },
+    {
+      "name": "diagram-design/assets/example-timeline-dark.html",
+      "sha256": "fb9a45991b281e7937e8288abbfeb6eb12e0140ee5dcac17821721d5129fb647"
+    },
+    {
+      "name": "diagram-design/assets/example-timeline-full.html",
+      "sha256": "03b38d6dc44286113cf6680ece546affa53ff13092118fb8b4a68b671f55069f"
+    },
+    {
+      "name": "diagram-design/assets/example-timeline.html",
+      "sha256": "d853c86bfd40491d5b747a07ca10b9d55d3349701ca01f508d83ba972b805788"
+    },
+    {
+      "name": "diagram-design/assets/example-tree-block-decomposition-dark.html",
+      "sha256": "1a862a84bb85391a850e6c6cc5d657dd019a1c2a4efe8e7d05f6045b876856df"
+    },
+    {
+      "name": "diagram-design/assets/example-tree-block-decomposition-full.html",
+      "sha256": "9c315f8dcb3693c6c79e9057198e13cb6bd10eb2faa6ed2a5a1956f489271543"
+    },
+    {
+      "name": "diagram-design/assets/example-tree-block-decomposition.html",
+      "sha256": "c5f3051ea93495e6b040d25642ca7a5e67664678bb5e3147509404ed068551da"
+    },
+    {
+      "name": "diagram-design/assets/example-tree-dark.html",
+      "sha256": "43aa056d0761d323cad0bd6205de3083fe7413af4e10639cad5e92c8ed41beac"
+    },
+    {
+      "name": "diagram-design/assets/example-tree-full.html",
+      "sha256": "ee52773ac71a12d584fbe33569da0a64481e05c94ac1ab4729653552e631d8cc"
+    },
+    {
+      "name": "diagram-design/assets/example-tree.html",
+      "sha256": "6812d3e99c21ddc29d346cfb3713ea997bd6ac1fcb5b29b5c764c200afa0ea20"
+    },
+    {
+      "name": "diagram-design/assets/example-treemap-dark.html",
+      "sha256": "43cbbb2ec7c30a71edf5f5436e51dd8369cedb1da80f6e6241b62278ea4e5698"
+    },
+    {
+      "name": "diagram-design/assets/example-treemap-full.html",
+      "sha256": "9339c9007d81969f6d04c30edcf9d3ef558f753ecf9cd8f401978551cfc5c069"
+    },
+    {
+      "name": "diagram-design/assets/example-treemap.html",
+      "sha256": "224c33a048dc64cbbd687bd826a3a09c8178dcd3d311ea3b53bc43f767f420f6"
+    },
+    {
+      "name": "diagram-design/assets/example-uml-class-dark.html",
+      "sha256": "eca2e26603714d4df494532a2a712101321a484cc2d1263f7629b8f0e214357d"
+    },
+    {
+      "name": "diagram-design/assets/example-uml-class-full.html",
+      "sha256": "0c73c3f1b9b4dd569d264a0caff859bf0a3a82849432294c73fed8435a4772e7"
+    },
+    {
+      "name": "diagram-design/assets/example-uml-class.html",
+      "sha256": "98e58c2833cc6b4f2b3e176bbf173907e7168aedf5310cb900d7bdfeb6e22c8d"
+    },
+    {
+      "name": "diagram-design/assets/example-unit-grid-dark.html",
+      "sha256": "5d7accc0bfe99114f1ada56883406d25bf5db9fc5ea8792a45e11ca16ea8cbb6"
+    },
+    {
+      "name": "diagram-design/assets/example-unit-grid-full.html",
+      "sha256": "29edee8fd8e0a05475dc44af632e101fbb840fda3ce6fe751d814f64b3322fea"
+    },
+    {
+      "name": "diagram-design/assets/example-unit-grid.html",
+      "sha256": "a09af380f38271521a32d5f0959a440d736071d0a96ebf97586d19e2c96c83e0"
+    },
+    {
+      "name": "diagram-design/assets/example-venn-dark.html",
+      "sha256": "ea604fc7ff3c2da573bba856b54b0ac6a95491f26cb707caefda94ac64215a4f"
+    },
+    {
+      "name": "diagram-design/assets/example-venn-full.html",
+      "sha256": "7dc6a440cc8881f70f6184200e3557a7501d21f93495a5aa209c6c8c479dd0ba"
+    },
+    {
+      "name": "diagram-design/assets/example-venn.html",
+      "sha256": "a9f6ab1f15906f7618a2f876bc9cd998a1b0be9b31b7e49eeaf42c3c156340f6"
+    },
+    {
+      "name": "diagram-design/assets/example-wardley-dark.html",
+      "sha256": "80aff4e268d3775541eca4cf1c1cac918f0895637cd79568d4895e84b9f2046b"
+    },
+    {
+      "name": "diagram-design/assets/example-wardley-full.html",
+      "sha256": "1986784529ddb529a3d321e6dbc2add1046abccba5fd8bcab23679742731769d"
+    },
+    {
+      "name": "diagram-design/assets/example-wardley.html",
+      "sha256": "a386727c65063f36df75e096f963c305ca540799c5005daf079ff05e05428436"
+    },
+    {
+      "name": "diagram-design/assets/example-waterfall-dark.html",
+      "sha256": "ce4eb6038b09b87eca88b6981a7b43d19f603f480b6e91fb16d5d7c58a9103a6"
+    },
+    {
+      "name": "diagram-design/assets/example-waterfall-full.html",
+      "sha256": "5a5987e9988cad66b26f769e07eca805796895a951a8cc084f0e0aa8503fca09"
+    },
+    {
+      "name": "diagram-design/assets/example-waterfall.html",
+      "sha256": "501231921ae5065423f75efa6a37fbfc4753ef76d26b9ab116902dc9964ad818"
+    },
+    {
+      "name": "diagram-design/assets/icons.html",
+      "sha256": "8301219558a40abce2d739def01feda6a8b72adce00f8d60154c989dfb581090"
+    },
+    {
+      "name": "diagram-design/assets/index.html",
+      "sha256": "9519552a59e3b47cce9c6ab025fe3b8f9ba6526a5e71a00ccd58604da5414211"
+    },
+    {
+      "name": "diagram-design/assets/template-dark.html",
+      "sha256": "98428c8de2c4fe8e799d7110606421effb876e2e788f8639140854c1033d82d5"
+    },
+    {
+      "name": "diagram-design/assets/template-full.html",
+      "sha256": "bfe0aa003eb264f4a2b6f10c540d9d7a53950574ed0f5dba2af3cac61fc2f52a"
+    },
+    {
+      "name": "diagram-design/assets/template-motion.html",
+      "sha256": "0dc228e58e5810fe99d80b0895515bb9a7f129ced1de2960d343f1e9539d5359"
+    },
+    {
+      "name": "diagram-design/assets/template-terminal.html",
+      "sha256": "d449b50f439214cef9025b91f7ad4d8f786c0f329496aa95b5ea864c1586708d"
+    },
+    {
+      "name": "diagram-design/assets/template.html",
+      "sha256": "f6978a9d50dd286f32ab149bcf505261b9fc331df7320071f87509a285dee7f4"
+    },
+    {
+      "name": "diagram-design/LICENSE",
+      "sha256": "bb7e12e91fecef43024111123ff784cec6c485585561d8b552557c0173b3ed29"
+    },
+    {
+      "name": "diagram-design/references/animation.md",
+      "sha256": "32c42b24832bfea8a5ee8a7e44b2fec0a9243bb7b8afe408caa379ad5f74774a"
+    },
+    {
+      "name": "diagram-design/references/doctor.md",
+      "sha256": "3df848b2431ea9cacc0898ef774c92d58dd7c2e6da26f474ea18d0266e445ff8"
+    },
+    {
+      "name": "diagram-design/references/export-registry.md",
+      "sha256": "6d35bdccf32e7a2f28ebafac75d099451881a3ad9e268798c86acea2c2c66410"
+    },
+    {
+      "name": "diagram-design/references/export.md",
+      "sha256": "4f111808798f936960f6e53fadcca60a243345ebd8822eee7beff537f89a1bcb"
+    },
+    {
+      "name": "diagram-design/references/import-drawio.md",
+      "sha256": "55e340657f7c2f54c9be2349b4b71786779e4ae5d89fb4c1ce4f31de5e49ec08"
+    },
+    {
+      "name": "diagram-design/references/import-excalidraw.md",
+      "sha256": "323260ca813c3ee5c196362d6424779ee1d3cfcc1afb23329f60d59674a3aeec"
+    },
+    {
+      "name": "diagram-design/references/import-mermaid.md",
+      "sha256": "29fb3a127ee1626a1b8b2b1302981faaa79bfa2687e34caa2384848626e9106a"
+    },
+    {
+      "name": "diagram-design/references/import-plantuml.md",
+      "sha256": "12b98f00c25fa417489e8ae6a9daf2e4accc8c2450d2f1ed3511fcb55567a3ed"
+    },
+    {
+      "name": "diagram-design/references/layout-budget.md",
+      "sha256": "7c737e95195e002a0f92a04e2e8671548e8c634f0ee183a4c22b7ed6db5c25a4"
+    },
+    {
+      "name": "diagram-design/references/onboarding.md",
+      "sha256": "9bce76eaa8a5111967fe614133ced2f583cbd33ac9b6494758e3061466428c7f"
+    },
+    {
+      "name": "diagram-design/references/output-spec.md",
+      "sha256": "c4f47cbe340cd6020ced888c1bf1a96a91c975b78fe4704564ff89bfa6667d24"
+    },
+    {
+      "name": "diagram-design/references/primitive-annotation.md",
+      "sha256": "c4cab11c4660375856a8bea668922b07932199dc26a695ebcf95c5a23ba03ec5"
+    },
+    {
+      "name": "diagram-design/references/primitive-icons.md",
+      "sha256": "ea768a2b2f169ff3cd98ed41da9ad3a30ed92374bc2da44a8ba83f1f3d453c43"
+    },
+    {
+      "name": "diagram-design/references/primitive-sketchy.md",
+      "sha256": "8859f0d70c10f46f59817cb348346e7fb9e1609b70a4a513d297b8c850c866a4"
+    },
+    {
+      "name": "diagram-design/references/primitive-terminal.md",
+      "sha256": "7b52c2fb229c822a60b0061caa64ae6a68aacd4f1c22a1a98d1d0eaaa2333b55"
+    },
+    {
+      "name": "diagram-design/references/primitives-core.md",
+      "sha256": "601305baed49217870dda15a0ebc879a6a560608cb63fe2108aaebee1abefbc9"
+    },
+    {
+      "name": "diagram-design/references/profiles.md",
+      "sha256": "8afea09015a456b218287f08a2e9ac44bb50f6a9ebd2a7c1487bd774e89f9016"
+    },
+    {
+      "name": "diagram-design/references/semantic-patterns.md",
+      "sha256": "b41e138be01ed274d2d360e1dc0b7eaadb4628ca6ceca0327f60abb8174a9b08"
+    },
+    {
+      "name": "diagram-design/references/style-guide.md",
+      "sha256": "320881ec802004384c09ce4f4f087b9242d926b08071d6b908160e14c707d155"
+    },
+    {
+      "name": "diagram-design/references/type-architecture-delta.md",
+      "sha256": "e5813f26e1fb924863efe70db36f112e1b9570e47335d7f6fa6e46473136e4e5"
+    },
+    {
+      "name": "diagram-design/references/type-architecture.md",
+      "sha256": "28260c9c0a72fe17ddf6eed7b1fff01c04f58f62bbb7147c45372574c9e38eea"
+    },
+    {
+      "name": "diagram-design/references/type-axonometric-plan.md",
+      "sha256": "be8ead6d582df5c19fdf611f7540c058f166929293155ab40ddc3ef524232ba6"
+    },
+    {
+      "name": "diagram-design/references/type-bar.md",
+      "sha256": "0e4d2c7b1df4b1c7a1c47c27db1d298f810bc73f4eb30186eda9827518d38f5b"
+    },
+    {
+      "name": "diagram-design/references/type-data-flow.md",
+      "sha256": "ad1cd8358c9360663200f5100a199e57e43a4e6702982752220ad423127941e8"
+    },
+    {
+      "name": "diagram-design/references/type-db-schema.md",
+      "sha256": "91f017b8813cfc63d775809d18659971d0aa5982967af94d47def31690713083"
+    },
+    {
+      "name": "diagram-design/references/type-dependency.md",
+      "sha256": "1ed31b9888c79533e42da4b5ba5bf3ddad71fc843fb6beab797a99456cb64c08"
+    },
+    {
+      "name": "diagram-design/references/type-deployment.md",
+      "sha256": "296adfee79069e8fd8f9a19012cca731c5cc237990a0274ca1a8a807173c9fec"
+    },
+    {
+      "name": "diagram-design/references/type-dp-integration.md",
+      "sha256": "b84195582b3daa1139dced192253ba97dd6984cfd7ba9a0da76a44588f744119"
+    },
+    {
+      "name": "diagram-design/references/type-dp-security-matrix.md",
+      "sha256": "209f4870ec19d90eff1ab80ecfe0062f3a5075c3b666b1a3a900a27260ba8832"
+    },
+    {
+      "name": "diagram-design/references/type-er.md",
+      "sha256": "d1495abeb6f5004bd89fface17d3767ebab71c8450dca195b055e18bf3132c57"
+    },
+    {
+      "name": "diagram-design/references/type-event-modeling.md",
+      "sha256": "b0d8d8a5ba2064cedde94db16c01986e72ac2a22536270635a59710cf6591a76"
+    },
+    {
+      "name": "diagram-design/references/type-exploded.md",
+      "sha256": "785b904ce1a1be806824c97a5719578a2c32c931fb424d0a1a69c4480a527152"
+    },
+    {
+      "name": "diagram-design/references/type-fishbone.md",
+      "sha256": "3441d3c73334813bf55cf1d0d96ea1aa4f9e46a60001ba83dfe9442be1745f8b"
+    },
+    {
+      "name": "diagram-design/references/type-flowchart.md",
+      "sha256": "c2af5e2b849255ae4859125db7b101b74bfb9b201204725c1e83fac51a98ebab"
+    },
+    {
+      "name": "diagram-design/references/type-gantt.md",
+      "sha256": "3580a844aadd48d36e5190485fb9a2f369f592a26184eadb964eb916dbc0e42a"
+    },
+    {
+      "name": "diagram-design/references/type-git-graph.md",
+      "sha256": "ebfd6b561fe25f20a7550bdca895350438568e81f6e6fb112da15f9b9737de3a"
+    },
+    {
+      "name": "diagram-design/references/type-heatmap.md",
+      "sha256": "9ea18de9d461abd8afddef34c7658812ea7f2b22e45fbc3b03caa1099765966a"
+    },
+    {
+      "name": "diagram-design/references/type-high-level.md",
+      "sha256": "f9629c9b3dd4b85da3a19c762d0f5fd58213b5e3994ad783b2033f4e83260264"
+    },
+    {
+      "name": "diagram-design/references/type-it-state.md",
+      "sha256": "b5c35f1703a53e3ca4196352912898e5ea5f1fce054a40d4a3568629535cd7ec"
+    },
+    {
+      "name": "diagram-design/references/type-journey.md",
+      "sha256": "85be7b12d841aec1638d67ad9a599d313a9d42300e35af675a87a0a3e67d9b6f"
+    },
+    {
+      "name": "diagram-design/references/type-kanban.md",
+      "sha256": "447a8a231d5bb1e822945a02e8bd4adc219b0791bb0182cab48680fbbd88d045"
+    },
+    {
+      "name": "diagram-design/references/type-layers.md",
+      "sha256": "a822afe4e06ffaf9793f5466810e2504c020e6ae3abd0b9e53c6f7b1368f2609"
+    },
+    {
+      "name": "diagram-design/references/type-line.md",
+      "sha256": "f29a97ab0e72b23365304dfda6640503e37244eaad2c3851069585a569814089"
+    },
+    {
+      "name": "diagram-design/references/type-loop.md",
+      "sha256": "9ac996dfa83f41064477f10b61b6bdd2b0ceaefa6053b87432554668adf22af6"
+    },
+    {
+      "name": "diagram-design/references/type-medallion.md",
+      "sha256": "a1af03521adb53431766a559e05c984ee07871fd3cf495cf63146999f56f6f42"
+    },
+    {
+      "name": "diagram-design/references/type-nested.md",
+      "sha256": "c16da375df52f047748c65276f564a1b0d7d2dd420170b92dbf7cdac68981516"
+    },
+    {
+      "name": "diagram-design/references/type-org-chart.md",
+      "sha256": "fd64716f3f419f41785c40fbabb96b36cfddcdfd0cc7ee444585f3e2b528f9c9"
+    },
+    {
+      "name": "diagram-design/references/type-polar.md",
+      "sha256": "11237fa0be82c3c6e963bc1aaed20283d839c7570dadfd0805e202ea129edba0"
+    },
+    {
+      "name": "diagram-design/references/type-process.md",
+      "sha256": "cefb9669074ecbc7cd4c78dccb941db1ae52b5bbdc5f20b66edcdf05ea7e2928"
+    },
+    {
+      "name": "diagram-design/references/type-pyramid.md",
+      "sha256": "c21ef0c6f3832eb30f0cd1aef0e0ec72b6758abbb1b8128acf36e81384679714"
+    },
+    {
+      "name": "diagram-design/references/type-quadrant.md",
+      "sha256": "eb7d542ddac72e2e1a75cb7ca64ddb67901283859413a133a332137e7fb9e5b1"
+    },
+    {
+      "name": "diagram-design/references/type-radar.md",
+      "sha256": "49c66e7921e1fd7575cf879852c41aa86e0db7f98b0c8105e3103202af49f563"
+    },
+    {
+      "name": "diagram-design/references/type-requirement-traceability.md",
+      "sha256": "7e4861050a1a3edb93bdc1f05c2fd8578186bfe29e24158b93de580cc90720eb"
+    },
+    {
+      "name": "diagram-design/references/type-sankey.md",
+      "sha256": "874866a0867e56525f11f38a11b442b9c33f02f416b632ee76aced7f3bfc2bb5"
+    },
+    {
+      "name": "diagram-design/references/type-sbgn.md",
+      "sha256": "56de1ca4d3b2a8e3bf9b6b490bbe8165d963875213a67960a1c67cf3bb8036a8"
+    },
+    {
+      "name": "diagram-design/references/type-scatter.md",
+      "sha256": "e0066ff48cf7af900eea5570abeb060ca8ebbbc60676ac677cfca997c2062b6c"
+    },
+    {
+      "name": "diagram-design/references/type-schedule-network.md",
+      "sha256": "f4b5dbff04a02377b8ba90a9a4b00a3421bb014e89c157e6623c8b7a0cb9ea76"
+    },
+    {
+      "name": "diagram-design/references/type-sequence.md",
+      "sha256": "e3a109d4983a951ff670346c352529e48619c1e81db1774edfa6f05d3e93f778"
+    },
+    {
+      "name": "diagram-design/references/type-service-blueprint.md",
+      "sha256": "ae0475dc5972273d3ff2ab0bf53ae9947e8e35f59decef85f4422459c60c64ca"
+    },
+    {
+      "name": "diagram-design/references/type-state.md",
+      "sha256": "9c8ed85762d5bbb3672907bc1664ebf94bcc72850efbacf33d5ee12731053122"
+    },
+    {
+      "name": "diagram-design/references/type-steps.md",
+      "sha256": "2eb15d75d99d0ef37659c417a2730194cae7804f320953cd04096aa6fc0e6c23"
+    },
+    {
+      "name": "diagram-design/references/type-story-map.md",
+      "sha256": "0ab4fae3de1f9909e20f27ca30414c5574fd8af583c28e1f55ba2af1b50f51fc"
+    },
+    {
+      "name": "diagram-design/references/type-swimlane.md",
+      "sha256": "3557f11a03e5660e4e44e767caba91a4b8c35892d9aa920967b4387708bcf9fb"
+    },
+    {
+      "name": "diagram-design/references/type-timeline.md",
+      "sha256": "a6b4ad26c05957835705229579f8c733b32791de9d01f9f268fea8a70228f501"
+    },
+    {
+      "name": "diagram-design/references/type-tree.md",
+      "sha256": "60194950ef4e46725d7670d93e405a7d4b9af44bf775c549b8f3ce63ca6ce15c"
+    },
+    {
+      "name": "diagram-design/references/type-treemap.md",
+      "sha256": "7c80b1aa7f3fff205ec74261d874971f5bb09324e3cd357d58c0214acdbbf2de"
+    },
+    {
+      "name": "diagram-design/references/type-uml-class.md",
+      "sha256": "2940353d4c0afeb25b8d5e830e3408d5fdec3c4c89504739f5d847e064ad12c2"
+    },
+    {
+      "name": "diagram-design/references/type-unit-grid.md",
+      "sha256": "f27f319d8d68348adcf99221f9c3e54bfca6fa2c9cf20c4afab5222719b26eca"
+    },
+    {
+      "name": "diagram-design/references/type-venn.md",
+      "sha256": "7ead49ed70f1b2506beb83e9c84862d7dbc63f1225f0e50ecc6e2b1b4a632b38"
+    },
+    {
+      "name": "diagram-design/references/type-wardley.md",
+      "sha256": "4060402f648fa2ec858850f532675f52ac5d5df0b209c9c9450cc3df332114fb"
+    },
+    {
+      "name": "diagram-design/references/type-waterfall.md",
+      "sha256": "07db1d30ce52356884b9c7005ad473434c6104257eee0252e3487209e59d0da9"
+    },
+    {
+      "name": "diagram-design/scripts/drawio_extract.py",
+      "sha256": "328e683a2d536a15a45ea8dfc1887bd62f9f1195910f21384dfed6206ae1f7c7"
+    },
+    {
+      "name": "diagram-design/scripts/excalidraw_extract.py",
+      "sha256": "58f7284b6ee4c1d98d3ec5d7b59221ed273ef2efe76b34ac386de2d194fc087b"
+    },
+    {
+      "name": "diagram-design/scripts/export_pdf.py",
+      "sha256": "1d51c6864d19e77b4b92c22102df133b748ed18aa36605c815f5df78cb4c298b"
+    },
+    {
+      "name": "diagram-design/scripts/export_png.py",
+      "sha256": "430ddcc2d39441808bd4217fbdeb944dbb6de0be281782705a81747986d7d348"
+    },
+    {
+      "name": "diagram-design/scripts/export_svg.py",
+      "sha256": "b5f45b8a36138874e095e07d22c3eaa2322a53927616c8eec5861ddbe9e89d2e"
+    },
+    {
+      "name": "diagram-design/scripts/mcp_server.py",
+      "sha256": "4bd7fb959fd458e60e0bf59835ed5bf56456e6ab29c39fc320447fad756e89dc"
+    },
+    {
+      "name": "diagram-design/scripts/mermaid_extract.py",
+      "sha256": "aab160406a80125c24648c63cc01936306b76623a20dead3b89fe715bc7a6a88"
+    },
+    {
+      "name": "diagram-design/scripts/plantuml_extract.py",
+      "sha256": "d4c2fe72ed59b1f046aeea88adad7f2d94da7471e25ce2b616323f00cf61863c"
+    },
+    {
+      "name": "diagram-design/scripts/self_check.py",
+      "sha256": "7e7b8bb1fbcac8aeba7998d449b9108422be22212e558c72a68f9829f590c52f"
+    },
+    {
+      "name": "diagram-design/scripts/verify_geometry.py",
+      "sha256": "84b55d62c5640860108fdb51778f504324135558bfcf3f6f97d52e2bc5eead99"
+    },
+    {
+      "name": "diagram-design/SKILL.md",
+      "sha256": "6f1259d2807a105502184e8cbbce730ab3407259c892ea961c79cc0307e47faf"
+    },
+    {
+      "name": "dotnet-aot-compat/references/polyfills.md",
+      "sha256": "d60c955f0fc16fc0d90ac34242e7e14ac2c773a5405c2f53850dbe795b8fa31f"
+    },
+    {
+      "name": "dotnet-aot-compat/SKILL.md",
+      "sha256": "7971aab97bdd585def34e7548b81e7d8efb0f8362fea8e9015a40dbc21a90402"
+    },
+    {
+      "name": "dotnet-best-practices/SKILL.md",
+      "sha256": "f27446f54bb1a4adbc9c9438d4730d8a9c54b384a66c632ec7f0ee4c958b4365"
+    },
+    {
+      "name": "dotnet-design-pattern-review/SKILL.md",
+      "sha256": "e94f172c8e6cb96d962fe9f67d64c1b2b9886ef078eda4d41c9fc3e9dcbfa97b"
+    },
+    {
+      "name": "dotnet-integration-testing/references/aspire-kind-testing.md",
+      "sha256": "44b62b88185636aaacaef7bde3dada871da8c4dc3315da6b5d61c1b6e991a02c"
+    },
+    {
+      "name": "dotnet-integration-testing/references/aspire-testing.md",
+      "sha256": "c4c172285d3998050bdb2156a032d922c46c5a373cf77d5165f8cc9c57373558"
+    },
+    {
+      "name": "dotnet-integration-testing/SKILL.md",
+      "sha256": "6e69bf68674418302fd0476c671ae98b2b270b4baf380cb9a6ddecda418fe84b"
+    },
+    {
+      "name": "dotnet-test-execution/SKILL.md",
+      "sha256": "eedc3ebe251b7922710c3a4317c074c4dc5c71774119d494c7bd9980c1ac5330"
+    },
+    {
+      "name": "dotnet-test-quality/SKILL.md",
+      "sha256": "c07ecde2686ebf5e138ff537678cca23d829490d3beb8d9783bf8e73f1338923"
+    },
+    {
+      "name": "dotnet-unit-testing/SKILL.md",
+      "sha256": "62bd831aae18d87fbdf5d845225d865785b22a3fed546bb812a49cdaee6b1911"
+    },
+    {
+      "name": "dotnet-upgrade/SKILL.md",
+      "sha256": "9e3e789579cc333971b04deaa3627e4e6fadfa2ad237f60a63730c34e8554587"
+    },
+    {
+      "name": "dotnet-xunit/LICENSE",
+      "sha256": "1e123c7e84d46506859859e2c0e2bc32890d588dbc2574c3f12a935c98eddb35"
+    },
+    {
+      "name": "dotnet-xunit/SKILL.md",
+      "sha256": "4e34e1f95bbe57b9d104963169c5b738fe6d30de00e130c2f4724e04ae450cb3"
+    },
+    {
+      "name": "efcore-patterns/LICENSE",
+      "sha256": "1e123c7e84d46506859859e2c0e2bc32890d588dbc2574c3f12a935c98eddb35"
+    },
+    {
+      "name": "efcore-patterns/SKILL.md",
+      "sha256": "5dd6ed682acc7338f1a28311c1e4a2e8bf322f597c127d69d86226d3a890f6ba"
+    },
+    {
+      "name": "github-execution-planning/references/issue-classification.md",
+      "sha256": "b52d8d4a66de8d254347bc7758ebdb79860eabd01fedf74769225eded5f9404b"
+    },
+    {
+      "name": "github-execution-planning/references/issue-relationship-bridge.md",
+      "sha256": "6ed6487920c777f64815a74b275f101e72d928b8396cacf807808bd8e8f05789"
+    },
+    {
+      "name": "github-execution-planning/references/issue-structure.md",
+      "sha256": "9175e4c9481f3245ddaf825d41d864e030a29728c7bc1015fcf0d49d9fa08eb0"
+    },
+    {
+      "name": "github-execution-planning/references/pr-stacks.md",
+      "sha256": "902f2fda47779b1db06b6735f389b156f5b1807202b3f7ab55c49fa95b13d534"
+    },
+    {
+      "name": "github-execution-planning/references/teck-monorepo-labels.json",
+      "sha256": "21089b6417803bda00ae7a22d280397adcd10cc1f2826442b02826261dbdbec7"
+    },
+    {
+      "name": "github-execution-planning/SKILL.md",
+      "sha256": "f69276815f3bed634723eb7c431c401d45ac1ab9c7560030e85143af3eae5e3f"
+    },
+    {
+      "name": "github-publication/SKILL.md",
+      "sha256": "a05de63bdfe5663623c9daaacb469cdc2d47685776b3f8b90c27b4909c249056"
+    },
+    {
+      "name": "http-client-resilience/LICENSE",
+      "sha256": "1e123c7e84d46506859859e2c0e2bc32890d588dbc2574c3f12a935c98eddb35"
+    },
+    {
+      "name": "http-client-resilience/SKILL.md",
+      "sha256": "0c6ec49c73249ba6f804c4668f9e5550bf3ad5c67cbed2b801c9a26a673b40cd"
+    },
+    {
+      "name": "i-have-adhd/LICENSE",
+      "sha256": "8acbb618089b738404f76ac60fca1aaa995d9a87995eddf95f0b777acd7f7d2c"
+    },
+    {
+      "name": "i-have-adhd/SKILL.md",
+      "sha256": "88955c019bbb1419ff4b49dbb1f80a867467de6233d7865af2e06a7d7b76c7d3"
+    },
+    {
+      "name": "keycloak-administration/LICENSE.md",
+      "sha256": "d8ee072a1f6bafe833126b5ceecfba251bbbe0c0ba230840003d883c0f30e7a2"
+    },
+    {
+      "name": "keycloak-administration/references/authentication-sso.md",
+      "sha256": "319e12cc669e5351c498e9cb5224f2353eeb38093bd2f4bf0b0d03a81c5daf2d"
+    },
+    {
+      "name": "keycloak-administration/references/authorization-rbac.md",
+      "sha256": "26d4a004731052aa407bc79a11c2c897b59cd4deefcc440ffc5fe1bb2474e0d6"
+    },
+    {
+      "name": "keycloak-administration/references/client-configuration.md",
+      "sha256": "dfb34fcc1bafe877d3ddd3f39e555a2c52e720de5fc090111dab8f55925c35c5"
+    },
+    {
+      "name": "keycloak-administration/references/ha-scalability.md",
+      "sha256": "5ba8b6f92f35e8c5d71ea9538ccabe6e622c5834be54087818d9b3d58f9f3e3d"
+    },
+    {
+      "name": "keycloak-administration/references/integration-examples.md",
+      "sha256": "e1f4bc41ea4890ff6a2c0b2173b6614feb548d5cca492a8dcd5ce16048fa49f1"
+    },
+    {
+      "name": "keycloak-administration/references/realm-management.md",
+      "sha256": "50467249a1c70e50dad8e7f12fbd1928a6a4d42c23f091ab85783eeabadb0295"
+    },
+    {
+      "name": "keycloak-administration/references/security-hardening.md",
+      "sha256": "3704eb2bb04e8e4976734f33b8a68dcc3ede29c23e197cddd1c57bbe557f6e12"
+    },
+    {
+      "name": "keycloak-administration/references/troubleshooting.md",
+      "sha256": "4092d8e8c91cf71cdb4cf414b71b09829e3efdeb6693b7f6ef56ddfedf0c2bd3"
+    },
+    {
+      "name": "keycloak-administration/references/user-federation.md",
+      "sha256": "f3f5b3643517fee244d80bf1071145ad776a7c82a31d659c2302d2f8d1736318"
+    },
+    {
+      "name": "keycloak-administration/SKILL.md",
+      "sha256": "566e0abd674a6bbe4f774f67de0cfddc360f5a2eacb119f3300768a7fe973473"
+    },
+    {
+      "name": "keycloak-auth-services/references/admin-sdk.md",
+      "sha256": "a7736231a502447e2c9526a418e5581feb6c889fc36f4a62f72d9bd4c223264d"
+    },
+    {
+      "name": "keycloak-auth-services/references/authentication.md",
+      "sha256": "aa1bccd83636fc7422ce4aa273e3e4a73659547ca5e1d367371dfbdbe542e3e1"
+    },
+    {
+      "name": "keycloak-auth-services/references/authorization.md",
+      "sha256": "400f1d349c5edb7cb0e14eec5a4882318305348590ab066def74b8daee237160"
+    },
+    {
+      "name": "keycloak-auth-services/references/configuration.md",
+      "sha256": "db74704831755005a1e3c83aac07010bba3d9ab1eebcf5552fc7528516497a9b"
+    },
+    {
+      "name": "keycloak-auth-services/references/devex.md",
+      "sha256": "7020961a916d2e08ffd6b9850c3699bede5cdacb95ea88b714e98aaf2988a5ad"
+    },
+    {
+      "name": "keycloak-auth-services/references/organization-authorization.md",
+      "sha256": "4c1e529d0f3fba2aa8dc61e0ae6c1a31b9b8fe4ac77400b51a3bfee311458224"
+    },
+    {
+      "name": "keycloak-auth-services/references/protection-api.md",
+      "sha256": "aac09de6ef3e022b6ffa40a2e92f3137ac2a64cea3822cc3e9c905aad6874e0c"
+    },
+    {
+      "name": "keycloak-auth-services/references/resource-protection.md",
+      "sha256": "37b7dbc91b842d9816820e39c7ba84fb506c9e8ee5f4cd85965d2db9187a29fa"
+    },
+    {
+      "name": "keycloak-auth-services/references/troubleshooting.md",
+      "sha256": "fb5630dd4af2e5fe44885390f101288ab56387053aa8c0f9e0f923211bc0a832"
+    },
+    {
+      "name": "keycloak-auth-services/SKILL.md",
+      "sha256": "5fdce97cf42f9a93aa97cf8e392eeb86baec82a2c730398c9335ac0c4ade91e9"
+    },
+    {
+      "name": "next-cache-components-adoption/references/dev-only-validations.md",
+      "sha256": "57383f4216cf0409041cf0129f97bad0f489246f7c4fa9e7308576b6b843817f"
+    },
+    {
+      "name": "next-cache-components-adoption/references/per-page-decisions.md",
+      "sha256": "5064a7efdfe073bb644883edfa00ae919b60b8c76bf12d25b2e1e83b49913c83"
+    },
+    {
+      "name": "next-cache-components-adoption/SKILL.md",
+      "sha256": "20bd3022e370fff23f3c3956c7f02e79edcee451a6533aa8d98f7e0fce40e35e"
+    },
+    {
+      "name": "next-cache-components-optimizer/reference/patterns.md",
+      "sha256": "18342f107289cee068c68b1beae2fa8634864263468518a3d6ceeb400bb78c30"
+    },
+    {
+      "name": "next-cache-components-optimizer/reference/real-app-patterns.md",
+      "sha256": "4beddcc70ee153a0a804e10cd84220901a1ea2efa6d86214b831d84929374890"
+    },
+    {
+      "name": "next-cache-components-optimizer/reference/red-test-robustness.md",
+      "sha256": "71fa3a45a09fcaad676b0fcd6d07a19e92ef8fb587bdc129f71faeb3ddfcda28"
+    },
+    {
+      "name": "next-cache-components-optimizer/rig-template.md",
+      "sha256": "3f3a3bbfc44896cfa7f0ed642d76831e4a3fbd143822feb25882c32e7cc6a0ed"
+    },
+    {
+      "name": "next-cache-components-optimizer/SKILL.md",
+      "sha256": "f6e9c8deff1ae9864acffc83d8d261d487dcc66afbae1aee1feb4acbb636c30b"
+    },
+    {
+      "name": "next-cache-components-optimizer/test-template.md",
+      "sha256": "7e58cf538ce3c42dcbc084fa4ae702d5e8a42fc4015a0c1eda2305de4bc614d1"
+    },
+    {
+      "name": "next-dev-loop/SKILL.md",
+      "sha256": "ca45c937ae77b2dc39399ffbe5afbfabcc1862056a62fd50c76342a32e6f8375"
+    },
+    {
+      "name": "next-partial-prefetching-adoption/rig-template.md",
+      "sha256": "f7a94dde4a3e2f1b6ac2ad14aee51bf8aaea53f46d67def95dd476e6978efec4"
+    },
+    {
+      "name": "next-partial-prefetching-adoption/SKILL.md",
+      "sha256": "a37933780bc522d62e54b061a3f70a963dbadb4f77c892741fc986446a4ad6c2"
+    },
+    {
+      "name": "nx-generate/SKILL.md",
+      "sha256": "737ee7f49764d7190da4461bd1e518bdec407c84cf3a23d99c324ba0b7230c63"
+    },
+    {
+      "name": "nx-run-tasks/SKILL.md",
+      "sha256": "c223e54e44283573f6bd926b686471d4100f7a2c6548e878755673cab061a6a4"
+    },
+    {
+      "name": "nx-workspace/references/AFFECTED.md",
+      "sha256": "5c3243ced18c3cd7b3f330accbfd87df55e076c689f12ea0e4191a9604d6a8b9"
+    },
+    {
+      "name": "nx-workspace/SKILL.md",
+      "sha256": "73973b906168cbb550a3c715a2407f19b95a61bf6f6a2f2be14f68307ae3fd8b"
+    },
+    {
+      "name": "optimizing-ef-core-queries/SKILL.md",
+      "sha256": "674fe2a77386905c3a3bf7dfc823b54359afeed63ea87c51c9386fde303a7f83"
+    },
+    {
+      "name": "orca-cli/references/automations.md",
+      "sha256": "f97f3db2a15ebcd05d7c92ca31b5d85f0ac1c0783f276b4133c185275aa29a22"
+    },
+    {
+      "name": "orca-cli/references/bot-import.md",
+      "sha256": "337b70cddd67d1d5305f8437291adf3b9f55aee516b7cfe05ec3dae8cd1b8281"
+    },
+    {
+      "name": "orca-cli/references/bots.md",
+      "sha256": "4e5344430e13d7d8878c358ecf751300c3436398db3272e180b6853173ed0c8a"
+    },
+    {
+      "name": "orca-cli/references/browser.md",
+      "sha256": "e7a3652b46e9c29b12c260104299305f20f7ab44eb746e7d37facd46b5ea8bd3"
+    },
+    {
+      "name": "orca-cli/references/composio.md",
+      "sha256": "94dc835fd65104e0dab2a95bdfd7c1173e1a761e28c6a1e69507a5d6f45edd21"
+    },
+    {
+      "name": "orca-cli/references/google-setup.md",
+      "sha256": "802df3911497f7da948dd229169629acecce156093a6b4a8105014e51d2d72fd"
+    },
+    {
+      "name": "orca-cli/references/google.md",
+      "sha256": "f32eca1862eb151f76ed2005bafb8980d7b57bd3c2852b5fa8a1282319ece258"
+    },
+    {
+      "name": "orca-cli/references/items.md",
+      "sha256": "84a6c90ed0c2485641e3062a78f046787eb78b82428e05cda6b3c0b73ecec3bd"
+    },
+    {
+      "name": "orca-cli/references/links.md",
+      "sha256": "ac66a425b1c1d44ee92c247bcea508b6d3bef56667a41ffc14b8cb04698984fb"
+    },
+    {
+      "name": "orca-cli/references/messages.md",
+      "sha256": "5ef00133c11473dcbeeb0bf2d278178fb1f153719c4d4b517055ba2d7832233c"
+    },
+    {
+      "name": "orca-cli/references/plugins.md",
+      "sha256": "b50f4be73736435fafd88fa16ba14c51f3094c2367c073311ecd69f782e66bad"
+    },
+    {
+      "name": "orca-cli/references/publishing.md",
+      "sha256": "6807b7d147ac0233b3731b6726c0c87479a8ffc74bb0a7aa754a08573882b976"
+    },
+    {
+      "name": "orca-cli/references/search.md",
+      "sha256": "fab774717ab3eebd3c2180137fe9428c5ab5b559b73d26aa0f54d109618eeb4a"
+    },
+    {
+      "name": "orca-cli/references/slack-cards.md",
+      "sha256": "b81c526f6b63e224593f4aaf6363d5a1bf67674e011938a29c86f7e6ac19adc0"
+    },
+    {
+      "name": "orca-cli/references/slack.md",
+      "sha256": "bd4ba81ead86632f874becbea8102bed03e56ca9135468d0c64580116a67a659"
+    },
+    {
+      "name": "orca-cli/references/takeover.md",
+      "sha256": "107fad309c71cda9f95442e416ff3e1ebf99543d41603b8b35708d6a0e4ef4cf"
+    },
+    {
+      "name": "orca-cli/references/worktrees.md",
+      "sha256": "dc746f1d2c9405bf7b352a852570328f38c305d74d90688bfe9877d937cf5970"
+    },
+    {
+      "name": "orca-cli/SKILL.md",
+      "sha256": "39e614558ef1229ba7c51912fd8109c7d5613a4504d52da3f371d0da66763e29"
+    },
+    {
+      "name": "orca-feature-workflow/references/goals-and-milestones.md",
+      "sha256": "e89d8ddafa2af3e1fab66942e3dfddd8d7f51f634dc51383e7b3a66d8a826a63"
+    },
+    {
+      "name": "orca-feature-workflow/references/review-gates.md",
+      "sha256": "0df8f095c4d7d32975e3cc4ea5d171c38d0fb8d1712d79b62f20bbd7e32ab6ce"
+    },
+    {
+      "name": "orca-feature-workflow/references/technical-planning.md",
+      "sha256": "6f4e9f43642b3754c2af400dc79b51bec4833835860e2d19176471f3991ea344"
+    },
+    {
+      "name": "orca-feature-workflow/references/testing.md",
+      "sha256": "6af1aa70620234544b13f03e9ca2df00b89610fd10c660373e17a952ac26b8ef"
+    },
+    {
+      "name": "orca-feature-workflow/SKILL.md",
+      "sha256": "d93f96eaea8971a4f5ba33890b72e7037349e62e59daa8d386c66d1e41155dd5"
+    },
+    {
+      "name": "orca-per-workspace-env/references/docker-ssh.md",
+      "sha256": "0a7403198af7fa0c2102bea7a7e3af9a522f644a757fb128055b19b39b4608b3"
+    },
+    {
+      "name": "orca-per-workspace-env/references/failure-modes.md",
+      "sha256": "086f11e9c610b5fb13cc2b8abc80b7482d5ae45ffeacf8e6a8c7c0331a1aac28"
+    },
+    {
+      "name": "orca-per-workspace-env/references/provider-vercel.md",
+      "sha256": "17e216672a9602a7012ee90aca84e7f182b664b06685f132c4154e062b1a51f5"
+    },
+    {
+      "name": "orca-per-workspace-env/references/ssh-host.md",
+      "sha256": "03340c3f0267fa47389d303f8de01c9f4e3ae3025f7c63382a06e62680880e1f"
+    },
+    {
+      "name": "orca-per-workspace-env/references/windows-scripts.md",
+      "sha256": "548bdca26af67c23a51070da633db12be41cb8da1ecdf0484f8d4f94fb290382"
+    },
+    {
+      "name": "orca-per-workspace-env/SKILL.md",
+      "sha256": "a388e6e0463c8e6283e75531c013a0041bccc8ccf10b34e8bc968532a3572bb4"
+    },
+    {
+      "name": "orca-workers/SKILL.md",
+      "sha256": "f1d18801c1550893855c4b07eab1c67895720daba5ca9cbea7c864e9a257604f"
+    },
+    {
+      "name": "orchestration/references/coordinator-loop.md",
+      "sha256": "e02f9933ebc2fd54b28eae81b78ceb3c2df82e65b68182032ecb45120c3a850d"
+    },
+    {
+      "name": "orchestration/references/legacy-contract-migration.md",
+      "sha256": "acfda1acdcae246ecec8b72a617cbc5e973d38393c1ddb3ce7f29f618be37cc0"
+    },
+    {
+      "name": "orchestration/references/low-level-topology.md",
+      "sha256": "0f412b22701f35e0865b4911bd517128e6f2ef67ea30ae0c7862f70938ad86c1"
+    },
+    {
+      "name": "orchestration/references/messaging-and-gates.md",
+      "sha256": "5f0a0391f5f7dadc5180efde6b10c89c8ab99060dfdef41e070708b4e2b04e9c"
+    },
+    {
+      "name": "orchestration/references/parallel-start.md",
+      "sha256": "3a1c6336fd4d9c23de8caa1f8a85acb52b84bc9e65723ec69cdbc06d6a02bce8"
+    },
+    {
+      "name": "orchestration/references/placement-and-remote.md",
+      "sha256": "e567e9c2b9f344d0a7c6c607add3fc191412ac5c57252b195de904b29921fa04"
+    },
+    {
+      "name": "orchestration/references/recovery-and-cleanup.md",
+      "sha256": "d7f8f2bfee66f20dbefd9737988c3bc641159d7bdfa88e9b6ac1f22018f43b7f"
+    },
+    {
+      "name": "orchestration/references/worker-contract.md",
+      "sha256": "8cad6c7540fa5fa6dbf264077492855710eff71c06b7f63c84854c7e943baa91"
+    },
+    {
+      "name": "orchestration/references/worker-teardown.md",
+      "sha256": "71e3b4ab261e45fb2e641c3473f5cfb2b96d8462a28aa179f65aa6d4114eb3d7"
+    },
+    {
+      "name": "orchestration/SKILL.md",
+      "sha256": "35c1cbaeaa1d81f05bea6b7935f285db69883b036e0fd673299733b9f7762f36"
+    },
+    {
+      "name": "otel-dotnet/LICENSE",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "name": "otel-dotnet/references/api.md",
+      "sha256": "253993eddfd0baa93b863d2da8e1a6f22b607a234e118f2a3a09a3cb32fb7988"
+    },
+    {
+      "name": "otel-dotnet/references/breaking-changes.md",
+      "sha256": "caae8083c2e048521d0c6a771a430f85fd8aa98ab8353f492a072c8929567d5e"
+    },
+    {
+      "name": "otel-dotnet/references/instrumentation-libraries.md",
+      "sha256": "99b0ce248a90dda814074fe940815f2f888d9288f104db57b6ac2fc6abf15dd7"
+    },
+    {
+      "name": "otel-dotnet/references/performance.md",
+      "sha256": "47600aeca72c903757469228471e3ed035d6f3fad6109c5f16d570f645ab298a"
+    },
+    {
+      "name": "otel-dotnet/references/setup.md",
+      "sha256": "f1cd3ac29c95f77a23597051f5d0c6a0b4cb14337f341bcbbf664dcfbeaea928"
+    },
+    {
+      "name": "otel-dotnet/SKILL.md",
+      "sha256": "7103e08829c59da247a88049e09d309d80307b701bfb506c5a72be22591fc85b"
+    },
+    {
+      "name": "payload/reference/ACCESS-CONTROL-ADVANCED.md",
+      "sha256": "baa547b6f671c6a9f6cdd0f0ec010ffdf2d29be3f034dcc6d0b32541f4f52633"
+    },
+    {
+      "name": "payload/reference/ACCESS-CONTROL.md",
+      "sha256": "f32e234324e6969d01fafa8ed2857e1218d828e04595c5206c56b97f4069fca3"
+    },
+    {
+      "name": "payload/reference/ADAPTERS.md",
+      "sha256": "4e4c4b8a84e98f5de106db6ba34c008e4437fc7b79d5cf6d51905e387e72c36d"
+    },
+    {
+      "name": "payload/reference/ADVANCED.md",
+      "sha256": "5baa80ba9b5206ea06c522e7a1e1969a750c069271c8271ac1045b7a93a91a6f"
+    },
+    {
+      "name": "payload/reference/COLLECTIONS.md",
+      "sha256": "0fe3dbfba631fa244eaeb708c39fc830f53bf2b89db651ad483f7727c2f0726d"
+    },
+    {
+      "name": "payload/reference/ENDPOINTS.md",
+      "sha256": "679e03a35d815db320b6f93704f5aacd073ae6206915f16efbd1c86bc03beba1"
+    },
+    {
+      "name": "payload/reference/FIELD-TYPE-GUARDS.md",
+      "sha256": "cb8a4eecb78a0cb5eb151345ff8079f33b05a5bb9ce4f182c598416e3bab3951"
+    },
+    {
+      "name": "payload/reference/FIELDS.md",
+      "sha256": "230ccb2911f08ae2f9b0edb4d7283eabaa4362c6eeec486b5b2f5c01676413da"
+    },
+    {
+      "name": "payload/reference/HOOKS.md",
+      "sha256": "c77dddf075e571818b87e1bd4056c634aae4fbf19bec36624dd11afd91aca6ef"
+    },
+    {
+      "name": "payload/reference/PLUGIN-DEVELOPMENT.md",
+      "sha256": "b65f6224ca63a763145a120f79bc556f942571caae74c4a05c169593036bff77"
+    },
+    {
+      "name": "payload/reference/QUERIES.md",
+      "sha256": "5f981becebaadd947a37a9cbe7071df2266fd417846e84b5e15ea7fefa1dd957"
+    },
+    {
+      "name": "payload/SKILL.md",
+      "sha256": "6e4ec5c53b6b0b3cc296aae9965bdcc005f89bddb092e26a0bc02990c797386d"
+    },
+    {
+      "name": "README.md",
+      "sha256": "96a4975c3d66337cc5bfc571ba5b202686a52a3fb260869f6f9d685f4e7864db"
+    },
+    {
+      "name": "storefront-best-practices/reference/components/breadcrumbs.md",
+      "sha256": "baf256290ec38fb11b2b14851c5f30a6da28c018f791d6715ae818cd1100c1e1"
+    },
+    {
+      "name": "storefront-best-practices/reference/components/cart-popup.md",
+      "sha256": "d7158b4d77f012222bbd534e915f8c82e39052b97d335647ca3d997a113bd5d5"
+    },
+    {
+      "name": "storefront-best-practices/reference/components/country-selector.md",
+      "sha256": "d0004ff0b7d1fb928d81ad03d754ef1c2ae588f704fb7811d44c6aa1b2bd4145"
+    },
+    {
+      "name": "storefront-best-practices/reference/components/footer.md",
+      "sha256": "476208c2b636bb6a1e9cfcb01692f8f61da8767e0cfdc863822e3d955b830315"
+    },
+    {
+      "name": "storefront-best-practices/reference/components/hero.md",
+      "sha256": "43143f712d55b06a7c1be24efa9fbdb403173b7a54a8c4192830e551df9af4d1"
+    },
+    {
+      "name": "storefront-best-practices/reference/components/megamenu.md",
+      "sha256": "1081228daddab533962f132d810ef4f59fb80f8afa40be8cb64277a6f244f246"
+    },
+    {
+      "name": "storefront-best-practices/reference/components/navbar.md",
+      "sha256": "535bfaa6c8f7bdb63469706513d766581352f6c43a9e19bdbe935a2248bd1e60"
+    },
+    {
+      "name": "storefront-best-practices/reference/components/popups.md",
+      "sha256": "d2b0120a234997a2848f643b84cc4fdc8a82e6ca5545b602d280d4e5c0866cf6"
+    },
+    {
+      "name": "storefront-best-practices/reference/components/product-card.md",
+      "sha256": "4839cb5a1d16e93e95ef3c761d8088f89559775f21182a2b041646bd7e26d700"
+    },
+    {
+      "name": "storefront-best-practices/reference/components/product-reviews.md",
+      "sha256": "79649df1a70a0fd0a53929fbc3985d85e07b07813c7307f6ae6c7b75cef4d657"
+    },
+    {
+      "name": "storefront-best-practices/reference/components/product-slider.md",
+      "sha256": "ba7fa5550370cf04f89794f6cea96ac4b447afa94c90cf5209ba64e64e42edea"
+    },
+    {
+      "name": "storefront-best-practices/reference/components/search.md",
+      "sha256": "fc40e542971d6f4f94ebb4be5db1f8f5f223356ed16078ab158fbe0a4ab5593b"
+    },
+    {
+      "name": "storefront-best-practices/reference/connecting-to-backend.md",
+      "sha256": "4176d4993eba9267c12bc4ec6ee0cc1aa0de5bb4eeb3c9878a926946b3b6c3c2"
+    },
+    {
+      "name": "storefront-best-practices/reference/design.md",
+      "sha256": "dcb77723abef124c405e21a07d75708129944ff77e4fee107d20e97923c4ec61"
+    },
+    {
+      "name": "storefront-best-practices/reference/features/promotions.md",
+      "sha256": "54994a90bf2fe83e07a3d0fe2b7778ade488c43277d95d7a8fb150fccc724cf6"
+    },
+    {
+      "name": "storefront-best-practices/reference/features/wishlist.md",
+      "sha256": "a1a6bfd0d8211feb3b1ab89de03d9eb544735385241d618bcdd474d2fa5f4b31"
+    },
+    {
+      "name": "storefront-best-practices/reference/layouts/account.md",
+      "sha256": "4cae49d18b385906e225eb0cb448eb5d1c54b0935adb4f38c4a862d845e5085a"
+    },
+    {
+      "name": "storefront-best-practices/reference/layouts/cart.md",
+      "sha256": "7e57c5639bff17fb4d453cce34cf834675ef6dec2ca5b652ba0a04ecf2f2fbed"
+    },
+    {
+      "name": "storefront-best-practices/reference/layouts/checkout.md",
+      "sha256": "80f39a670e0e88cbcce4e2fc7e45e3022f554a56d659464b4089d4c836d40134"
+    },
+    {
+      "name": "storefront-best-practices/reference/layouts/home-page.md",
+      "sha256": "362cdb58fb9bfcf652100422d578944a0b21cf882908652a9cf71227bc8e947c"
+    },
+    {
+      "name": "storefront-best-practices/reference/layouts/order-confirmation.md",
+      "sha256": "c2f7d853580d143782a85614cfa91b405c8992a886e43b00f6e79da7c28f1796"
+    },
+    {
+      "name": "storefront-best-practices/reference/layouts/product-details.md",
+      "sha256": "71f8ec4dabd8385b529d2640d0a4f8bf9ff512893df752f6ca773870b31e9b41"
+    },
+    {
+      "name": "storefront-best-practices/reference/layouts/product-listing.md",
+      "sha256": "b3801affa73fa88d39d069cc6bbfdfdc332ebe7f2b2b4101b68f591540c15820"
+    },
+    {
+      "name": "storefront-best-practices/reference/layouts/static-pages.md",
+      "sha256": "769c2dacd7dca7f9b5f6a440efae11dc62ba328610f79d059aa50356b7a9eeff"
+    },
+    {
+      "name": "storefront-best-practices/reference/medusa.md",
+      "sha256": "ec3c971933f5f7e288b1ba6cfdf268085cf46c12232c610edf198e8e1d34d0dc"
+    },
+    {
+      "name": "storefront-best-practices/reference/mobile-responsiveness.md",
+      "sha256": "a2e9f679dfc03b9b070de40976c5e3248763f794ca6280f946eab0b2401857b2"
+    },
+    {
+      "name": "storefront-best-practices/reference/seo.md",
+      "sha256": "d8f66ea6c51ab9e18a51f81b2635911851f8f8293fa1cb6fbc16989e6d834a8c"
+    },
+    {
+      "name": "storefront-best-practices/SKILL.md",
+      "sha256": "43294244fa5d6bf2c7c36483ee09d1f49c150c7867c1d113cea085be1a727051"
+    },
+    {
+      "name": "ui-sdk/LICENSE",
+      "sha256": "435087d9b0747b2f9869dc1bf83ad9706390f30ced27e9b10289e5031c0bad21"
+    },
+    {
+      "name": "ui-sdk/references/agent-ready.md",
+      "sha256": "afe0ac7ac996d4262052b25d1627c42d3e082cb13254dd3abff741ff0d39381c"
+    },
+    {
+      "name": "ui-sdk/references/build-interface.md",
+      "sha256": "60a5d24a6b7460945158a1bf53c3cb152ea318bcd8db822fb51112b88f39ced6"
+    },
+    {
+      "name": "ui-sdk/references/create-component.md",
+      "sha256": "bf71094e5ce2e3e7b8d47ebde22859b3734fc1bfc08e1ad495642ceda07f61d3"
+    },
+    {
+      "name": "ui-sdk/references/patterns.md",
+      "sha256": "6cb4f62f57d36dac0318bda20474fff285f35836597c0d04f2a488d0cf5d0cd5"
+    },
+    {
+      "name": "ui-sdk/references/styles.md",
+      "sha256": "bad68082b51891f0052f9f2719ca73236c56e43b785c36c4bb88517baee9d235"
+    },
+    {
+      "name": "ui-sdk/references/testing.md",
+      "sha256": "79d1fef48a574646dd07a9969ca72887fd715331b3e70d413a61e0de2902ae4a"
+    },
+    {
+      "name": "ui-sdk/references/web-components.md",
+      "sha256": "7992570e605af1cea5576aeb4b759dd94c3312b00d4923c46b74fabe8452d483"
+    },
+    {
+      "name": "ui-sdk/SKILL.md",
+      "sha256": "ae96d59e4f575dbd28eb86b94a272adad34cd92271b4a8da2dd8cced1bbbf479"
+    },
+    {
+      "name": "ui-ux-pro-max/data/app-interface.csv",
+      "sha256": "331e7cf2c0b222d80c566c5f255c63cb339f65bfd02e471a720f28e4864a9f08"
+    },
+    {
+      "name": "ui-ux-pro-max/data/catalog-summary.json",
+      "sha256": "764bdc2a5a0de8f1a4e43cb3de2324d9d3df10360a5aaea3d18c99737e389229"
+    },
+    {
+      "name": "ui-ux-pro-max/data/charts.csv",
+      "sha256": "80045f5793cbeca3b1373831851c992444a38967960cbba900c1472f1420e978"
+    },
+    {
+      "name": "ui-ux-pro-max/data/colors.csv",
+      "sha256": "f14cc97bc4c3527e6181b2ec3231704271249ca4ad56dcaa9bf562ab795a3dd7"
+    },
+    {
+      "name": "ui-ux-pro-max/data/data-provenance.json",
+      "sha256": "4021c3b675f823857561ebaadae7b6c43f7c25bc97950af4ae7739ce4fc0ae00"
+    },
+    {
+      "name": "ui-ux-pro-max/data/google-font-licenses.json",
+      "sha256": "35688523f2955795caa1a47c53b83099e60c1708461476f9cc3a050cf3b0148a"
+    },
+    {
+      "name": "ui-ux-pro-max/data/google-fonts.csv",
+      "sha256": "1c8c3b2ea1faf6a1012da463756def8b3889db33f2226f0343bb4daa80307d03"
+    },
+    {
+      "name": "ui-ux-pro-max/data/icons.csv",
+      "sha256": "50816c6012030178195a16ee481ebf58b47bd985d70e8ec58886cc83f6eddafc"
+    },
+    {
+      "name": "ui-ux-pro-max/data/landing.csv",
+      "sha256": "9a2edd3bb676c2a58f00ade7a062e285222d4297bfd847c8d5b056f0dbbf52d0"
+    },
+    {
+      "name": "ui-ux-pro-max/data/motion.csv",
+      "sha256": "381affe8df8ea1f66fbbda2598827f9f54299107bbe6a1b4e9b68f6b62091ceb"
+    },
+    {
+      "name": "ui-ux-pro-max/data/phosphor-icons-upstream.json",
+      "sha256": "2399325233b277b5c97a80e6a5e8941154f5d057beee4e7613db87c87d700236"
+    },
+    {
+      "name": "ui-ux-pro-max/data/products.csv",
+      "sha256": "2b78d254f0fe0cc137ee811df280215c257868df24d2041264624d01f747f511"
+    },
+    {
+      "name": "ui-ux-pro-max/data/react-performance.csv",
+      "sha256": "3d925802539abac5afeb63ae8aa1960b7229ad271b3a47caed40ab2d97ad0734"
+    },
+    {
+      "name": "ui-ux-pro-max/data/stacks/angular.csv",
+      "sha256": "704be83f2bad30c7e6de01afb113ffa01e0c458762f48b7102f31ba2367b5553"
+    },
+    {
+      "name": "ui-ux-pro-max/data/stacks/astro.csv",
+      "sha256": "2c2f55fadaafc05e04cc321c8194a1a28b656e6757fe2ba316f41b16428299c6"
+    },
+    {
+      "name": "ui-ux-pro-max/data/stacks/avalonia.csv",
+      "sha256": "442fca14675a020683473e7e49f08abb27b9df0765c80efe54aef61f1a4ac258"
+    },
+    {
+      "name": "ui-ux-pro-max/data/stacks/flutter.csv",
+      "sha256": "64dba0ac17349f28bce517a0f5f48c54d9ed2e487ec0c0258303463b382f41a0"
+    },
+    {
+      "name": "ui-ux-pro-max/data/stacks/html-tailwind.csv",
+      "sha256": "d05a581d20af57b8ca0104a6d31d90a07c437d500662a96c3029fc2f9a4678ee"
+    },
+    {
+      "name": "ui-ux-pro-max/data/stacks/javafx.csv",
+      "sha256": "2e819b8d5abdd23ad4dae0991650fdb57af497aabd68b37463aa9c442944c869"
+    },
+    {
+      "name": "ui-ux-pro-max/data/stacks/jetpack-compose.csv",
+      "sha256": "699de218b286948eaec7d15767b6e1350ee299167e49bf476d82e3ff58724e0a"
+    },
+    {
+      "name": "ui-ux-pro-max/data/stacks/laravel.csv",
+      "sha256": "854ea4daa5fc61292d22235ad33b49ba3fe22423c3de8d3cb03758ffed3b59f9"
+    },
+    {
+      "name": "ui-ux-pro-max/data/stacks/nextjs.csv",
+      "sha256": "ecd2c27b2ea0127d203ae726060efcdd7335b5e83f96b99e4f3befbbfeebd5a4"
+    },
+    {
+      "name": "ui-ux-pro-max/data/stacks/nuxt-ui.csv",
+      "sha256": "9c0179d559abe39ad63b958b54cb29c82be1dd20706430476096ea8967bfa328"
+    },
+    {
+      "name": "ui-ux-pro-max/data/stacks/nuxtjs.csv",
+      "sha256": "3d9b54ed2d151bd9c86e9e5609b8a6f88a00c4c52fa601a30af96c49b2c4d176"
+    },
+    {
+      "name": "ui-ux-pro-max/data/stacks/react-native.csv",
+      "sha256": "ba31dd9c0c04da6bc02a74448bf121f9c0728ae5ba3b4d47b487778b0a1135b5"
+    },
+    {
+      "name": "ui-ux-pro-max/data/stacks/react.csv",
+      "sha256": "4dd176a9787e5c6306b5df94158d75955adcdc6edab41ce5286641a5842303c1"
+    },
+    {
+      "name": "ui-ux-pro-max/data/stacks/shadcn.csv",
+      "sha256": "e56cfde5b74907836ac3582a4779d5b7f3d206a702ab81b8669a1b668c3eeb51"
+    },
+    {
+      "name": "ui-ux-pro-max/data/stacks/svelte.csv",
+      "sha256": "f6e379ba802941ba26b01d4ffbe3cd39120f2587659a1d93851c707f66bc13db"
+    },
+    {
+      "name": "ui-ux-pro-max/data/stacks/swiftui.csv",
+      "sha256": "bdd9231ff3ad658f4e7c063e1eb49df2fd09ac8d90631a86df899b39833b9623"
+    },
+    {
+      "name": "ui-ux-pro-max/data/stacks/threejs.csv",
+      "sha256": "155d583b9c64da0df4b6c6cb060c02eab222505e0734d6353da02c9e2b5d982b"
+    },
+    {
+      "name": "ui-ux-pro-max/data/stacks/uno.csv",
+      "sha256": "a0474363e4225b5367214d5675fd3e075f137026f9500f0d04357882ef4f6d48"
+    },
+    {
+      "name": "ui-ux-pro-max/data/stacks/uwp.csv",
+      "sha256": "c409f08c1fbba1f1029f1acaa554e7b4471cc85517a5751c9f2e62465badcd5c"
+    },
+    {
+      "name": "ui-ux-pro-max/data/stacks/vue.csv",
+      "sha256": "b655f1ebb9dff2652d15981f31b1784c8a6d4759efd2815a14f3088257569f95"
+    },
+    {
+      "name": "ui-ux-pro-max/data/stacks/winui.csv",
+      "sha256": "e676dc1c13ee6c205c40b0746f1335150a346c7a49a0616d2545bc3d2c930c85"
+    },
+    {
+      "name": "ui-ux-pro-max/data/stacks/wpf.csv",
+      "sha256": "9781a9950b20333637b30a02e498b7efca21b618a3eeb8665836f3ac6e974da7"
+    },
+    {
+      "name": "ui-ux-pro-max/data/styles.csv",
+      "sha256": "a9b6cadbd1cb9e7cb8398a3b445e0691d01e42ed5e5efa60a5d0c08c99c8100d"
+    },
+    {
+      "name": "ui-ux-pro-max/data/typography.csv",
+      "sha256": "321fc446e89024488ebae96dda93efc4d2307bd8bddb240857ad51364f6782c8"
+    },
+    {
+      "name": "ui-ux-pro-max/data/ui-reasoning.csv",
+      "sha256": "60b8b1a0fc426d65c8d536fbd348e89e6c6484ab9cb54ddbcfe85b4339d960f9"
+    },
+    {
+      "name": "ui-ux-pro-max/data/ux-guidelines.csv",
+      "sha256": "03b89ae5e237ab2f23a2e9a7ecebd5d70e42776341d0d7eb7302393fbd79c26a"
+    },
+    {
+      "name": "ui-ux-pro-max/LICENSE",
+      "sha256": "0bb99e30f97037043cf2ef9f1d7242e1b632977be495ee830e371eaeea5c8e63"
+    },
+    {
+      "name": "ui-ux-pro-max/references/pro-rules.md",
+      "sha256": "d28442d61c310b49c054a4ea736f89fb3008beebdbbc38c4b3a540b8f7fadf23"
+    },
+    {
+      "name": "ui-ux-pro-max/references/quick-reference.md",
+      "sha256": "ede37ffbdd543eb56c4ca328155d395fef979b3bf3e9c25581123c5cb46fdb65"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/__pycache__/core.cpython-313.pyc",
+      "sha256": "e066a6c5c0b3da47545b13c1c8dfd177794b368fa85e76cc6e96e2a6a0442631"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/__pycache__/design_system.cpython-313.pyc",
+      "sha256": "33c664211ae2c2426e4f9b254146cb4bbd6ab0e16ca2d14b7f2a0c87a75099ad"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/__pycache__/reasoning_contract.cpython-313.pyc",
+      "sha256": "3cd99d69fac45134426334a32526ecff06e9a44120494b98de56749089d81453"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/core.py",
+      "sha256": "f8d05780e8704a5d373cf812fc6b0b15a8d5b064f5c4d6640b9c972ab9c9bbfb"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/design_system.py",
+      "sha256": "df3a6a10f54fb3e1919103b1bcfe9cb332d471c4cebbe30ab70bff5d3e57e742"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/preview.py",
+      "sha256": "ca34658b15afea5eeabeb19d09a6d7a11f3067ef43a6cc27deaa6f48f1b271fc"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/reasoning_contract.py",
+      "sha256": "b8bac1af82aa280d3e06f00aabaeac4337e632996b07fed874e2b6ee6e9c5913"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/search.py",
+      "sha256": "d6ae5b3421ff9fb7fde20c817d83b0b89feb557ebb9201d9effe2b3e3e8d89fc"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/fixtures/catalogs/google-api.json",
+      "sha256": "22d8dc81a7d6827b7e8b64b53e7d184210fb9759e8e294e0d5133c81cc460176"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/fixtures/catalogs/google-catalog.json",
+      "sha256": "c608ad5c4084ebc50a4bbbfb69ea2456c01fd5519c457e18410fffd250ae948f"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/fixtures/catalogs/google-existing.csv",
+      "sha256": "4e0761b839dc6b2187a370e82eddc0aed8a7ff10c09e28dd814bb3656dac595b"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/fixtures/catalogs/google-metadata.json",
+      "sha256": "30bffc29ae348416a2de2f9c6c418e768e4578f136b0f4bac5d2f70124f2e9ba"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/fixtures/catalogs/google-overrides.json",
+      "sha256": "6243a48a4619986768c4628e2d0c98ff195beba71ba9be5df8f0c52fc6d90c0b"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/fixtures/catalogs/icons-curated.csv",
+      "sha256": "68362c9a700c13b96f000784a0198c1c7e117a7088a01c85744e44233038fe9d"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/fixtures/catalogs/phosphor-core.json",
+      "sha256": "ae4d0bb076240824e1b643c2270d1f8cc0952a69502ec1e622b7dedd85b930bb"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/fixtures/catalogs/phosphor-package.json",
+      "sha256": "500588c757d6de03e3d7e69b27a8b8b1f88ccf6bb0333e4c1e9b0d6a4f112475"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/fixtures/catalogs/phosphor-react-exports.json",
+      "sha256": "d79f2ee0afdbc2f87776733e145df3538a16a25d7c2fba0056bb48295dad0ded"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/fixtures/catalogs/phosphor-react-package.json",
+      "sha256": "1c57a1d76bcc0cdd3632d4c18b9c0e79576b4591df39831c9607e5d0eb4f2cec"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/fixtures/relevance-baseline.json",
+      "sha256": "0df200fc54c1cb97a52d6775e7f501509163cea8f8b73fd7268429bc1f835afe"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/fixtures/relevance-cases.json",
+      "sha256": "e77d36eebbf6ddc2860946a02cdb659351da6c09f2688f1ed30939a418099646"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/fixtures/relevance-thresholds.json",
+      "sha256": "3c71b622b92037bb2b12a762283a35b2eeb0909efba44392974aa5d42148c31a"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/test_catalog_refresh.py",
+      "sha256": "3e2ca5d12702318f641ae62d0c14f22a3bcc84d84e79b863c0e947d475604adb"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/test_catalog_summary_line_endings.py",
+      "sha256": "fa6ff09f0ec2c99013588c77397f5082dddebe8f467e94c5f8378ec9595f4989"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/test_core_data_quality.py",
+      "sha256": "3ffc6b4905c9ea26d7ac4527ab154d153584231aee71b2ae4bd017977fa09cc5"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/test_core.py",
+      "sha256": "d32381207e90207b085c873559b79e548259aa4eb07c19cd951b8a39137d1f17"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/test_data_contracts.py",
+      "sha256": "6c819a2596520e47f4f459ed6b763fec5fb71e35a8074563f8c35432fc5c9ced"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/test_design_system_mode.py",
+      "sha256": "95ad2c154349f7021f55a558f8dcdd71df1a24fcf531a4364a8e49526a0865ef"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/test_design_system_preview.py",
+      "sha256": "e425adfcdc64abfb3be598dadd39624cf8a700db58b97c0f51ea116abecb5caa"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/test_design_system_stack.py",
+      "sha256": "83d09ffe8cfbf7b265f362129f061dfe8e5e167ce5db43adaead197cabc9ca38"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/test_design_system_tokens.py",
+      "sha256": "a23e0207074079390caf5c4720b8f4c96d8d8c4dac18a448826553fb6561b4f7"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/test_form_error_handling.py",
+      "sha256": "39ebda1e6d4f01e6d5a80f9143600af2cf78112cbb87c61e62aeb9cd28a29526"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/test_ime_composition.py",
+      "sha256": "7d4fc32b18ccfca02835a48163c93a36f44f9a794d25aaca888bba0b2127c05e"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/test_map_guidance.py",
+      "sha256": "1564c10c01676423c32de146559f7b4023423f9f374ad6f88d205debf6196e4f"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/test_map_product_types.py",
+      "sha256": "36f70fa5cd0ed71084be2cbf2eac20f59f3304c60ba1ce8b7e8c7690a11f4d77"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/test_native_desktop_stack_freshness.py",
+      "sha256": "3942845712b9a829323cd3568511483135f2a8c7cd79ccf61679da4b0f624dbb"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/test_relevance_evaluator.py",
+      "sha256": "2fe56a4d6fe5fff15ff592274b0eeaba925146cefea6c0fa29d8f1b77c9aca1f"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/test_rtl_support.py",
+      "sha256": "b41abae964f8e5919af4b21b9d629ed772d9a5bee184f0c0fc8cec0284859adf"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/test_skill_script_paths.py",
+      "sha256": "7cec24b94be771bc60bc84f8993e614bb16d4047930e1dd3d3bed91628311d44"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/test_style_taxonomy.py",
+      "sha256": "58c14be6c741de5382e3aeca858480570ba96d374532c3b22f44851a02d3076b"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/test_text_layout_resilience.py",
+      "sha256": "b51d32ee8a15505b87cb81957fb2d1b385e041e8beb4463c311d236bfd29ebd4"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/tests/test_web_stack_freshness.py",
+      "sha256": "83a6d597410f442441cdb17d0913be151404a608ada6a2487dd2bfe2fbf31e5d"
+    },
+    {
+      "name": "ui-ux-pro-max/scripts/validate_data.py",
+      "sha256": "6f160c5baeb00dc82d526f8544457eadd5b53eeeb23760b94347614b54c3752b"
+    },
+    {
+      "name": "ui-ux-pro-max/SKILL.md",
+      "sha256": "346fba0fc7961981b27b288b4928af42d18c57b6bab833c260d021b4d95e11c5"
+    },
+    {
+      "name": "unslop/agents/openai.yaml",
+      "sha256": "170d0b33a418d9d82beb7d15f8a91e314adef2edf53a81c37155b6f40dd52f06"
+    },
+    {
+      "name": "unslop/LICENSE",
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+    },
+    {
+      "name": "unslop/references/effects.md",
+      "sha256": "ded4f679e22843a8f68860e6cda0396fa8b8fa27202400e08337143b485c86a4"
+    },
+    {
+      "name": "unslop/references/refs.md",
+      "sha256": "12a70ce17d574914ea69eb0809e5a9605de044df1b66619159c6d0b38d6b8353"
+    },
+    {
+      "name": "unslop/references/refs/beacon-engraving.webp",
+      "sha256": "44e7680e9c944f03c8fe45df999bdf74077a106925a8189eebf89e751e306e5b"
+    },
+    {
+      "name": "unslop/references/refs/meadow-3d.webp",
+      "sha256": "84f526b68021a06fc6d32f162406fab6cc8074da1ef76d2ae4530e1b58219b14"
+    },
+    {
+      "name": "unslop/references/refs/story-dashboard-frames.webp",
+      "sha256": "cfbf837e40b7626d5a5789dbce54f5c197aab303aa350d13a042048310717137"
+    },
+    {
+      "name": "unslop/references/refs/unslop-dashboard-after.webp",
+      "sha256": "48067794f86b43dab20515b3810f245d67bff05d10bfa83c0f5885bee93cea52"
+    },
+    {
+      "name": "unslop/references/refs/unslop-hero-after.webp",
+      "sha256": "92b2d796c5b6116a2039f5ca2b0f3edf700c92b41846b11b9501a4e32f72af6e"
+    },
+    {
+      "name": "unslop/references/rtl.md",
+      "sha256": "d33ad69324e2b7c27107185f3fc99e50ba0f7f81b7c67c4e4f53e59cd5802be4"
+    },
+    {
+      "name": "unslop/references/signs.md",
+      "sha256": "ed051b2ed17758145ff5563a3b20fbc9203380f882130b1f25bf6c2e22b69120"
+    },
+    {
+      "name": "unslop/references/tokens.md",
+      "sha256": "b8beace96055e8097ff5a788b874e290393de56eff946bc1c650cc445e8965c2"
+    },
+    {
+      "name": "unslop/references/visuals.md",
+      "sha256": "7247da579d2d95ace1e051b867c757bd1e05aa02f3ab8dea0ead4cd4bf14d7d7"
+    },
+    {
+      "name": "unslop/scripts/snapshot.mjs",
+      "sha256": "4b0c3639bd1c052fa1968c4bbe1b17acb5b108fd22ec70518628d9a4dbd5d6fa"
+    },
+    {
+      "name": "unslop/scripts/story-path.mjs",
+      "sha256": "319600e594fca2f94cbfef8706b6f1c9f5151ad56d7a27e7f7d28f82f5756c9c"
+    },
+    {
+      "name": "unslop/scripts/story.mjs",
+      "sha256": "349610ab1d829eb727b5033353e0ecc0e3272a50c6f1d9eea94b74dcc6daa517"
+    },
+    {
+      "name": "unslop/SKILL.md",
+      "sha256": "54e74d73afedb70dd556495f03a13ab7a5724b948cad20c3c7452684f3cb65e9"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/_sections.md",
+      "sha256": "01c59969e4e867f0708c8f8ef9c6d87fab9a07d0586244f429ff84013db8a115"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/_template.md",
+      "sha256": "99df2a3ea088c6c22de2484ddc7e964d0e9923846f44c63380343ecc64455442"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/advanced-effect-event-deps.md",
+      "sha256": "55ed8f9f27a1bff803d6fa55828176207714b02123cbb97ddb8a90d88024a723"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/advanced-event-handler-refs.md",
+      "sha256": "a3097edeecfb2ff6851cd66ed8cdf0617c3c88180504bee824aa6e75a215bbbc"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/advanced-init-once.md",
+      "sha256": "3e4dc22173eb0e2b6dcf583e3babd862b8696328f8f59aee7c4d746c5bc05f6c"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/advanced-use-latest.md",
+      "sha256": "8a3f64dfe5a77d1564248faf17fe662ae75b55d497a243cb30b38eb07ccbbf9a"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/async-api-routes.md",
+      "sha256": "523338540d73427dc14c0cbb19f2741ebccdf8b105a7b2c1b33d2905cf237a42"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/async-cheap-condition-before-await.md",
+      "sha256": "03107c1f70a293cd58a8abc5474c5548e20ea4efdf01b6d45aae7ad0ac1cb32c"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/async-defer-await.md",
+      "sha256": "f3c142d090615abdcc99d31c123be37b31f0f1ed8d9ec9f7789a3bc6883ae0fb"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/async-dependencies.md",
+      "sha256": "16ef469f877e30c6b8e1e1b4bc3e527312fa3c6318cb785a4eca186ea236131a"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/async-parallel.md",
+      "sha256": "6d2f841896279e976dfcdc1ac89e70771ac188baadfd43c096b5706cb838b961"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/async-suspense-boundaries.md",
+      "sha256": "de05fedac2eb7ae563b887b5a424464ec3dfaf84e5b7797467ebe2a796ac8afc"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/bundle-analyzable-paths.md",
+      "sha256": "62090b5c815fd71bf1133dce754f51abc16a9456d0ccd025fd627de27726e92a"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/bundle-barrel-imports.md",
+      "sha256": "e648f6d54525f07a691357040ca5bff6ea3424788a91ff63812adb29622a671b"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/bundle-conditional.md",
+      "sha256": "09c8259c3efb04fc0abb8e412ccbda217c222ae8118516283e571c995fe3a7d4"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/bundle-defer-third-party.md",
+      "sha256": "3719fb47b191e8db4fe22686ec88448ad5af9e6838585425abbe103d0b642e37"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/bundle-dynamic-imports.md",
+      "sha256": "401817a7369f315fc5a68a1095742ff7d53d0461906880dc9d64a41495ee1986"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/bundle-preload.md",
+      "sha256": "d1f7cc28da7cd5ab249acd287edc5b761afcfb194e9cb62cd44c5f3543db2de2"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/client-event-listeners.md",
+      "sha256": "242a873349febc1ce685e85617994784dbab92c2eaa68aed7fed5a83e7680e93"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/client-localstorage-schema.md",
+      "sha256": "0fb7cdf9dc93fdf22f87e3669f953fb9d4ac9b0be42eec4a29fe9a2560610b88"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/client-passive-event-listeners.md",
+      "sha256": "1f35016f9053de69e884ee9be00654e37979c2ca85f5e57764dc2626ff7acb4b"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/client-swr-dedup.md",
+      "sha256": "644652c39c6cc00de8d1c77a7273612e868dc3f7edda30764164c12ec0f764a3"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/js-batch-dom-css.md",
+      "sha256": "480b891b9eaf96e929dc1e964274a4828e3a78009b7d00ccd965a0d425215959"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/js-cache-function-results.md",
+      "sha256": "3daaa11d24f4295cb6be8bc6f407f2ce83cc7b5bd1f0e68891ea8ab835721dc7"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/js-cache-property-access.md",
+      "sha256": "73e47431e74878a927061bf0ddc7cd91a7556cb35d2573f3421e82300d9ae311"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/js-cache-storage.md",
+      "sha256": "11b826b0433898c1ece2d3547010d8e77db9fb240185748c45db91493de9b6cc"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/js-combine-iterations.md",
+      "sha256": "71add08aeeb43091d4ff4c0b2842cce8b4bdef8ad3e732cc034bb5a84827e746"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/js-early-exit.md",
+      "sha256": "925ce5ce87f3347186ca62212f29cc6baa2b8c85a96d2720ad07c3d0abf781c0"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/js-flatmap-filter.md",
+      "sha256": "9e5b166a41914d975bef7635467f8fb32cd98b5c3126c0bc6f163490812fb5f0"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/js-hoist-regexp.md",
+      "sha256": "f9e9aef2f7c2307dd7310f283df85dcada45fc43e9bb941b0c3aa414dec21ec4"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/js-index-maps.md",
+      "sha256": "5df1bdc2cfabb2c98abd55d26762e5c18189535c2e686184f426082e62920391"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/js-length-check-first.md",
+      "sha256": "8b54a311c826b299272f29187fc58bc55772a04c4a72eeb29456ee96dc9fc624"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/js-min-max-loop.md",
+      "sha256": "87dfb67e2f39df6ad8bcfb5b78c5fb364d3c07554ad188a202408d99f3763421"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/js-request-idle-callback.md",
+      "sha256": "ee08f83905b4011abbc33d594033157d77561b5bbd9b36b04f0f409581ffec32"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/js-set-map-lookups.md",
+      "sha256": "a7fd781a6ba9ad49065961b6f9a90ef486bf6b648390e1a08704025f98e1642b"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/js-tosorted-immutable.md",
+      "sha256": "d0a5e1b0fec48a0a81397957e2f068e224329f7c42cb5feeed8aae6fa64025e8"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/rendering-activity.md",
+      "sha256": "1e5e7eaf3555e61d6a2e900089c676527d26259501db5594f59544b6c664f85a"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/rendering-animate-svg-wrapper.md",
+      "sha256": "9c6ae0ca7a51434e803887c64cded760956579a1452ccb80a461a03f9c937c77"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/rendering-conditional-render.md",
+      "sha256": "2ec2fa23c4148285144687050c52369adba3da2fbe3d486f8d3e0aad8f06f2bc"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/rendering-content-visibility.md",
+      "sha256": "64eee6d5b916fe74df33363994b27fc7f71bea3bcedc7ee04bda23107ca3e6e4"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/rendering-hoist-jsx.md",
+      "sha256": "93b229560fae92005ed9a2a829064607b39b2e984e92d221d05b2d41df2b7c0e"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/rendering-hydration-no-flicker.md",
+      "sha256": "dc7ab358c67c177bca6e6f360fbc935ebe4efa928c0ba3ebd3f9f3d9e2000ca3"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/rendering-hydration-suppress-warning.md",
+      "sha256": "915bacb934e2927d84b37a3f3d225a47b309ac8f9e494ed2bcb66ce07c5676a2"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/rendering-resource-hints.md",
+      "sha256": "351b1095d641717b930f1b2253282b7120af3023bc74e06c17675168d4286864"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/rendering-script-defer-async.md",
+      "sha256": "4cea07b7875ba7fc2c7465ff23b63a2bb334f90aaf2d9293d38d67b05fdb32ab"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/rendering-svg-precision.md",
+      "sha256": "ed468533f6e95f622859c884b122cf21f9f593ed6bb3d500a54de4b9f9bcb9fb"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/rendering-usetransition-loading.md",
+      "sha256": "3a1249c3f13026b6f54ab5712c388df219d6af01b12aa542749acd99a46f4bc1"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/rerender-defer-reads.md",
+      "sha256": "234050a77faf50cb306be10a9e15bd4421134ab5907e75f13e6d78e2bd262dc9"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/rerender-dependencies.md",
+      "sha256": "17eb5830956fb56486fd3cfc7431f5849d39751730c05ad9e77dd4f0c27169c5"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/rerender-derived-state-no-effect.md",
+      "sha256": "cb11ec76f50aa7b6847269f02d79b120c889a30d9ecd2c1d578f75144419c77a"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/rerender-derived-state.md",
+      "sha256": "1c326bb67b01fb084eb00c8911b0a7cff54681c2315b629f88e49b64eaa6481d"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/rerender-functional-setstate.md",
+      "sha256": "5e68df6b2ae8058e67f476ff1ac67bde159f5a9d18df439e46eabcdeb7b52e58"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/rerender-lazy-state-init.md",
+      "sha256": "4ae844740f266fc8cbf050701230286624a2440ec5be67b9a63d9edc3c580573"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/rerender-memo-with-default-value.md",
+      "sha256": "81c47476564ad8a79fc68fc442734255ca7d6829424359464503fda0a9f9a0dd"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/rerender-memo.md",
+      "sha256": "1f258990c2f27ff6256b3cc5c43300631bb3f0d81f749aed08d07fcdcc131dd1"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/rerender-move-effect-to-event.md",
+      "sha256": "abc2cbf167bee056743023351e96806a411d3398da8802093620aecf0721f029"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/rerender-no-inline-components.md",
+      "sha256": "1cc32907a770272524ba682eef9e7efdd8ad4533b6f89b718a1fcd7d1d0eb6a3"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/rerender-simple-expression-in-memo.md",
+      "sha256": "5bdcf2d1558ba5204e643c887b7b4060f89630969425651eb68e96427d97f800"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/rerender-split-combined-hooks.md",
+      "sha256": "6f45d703343484ef9acef9388397f3642966ae6a5a258899a0cf1f9977cfbf6c"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/rerender-transitions.md",
+      "sha256": "60f4033909a62df5e5b8c601494f9e50a562e2f8c1c2d81eac24f38142265f1c"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/rerender-use-deferred-value.md",
+      "sha256": "8c3579576a61a949884167745dcfaf1d5426ba305cc61fd0a79602d70fda4909"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/rerender-use-ref-transient-values.md",
+      "sha256": "f1a649af9d1d0b5c762f6c9c4c1c70c90d7df82aa10296ee87aadb78c1b76c54"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/server-after-nonblocking.md",
+      "sha256": "d0b8d24a3db9f0f65f9e2bddbf230b0e03a5f60e1229d93a4a18f5e7a991c7c2"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/server-auth-actions.md",
+      "sha256": "a2ca8aa102839251c7971ec784560fab943c20b36fe6f80365d4110c13260c23"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/server-cache-lru.md",
+      "sha256": "1924b64561841923b88a657085097a0aeba3e0ba2d5470b9f5c15cc10d6ae70f"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/server-cache-react.md",
+      "sha256": "fddeea6c870bb3da4134b61d54b7d09b83d2603f929b7547cd3dc1dc269edd5c"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/server-dedup-props.md",
+      "sha256": "c2747424cdac46be62f835f245a0aa887b0090b416d28e2ac8676702645eeb37"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/server-hoist-static-io.md",
+      "sha256": "5abea4dd882b13661bd5f7dfb93f9e547d5f08176c61c448ade91b210ed5d49f"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/server-no-shared-module-state.md",
+      "sha256": "4d869bf1cd2f1632e5ca4c0e64b1cf0e71c5f5a0f940bc8a22174d205e735ed7"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/server-parallel-fetching.md",
+      "sha256": "569a2e9fc04f9606686cd75c5894ef8781b502786a7fffe241396846c7733472"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/server-parallel-nested-fetching.md",
+      "sha256": "ad5d9656984d4a959997a2367bf59cc6632297b4634a1dd13a087939d83f30b3"
+    },
+    {
+      "name": "vercel-react-best-practices/rules/server-serialization.md",
+      "sha256": "f4c7d68b29c82381baad059c4a7f09e868e71ec9c3115a26ad3ae7d24c0dfe1f"
+    },
+    {
+      "name": "vercel-react-best-practices/SKILL.md",
+      "sha256": "90bb5bf412c8ae5dadb85f37587bd52a904fdc76c4bf2052a62cebd30344cdb3"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/_sections.md",
+      "sha256": "21d7445e92bd7d393b420118c3fb9ebbf30aaf123a15143afb6c0b1b562cfdfd"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/_template.md",
+      "sha256": "99df2a3ea088c6c22de2484ddc7e964d0e9923846f44c63380343ecc64455442"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/animation-derived-value.md",
+      "sha256": "689228e9d59227934f296563963951aa9368be0afb2a188f650de161203b1862"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/animation-gesture-detector-press.md",
+      "sha256": "69408d4be669e74689d865c5f50a22fc3a802d521fe493371761abd20526e58e"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/animation-gpu-properties.md",
+      "sha256": "f885e4179445da27cbc225e0a4aa3ed9016fc3507ca6f864392ba7a9d0bd7516"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/design-system-compound-components.md",
+      "sha256": "dcb10900a58fcf57cca2e27c062d02df2325a7949e08fb45e9e05cc2b132b1a6"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/fonts-config-plugin.md",
+      "sha256": "b92568774064a604e7a479d4c8d7263aed5609740e9161d2f2764bfff761905d"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/imports-design-system-folder.md",
+      "sha256": "aa6337f7f2869a46a9141ec65e02c3da5c3bf051023899b82e0f0aef5bff8423"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/js-hoist-intl.md",
+      "sha256": "b4b08622465ffcd5e5961878eb8c6d7359aa242d16c990b59941c9111962fe46"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/list-performance-callbacks.md",
+      "sha256": "db800e9dfe0080eb4954b96e2a362ee8344d08e08b1ed06bc8059450f3e6f0dd"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/list-performance-function-references.md",
+      "sha256": "b54470e41d578b207ee3223f6853efb7fbf8e5f83d9aecf8da16989072f99544"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/list-performance-images.md",
+      "sha256": "e88f16ac113c29230d674b7aa2c66c31d5772a74b1ea378d48a97b1143fe6c19"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/list-performance-inline-objects.md",
+      "sha256": "e2a80aac0f29c6abaf0163c1cc273d09cc8a0030ec077ca2022bbf5c309e4625"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/list-performance-item-expensive.md",
+      "sha256": "a68cc8ec5dba3c55761bd5df9dfd3d98485f63076868d3e03af15f1e58907ce3"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/list-performance-item-memo.md",
+      "sha256": "38ec1d149ee485434d11c2b9e2101dfc914afadae4a0738ca905f26b05f708c1"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/list-performance-item-types.md",
+      "sha256": "eed225f4e9e504bfa7db01f5395d1402545cc47de8adf1829a9408cd5d158cf6"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/list-performance-virtualize.md",
+      "sha256": "98cad308118acb4d6e8e975c0168ce56e2d48ca52ed47f23bc9a30667c066ada"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/monorepo-native-deps-in-app.md",
+      "sha256": "8368b109027fcec1b8a81bfb99718aef2b64edaba77107f73d7c465cc5a14217"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/monorepo-single-dependency-versions.md",
+      "sha256": "61c01b9eaab1e319bf078204231fb573bdfea3c43a6eb99e7ef73ee95d474ccc"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/navigation-native-navigators.md",
+      "sha256": "6642dedb57e72f0b56df5fbc3d5b8aaa91fc4456932c12712cfd076d393f32c6"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/react-compiler-destructure-functions.md",
+      "sha256": "8048926a4fa3fbd28fc0ecf4ba4c383a2f0ed06c2fd7330dd4a15d7f4e548044"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/react-compiler-reanimated-shared-values.md",
+      "sha256": "3174303a72b6849ff0eda5cd9f9650f26baa5f31ed28d35a75076af714fb2ffc"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/react-state-dispatcher.md",
+      "sha256": "7ec5b653e3ff8d9ca97d8d66981cce5590c0e49fa79ab708fd6324542b588870"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/react-state-fallback.md",
+      "sha256": "eb76e386d71680bfdfc0ab64dba1221f4d3d0fdcb4980bb4a871381d58e9e58b"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/react-state-minimize.md",
+      "sha256": "31b989de61defda1c61d8578c4700efd64a427218c3f3dbb7062a1666e1cbe43"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/rendering-no-falsy-and.md",
+      "sha256": "7300fa45ac3a4968db144727a21052421bc62de9b5e9f6f59e28bd16d2fff001"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/rendering-text-in-text-component.md",
+      "sha256": "fc67897b6126b6b5574f4d284a6c5b2282528fe89de8ec08e6cfd2a86ab5b235"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/scroll-position-no-state.md",
+      "sha256": "70aa1ee679e755556d7b01b326431fe898d3c23ddba40d0da6bdac23c87a1525"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/state-ground-truth.md",
+      "sha256": "9f3efc73d2e66a5deb3199c9774f42524cd6a0f69784af38301946be5d747cb5"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/ui-expo-image.md",
+      "sha256": "c3c13cce3dd2cc7f8a9b4861e5743af98f62e28f5699f72f492e79a335cfae55"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/ui-image-gallery.md",
+      "sha256": "b34d1ba03710ed9622187716541ae618968e7d03bc28895c2ac918d3cc5853f1"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/ui-measure-views.md",
+      "sha256": "170d058abc4900ea9e851e54f5e8b437ffffc2c9d3847ae35e30a515c8990c3d"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/ui-menus.md",
+      "sha256": "5964adbecfe9aeb28d736a4eaacec6469a1c4ca3f48779d243eb38b6d181cfe9"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/ui-native-modals.md",
+      "sha256": "d803493b3046ad31cbb2c189f1fffb948fd0055050e3c322589bd548421e23a8"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/ui-pressable.md",
+      "sha256": "52cdbad127d713d7d32c59ef74ab1bbd6dca211edc9b25993453f7f4545e79fa"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/ui-safe-area-scroll.md",
+      "sha256": "3dd776caef2344d73529010940b50042861d06d31a192122a4df64bc06aed0e8"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/ui-scrollview-content-inset.md",
+      "sha256": "89e4bbe5e9a602660f4155e9d4c0dee09db1adf21c73f47213cd67ec896e5a13"
+    },
+    {
+      "name": "vercel-react-native-skills/rules/ui-styling.md",
+      "sha256": "cdef4d8b1a097b844e5992ab78e66a2dc604faf1e90f8d325a0eb116e8ef6a7e"
+    },
+    {
+      "name": "vercel-react-native-skills/SKILL.md",
+      "sha256": "85abfeb16441745f4f0311d599a74a4582754c1aebeb16e0b68a1f28eaa4cfa9"
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+setupVersion: 2
+startup:
+  setupWizard: false
+theme:
+  dark: titanium
+  light: light
+symbolPreset: nerd # unicode, nerd, ascii
+statusLine:
+  preset: nerd # default, minimal, compact, full, nerd, ascii, custom
+  separator: powerline-thin
+  transparent: false
+  showHookStatus: true
+
+terminal:
+  showImages: true
+images:
+  autoResize: true
+  blockImages: false
+tui:
+  hyperlinks: auto # off, auto, always
+modelRoles:
+  default: litellm/gpt-6.2-sol
+  plan: litellm/gpt-6.2-sol
+  slow: litellm/gpt-6.3-astra
+  advisor: litellm/gpt-6.2-sol
+  vision: litellm/gpt-6.2-sol
+  task: litellm/deepseek-v4.1-flash:max
+  designer: litellm/deepseek-v4.1-flash:max
+  smol: litellm/gpt-6-luna
+  tiny: litellm/gpt-6-luna
+  commit: litellm/gpt-6-luna
+  memory: litellm/gpt-6-luna
+  judge: litellm/jev-1.14
+advisor:
+  enabled: false # Coordinator/reviewer stay unadvised; implementation-worker opts in via its agent preset.
+goal:
+  enabled: true
+  statusInFooter: true
+  continuationModes: [interactive]
+todo:
+  enabled: true
+enabledModels:
+  - litellm/gpt-6.2-sol
+  - litellm/gpt-6.3-astra
+  - litellm/deepseek-v4.1-flash
+  - litellm/gpt-6-luna
+cycleOrder: [smol, default, task]
+retry:
+  enabled: true
+  maxRetries: 3
+  maxDelayMs: 30000
+  modelFallback: false
+providers:
+  # web_search is supplied by the MCPHub extension; this is the native provider order.
+  webSearchOrder: [searxng]
+  fetch: native # Bare URL reads use self-hosted Firecrawl through the MCPHub extension.
+  maxInFlightRequests:
+    litellm: 4
+task:
+  agentModelOverrides:
+    reviewer: litellm/gpt-6.2-sol
+    security-reviewer: litellm/gpt-6.2-sol
+  eager: preferred
+  isolation:
+    enabled: true
+github:
+  enabled: true
+  cache:
+    enabled: true
+memory:
+  backend: hindsight
+hindsight:
+  apiUrl: https://hindsight-api.tecklab.dk
+  bankId: teck
+  scoping: per-project-tagged
+  autoRecall: true
+  recallTimeoutMs: 90000
+  autoRetain: true
+  mentalModelAutoSeed: false
+# Supply HINDSIGHT_API_TOKEN through the runtime's managed credential or environment.
+autolearn:
+  enabled: true
+secrets:
+  enabled: "on"
+git:
+  enabled: true
+commit:
+  enabled: true
+bash:
+  gitGuard: false
+  patterns:
+    - match: "git push*"
+      approval: deny
+    - match: "git -C * push*"
+      approval: deny
+    - match: "git -c * push*"
+      approval: deny
+    - match: "rtk git -C * push*"
+      approval: deny
+    - match: "rtk git push*"
+      approval: deny
+    - match: "gh *"
+      approval: deny
+    - match: "rtk gh *"
+      approval: deny
+    - match: "rtk run*"
+      approval: deny
+    - match: "rtk bypass*"
+      approval: deny
+    - match: "rtk proxy*"
+      approval: deny

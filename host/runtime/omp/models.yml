@@ -1,0 +1,51 @@
+providers:
+  litellm:
+    baseUrl: https://litellm.tecklab.dk/v1
+    api: openai-completions
+    apiKey: LITELLM_API_KEY
+    authHeader: true
+    models:
+      - id: gpt-6.2-sol
+        name: GPT 6.2 Sol
+        api: openai-responses
+        contextWindow: 500000
+        maxTokens: 32768
+        reasoning: true
+        input: [text, image]
+        thinking: { mode: effort, efforts: [low, medium, high, xhigh, max], defaultLevel: high }
+      - id: gpt-6.3-astra
+        name: GPT 6.3 Astra
+        api: openai-responses
+        contextWindow: 500000
+        maxTokens: 32768
+        reasoning: true
+        input: [text, image]
+        thinking: { mode: effort, efforts: [low, medium, high, xhigh, max], defaultLevel: medium }
+      - id: deepseek-v4.1-flash
+        name: DeepSeek V4.1 Flash
+        api: openai-completions
+        compat:
+          sessionHeader: x-litellm-session-id
+          supportsReasoningEffort: true
+          extraBody:
+            allowed_openai_params: [reasoning_effort]
+        contextWindow: 700000
+        maxTokens: 32768
+        reasoning: true
+        input: [text, image]
+        thinking: { mode: effort, efforts: [low, high, max], defaultLevel: max }
+      - id: gpt-6-luna
+        name: GPT 6 Luna
+        api: openai-responses
+        contextWindow: 700000
+        maxTokens: 32768
+        reasoning: true
+        input: [text, image]
+        thinking: { mode: effort, efforts: [low, medium, high, xhigh, max], defaultLevel: low }
+      - id: jev-1.14
+        name: Jev 1.14 via OpenRouter
+        api: typesafe
+        baseUrl: https://litellm.tecklab.dk
+        contextWindow: 262144
+        maxTokens: 1024
+        input: [text]

@@ -1,0 +1,114 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: workload
+displayName: Teck Orca feature
+description: Full feature workload with OMP, .NET, Node, Bun, development tools, LSPs and browsers.
+
+args:
+  bunVersion:
+    default: "1.4.4"
+    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+    buildArg: BUN_VERSION
+  ompVersion:
+    default: "19.8.14"
+    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+    buildArg: OMP_VERSION
+  playwrightVersion:
+    default: "1.61.1"
+    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+    buildArg: PLAYWRIGHT_VERSION
+
+provides:
+  - "bun@${{ kit.args.bunVersion }}"
+  - "omp@${{ kit.args.ompVersion }}"
+  - "dotnet@11.0.101"
+  - "aspire@17.0.2"
+  - "typescript@5.9.3"
+  - "kind@0.33.0"
+  - "kubectl@1.36.6"
+  - "helm@4.1.4"
+  - "teck-language-servers@1"
+  - "netcoredbg@3.2.0-1092"
+  - "js-debug-adapter@1.140.0"
+  - "agent-browser@0.38.1"
+  - "playwright@${{ kit.args.playwrightVersion }}"
+
+capabilities:
+  - type: com.docker.sandbox/sbx@1
+  - type: com.docker.sandbox/long-running@1
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      runtime:
+        allow:
+          - api.nuget.org:443
+          - data.nuget.org:443
+          - globalcdn.nuget.org:443
+          - cr.kgateway.dev:443
+          - quay.io:443
+          - "*.quay.io:443"
+          - dl.k8s.io:443
+          - cdn.dl.k8s.io:443
+          - registry.k8s.io:443
+          - builds.dotnet.microsoft.com:443
+          - aka.ms:443
+          - playwright.download.prss.microsoft.com:443
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - command: |
+            set -eu
+            tar -xzf /usr/share/teck-devtools/base-runtime.tar.gz -C /
+            update-ca-certificates --fresh
+            install -d -m 755 /opt/paseo-omp
+            tar -xzf /usr/share/paseo-omp/runtime.tar.gz -C /
+            tar -xzf /usr/share/teck-devtools/runtime.tar.gz -C /
+            ln -sfn /opt/paseo-bun/bin/bun /usr/local/bin/bun
+            ln -sfn /opt/paseo-bun/bin/bunx /usr/local/bin/bunx
+            ln -sfn /opt/paseo-omp/bin/omp /usr/local/bin/omp
+            export PATH=/opt/paseo-omp/bin:$PATH
+            test "$(/opt/paseo-omp/bin/bun --version)" = "${{ kit.args.bunVersion }}"
+            test "$(/opt/paseo-omp/bin/omp --version)" = "omp/${{ kit.args.ompVersion }}"
+            test "$(agent-browser --version)" = "agent-browser 0.38.1"
+            test -x /usr/local/bin/chromium
+            test "$(dotnet --version)" = "11.0.101"
+            aspire --version | grep -q '^17\.0\.2'
+            test "$(kind version | cut -d ' ' -f 2)" = "v0.33.0"
+            test "$(kubectl version --client --output=json | node -pe 'JSON.parse(require("fs").readFileSync(0,"utf8")).clientVersion.gitVersion')" = "v1.36.6"
+            test "$(helm version --template '{{.Version}}')" = "v4.1.4"
+            test -x /usr/local/bin/omnisharp
+            test -x /usr/local/bin/typescript-language-server
+            test -x /usr/local/bin/netcoredbg
+            test -f /home/agent/.local/opt/js-debug/src/dapDebugServer.js
+            install -d -o agent -g agent -m 755 /home/agent/.local/opt
+            chown -h agent:agent /home/agent/.local/opt/js-debug
+            install -d -o agent -g agent -m 755 /home/agent/.dotnet /home/agent/.nuget /home/agent/.aspire
+            chown -R agent:agent /home/agent/.dotnet /home/agent/.nuget /home/agent/.aspire
+            install -d -o agent -g agent -m 755 /home/agent/.bun /home/agent/.bun/install /home/agent/.bun/install/cache
+            chown -R agent:agent /home/agent/.bun/install/cache
+            /bin/sh /usr/local/lib/teck-devtools/kubernetes-prerequisites.sh --install
+          user: "0"
+          description: Expand and validate the prebuilt OMP and full development runtimes.
+        - command: install -d -o agent -g agent -m 700 /home/agent/.local/share/teck-orca/memory /home/agent/.omp/run
+          user: "0"
+          description: Initialize workflow state without creating sessions or worktrees.
+        - command: /bin/sh /usr/local/lib/teck-orca/install-openspec.sh
+          user: agent
+          description: Install OpenSpec skills for OMP and Claude.
+        - command: rtk init --agent omp --global --no-patch
+          user: agent
+          description: Enable local command compression for OMP.
+        - command: install -d -m 700 ~/.config/rtk && install -m 600 /usr/local/lib/teck-orca/rtk-config.toml ~/.config/rtk/config.toml
+          user: agent
+          description: Preserve unmodified publication command output.
+        - command: command -v fusermount3 && ovnfs version && gitleaks version && actionlint -version && CHECKPOINT_DISABLE=1 terraform version
+          user: agent
+          description: Verify isolation and repository check tools.
+      startup:
+        - command: /bin/sh /usr/local/lib/teck-devtools/kubernetes-prerequisites.sh
+          user: "0"
+          description: Restore shared KIND and K3s device prerequisites after sandbox restart.
+
+  - type: com.docker.sandbox/agent-context@1
+    config:
+      filename: AGENTS.md
+      contentFile: context.md
