@@ -86,7 +86,11 @@ export async function prepareProject({ project, assetRoot, stateRoot = stateDire
     if (!current) {
       if (!recreateMissing) throw Error('The original project sandbox is missing; create a new workspace to start fresh');
       const kit = resolveKits(assetRoot, { sourceDevelopment });
-      if (kit.kind === 'published') await run('sbx', kit.verifyArgs);
+      if (kit.kind === 'published') {
+        const localCosign = join(homedir(), '.local', 'bin', process.platform === 'win32' ? 'cosign.exe' : 'cosign');
+        const verifier = kit.verifier === 'cosign' ? (existsSync(localCosign) ? localCosign : 'cosign') : 'sbx';
+        await run(verifier, kit.verifyArgs);
+      }
       else if (kit.kind === 'source-development') await ensureBuilder({ run });
       else throw Error('Unknown sandbox kit selection');
       state = { version: 1, projectId: project.id, displayName: project.name, cloneUrl: project.cloneUrl,

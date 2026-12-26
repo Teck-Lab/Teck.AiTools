@@ -14,7 +14,7 @@ export function planKits(selected = 'all', changedFiles) {
     const shared = changedFiles.some(path => path.startsWith('shared/kits/') || path.startsWith('shared/runtime/') || path === 'tools/materialize.mjs');
     if (!shared) {
       const affected = names.filter(provider => changedFiles.some(path =>
-        provider === 'orca' && (path === 'tools/orca-inputs.mjs' || path === 'providers/orca/scripts/refresh-assets.mjs' ||
+        provider === 'orca' && (path === 'tools/orca-inputs.mjs' || path.startsWith('providers/orca/') ||
           path.startsWith('providers/multica/') && orcaInputs.has(path.slice('providers/multica/'.length))) ||
         path.startsWith(`providers/${provider}/kits/`) ||
         path.startsWith(`providers/${provider}/runtime/`) ||

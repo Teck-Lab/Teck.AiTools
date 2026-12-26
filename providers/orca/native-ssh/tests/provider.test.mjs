@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { releaseLock } from '../../scripts/package-aitools-plugin.mjs';
+import { registry, setDescriptor } from '../../scripts/oci-release.mjs';
+import { kitNames } from '../../scripts/kit-source.mjs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { prepareProject, sandboxName, sshInstructions } from '../src/provider.mjs';
@@ -179,6 +182,38 @@ test('published creation verifies its immutable set and does not start a source 
   await prepareProject({...f.options,resolveKits:()=>{throw Error('Reuse must not resolve replacement kits')}});
   assert.ok(!f.calls.some(c=>c.args[0]==='kit'||c.args[0]==='create'));
   assert.equal(JSON.parse(readFileSync(join(f.stateRoot,f.name,'state.json'))).kitRelease.digest,kit.digest);
+});
+
+test('AiTools creation verifies the signed set before creation and supports reused components', async t => {
+  const f = fixture(t);
+  const sourceCommit = 'a'.repeat(40), componentCommit = 'b'.repeat(40);
+  const digest = 'sha256:' + 'c'.repeat(64), tag = 'sha-' + componentCommit;
+  const image = registry + ':sha-' + sourceCommit + '@' + digest;
+  const descriptor = setDescriptor(tag, kitNames.map(name => ({ name, ref: registry + '/' + name + ':' + tag, digest })));
+  const inputs = { descriptor, sourceCommit, componentCommit, image, version: '0.9.0' };
+  for (const change of [{sourceCommit:componentCommit}, {componentCommit:sourceCommit}, {image:image.replace(registry,'other')},
+    {descriptor:descriptor.replace('"set"', '"other"')}, {image:image.split('@')[0]}]) {
+    assert.throws(() => releaseLock({...inputs,...change}));
+  }
+  const lock = releaseLock(inputs);
+  const path = join(f.stateRoot, 'assets', 'kit-release.json');
+  mkdirSync(join(f.stateRoot, 'assets'));
+  const options = {...f.options, resolveKits:undefined, ensureBuilder:()=>assert.fail('unexpected builder')};
+  writeFileSync(path, JSON.stringify(lock).replace('refs/heads/main','refs/heads/other'));
+  await assert.rejects(prepareProject(options), /signing identity/);
+  writeFileSync(path, JSON.stringify(lock));
+  await assert.rejects(prepareProject({...options,run:(p,a,o)=>a[0]==='verify'?Promise.reject(Error('bad signature')):f.run(p,a,o)}), /bad signature/);
+  assert.ok(!f.calls.some(c=>c.args[0]==='create'));
+  assert.ok(!existsSync(join(f.stateRoot,f.name,'state.json')));
+  await prepareProject(options);
+  const call = f.calls.find(c=>c.args[0]==='verify');
+  assert.match(call.program, /cosign(\.exe)?$/);
+  assert.deepEqual(call.args, ['verify', image, '--certificate-identity',
+    'https://github.com/Teck-Lab/Teck.AiTools/.github/workflows/publish-kits.yml@refs/heads/main',
+    '--certificate-oidc-issuer', 'https://token.actions.githubusercontent.com']);
+  const create = f.calls.find(c=>c.args[0]==='create');
+  assert.ok(f.calls.indexOf(call)<f.calls.indexOf(create));
+  assert.equal(create.args.at(-1),image);
 });
 
 test('unverified or missing published kits cannot create a sandbox or ownership record', async t => {

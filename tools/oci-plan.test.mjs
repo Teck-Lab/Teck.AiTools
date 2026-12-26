@@ -31,6 +31,15 @@ test('publishing plan covers each provider and its complete component list', () 
   }
 });
 
+test('plugin-only changes publish the Orca kit and its matching plugin', () => {
+  const workflow = YAML.parse(readFileSync(new URL('../.github/workflows/publish-kits.yml', import.meta.url), 'utf8'));
+  for (const path of ['native-ssh/src/provider.mjs','scripts/package-aitools-plugin.mjs','orca-plugin.json','ui/sandbox-status.tsx']) {
+    const file = 'providers/orca/' + path;
+    assert.deepEqual(planKits('all', [file]).providers.include, [{provider:'orca'}]);
+    assert.ok(workflow.on.push.paths.some(pattern => pattern === file || pattern.endsWith('/**') && file.startsWith(pattern.slice(0,-2))));
+  }
+});
+
 test('manual publication can select one provider', () => {
   const plan = planKits('multica');
   assert.deepEqual(plan.providers.include, [{ provider: 'multica' }]);
