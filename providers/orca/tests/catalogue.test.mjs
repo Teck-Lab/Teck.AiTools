@@ -19,7 +19,7 @@ function fixture(t,{dirty='',commit='a'.repeat(40),reportedCommit=commit}={}){
   if(args.includes('HEAD'))return commit;
   throw Error('Unexpected command');
  };
- return{plugin,run,entry};
+ return{plugin,run,entry,orca:'orca'};
 }
 test('catalogue uses only the exact official committed release entry and retains older versions',t=>{
  const f=fixture(t),older={...f.entry,version:'0.9.0',commit:'e'.repeat(40)};

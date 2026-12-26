@@ -8,6 +8,16 @@ import { join } from 'node:path';
 import { materializeBundle } from '../runtime/kits/orcad/materialize-bundle.mjs';
 import { gzipSync } from 'node:zlib';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+test('Orca update, sandbox and standalone image agree on OMP', () => {
+  const root = fileURLToPath(new URL('../', import.meta.url));
+  const { omp } = JSON.parse(readFileSync(join(root, 'runtime/versions.json')));
+  for (const [file, pin] of [
+    ['kits/omp/omp.yaml', `omp@${omp}`],
+    ['runtime/kits/omp/omp.yaml', `default: "${omp}"`],
+    ['sandbox/image/Dockerfile', `ARG OMP_VERSION=${omp}`],
+    ['sandbox/image/smoke-test.sh', `"omp/${omp}"`],
+  ]) assert.ok(readFileSync(join(root, file), 'utf8').includes(pin), file);
+});
 test('the shipped Linux server reconstructs both architectures and matches the CLI and guide pins', async t => {
   const runtime = fileURLToPath(new URL('../runtime/', import.meta.url));
   const kit = join(runtime, 'kits/orcad');
