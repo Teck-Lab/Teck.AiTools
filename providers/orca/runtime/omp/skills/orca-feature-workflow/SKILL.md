@@ -5,6 +5,10 @@ description: Coordinate GitHub-tracked implementation and repair on a feature's 
 
 # Feature workflow
 
+For a runtime-only request, skip the feature workflow. Use the
+[operator path](../orca-workers/SKILL.md) in the current project workspace.
+Leave application changes to separately authorized implementation work.
+
 One project shares one persistent sandbox and Orca daemon across its features.
 Each feature keeps one executor child per canonical issue or stable task key.
 Follow-ups and retries reuse that checkout, including after its old terminal was
@@ -43,7 +47,7 @@ Risk changes verification depth; it does not itself require sub-issues.
 The coordinator plans from GitHub metadata and helper/worker evidence. Use native
 OMP task/wait helpers or an Orca researcher on the configured slow role for source
 investigation and design questions; follow the [research contract](references/technical-planning.md).
-Every role may delegate natively as needed. For GitHub plan writing, assign
+Delivery roles may delegate natively as needed. For GitHub plan writing, assign
 `orca_dispatch(role=planner,issue=<canonical parent URL>)` on the existing slow
 role. The planner creates/reuses useful execution children, acceptance/test
 expectations and actual dependencies; the orchestrator checks its returned IDs

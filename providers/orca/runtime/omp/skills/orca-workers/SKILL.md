@@ -9,7 +9,7 @@ description: Launch and reconcile visible OMP executor/reviewer sessions on an e
 
 This lifecycle applies to an Orca-dispatched session. A native OMP helper follows
 its parent's task brief and native OMP lifecycle instead; it needs no Orca
-Task/Dispatch or parent-goal binding. Every role may use native helpers.
+Task/Dispatch or parent-goal binding. Runtime operators work directly.
 
 The live injected Dispatch is the authority for your task, scope, issue, role,
 and reporting command. Implement/test only the assigned work, use its blocking
@@ -29,11 +29,23 @@ A technical planning/research assignment follows the
 A researcher/native planning helper returns read-only evidence. A verified
 Orca planner creates/reuses scoped GitHub children and dependencies, then returns
 exact IDs, execution waves and read-back evidence. Both use the existing slow
-model role; only the verified planner receives planning-write authority. All
-roles may delegate natively. A missed blocker is escalated with evidence and
+model role. Only the verified planner receives planning-write authority.
+A missed blocker is escalated with evidence and
 reassessed only for its affected scope; preserve the incomplete goal and checkout.
 
 ## Coordinator: dispatch
+
+For runtime-only work in a project sandbox, use one `operator` dispatch with
+`worktree=current`. This includes starting Aspire, checking readiness and
+verifying local sign-ins. Keep the existing checkout. Check for an already
+running stack before using the repository's documented launcher. Report the
+verified URLs as soon as available. An operator runs Bash directly, leaves
+source untouched and hands any code fixes back to the coordinator.
+
+Create the assigned goal and wait for confirmation before starting work.
+Omit token budgets. If paused or limited, collect pending results with
+`wait` and read existing job output before deciding what remains. Use
+`message` for updates and reserve `outcome` for a final `report`.
 
 The coordinator delegates primary implementation through orca_dispatch to a
 tracked executor/worktree. Its own native helpers perform scoped read-only
@@ -92,7 +104,8 @@ An unshared generic worker tab may also be renamed; custom/shared tab titles
 are preserved. Missing desktop routing can prevent pane naming, so a naming
 warning never means dispatch failed and never authorizes a replacement worker.
 OMP accepts --model, not worker-start
---effort. Do not pass cross-host --on or select the feature recipe again.
+--effort. Only the coordinator routes work to paired servers via the target
+fields. Workers must not select the feature recipe again.
 
 The bundled Orca CLI supports `--surface terminal` on `agent launch` and
 agent-backed `worktree create`. For a direct OMP terminal launch in an existing
@@ -122,7 +135,7 @@ both feature and executor may reference the same issue. Issue hierarchy and
 Orca child-worktree hierarchy are independent. Correct missing parentage using
 the exact feature selector before claiming successful dispatch.
 
-Coordinate concurrent edits per file. Every role may use native OMP task/wait
+Coordinate concurrent edits per file. Delivery roles may use native OMP task/wait
 helpers for its scoped work; unrestricted eval is executor-only. OMP owns their
 lifecycle; helpers return results to the parent rather than claiming its Orca
 Dispatch. Each Orca worker creates the exact native OMP assignment goal before

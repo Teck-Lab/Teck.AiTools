@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 const routingTests=fs.mkdtempSync(join(tmpdir(),'teck-route-integration-'));after(()=>fs.rmSync(routingTests,{recursive:true,force:true}));
-import { resolveRole, permittedTool, coordinationArgs, coordinationAction, assignment, dispatchLabels, canRenameWorkerTab } from '../runtime/omp/extensions/lib/orca-policy.mjs';
+import { resolveRole, permittedTool, coordinationArgs, coordinationAction, assignment, dispatchPlacement, dispatchLabels, canRenameWorkerTab } from '../runtime/omp/extensions/lib/orca-policy.mjs';
 import activate from '../runtime/omp/extensions/orca-orchestration.mjs';
 import { createPlanningScope } from '../runtime/omp/extensions/lib/github-plan-scope.mjs';
 
@@ -44,7 +44,7 @@ test('direct coordinator tools cannot implement, inspect source or publish code'
   assert.equal(permittedTool('coordinator', 'read', { path: 'skill://orca-workers' }), true);
   assert.equal(permittedTool('coordinator', 'read', { path: 'skill://orca-workers/../../secrets' }), false);
 });
-test('every role may delegate through native task/wait while arbitrary eval remains an editing capability', () => {
+test('delivery roles may delegate through native task/wait while arbitrary eval remains an editing capability', () => {
   for (const role of ['coordinator', 'planner', 'executor', 'reviewer', 'researcher', 'publisher']) {
     assert.equal(permittedTool(role, 'task', {}), true, role);
     assert.equal(permittedTool(role, 'eval', {}), role==='executor', role);
@@ -210,14 +210,14 @@ test('assignment transfers an explicit goal and acceptance boundary without inve
   assert.throws(() => assignment({ role: 'executor', objective: 'vague', acceptance: [] }), /acceptance/);
 });
 
-function session(model = 'lead', branch = [], sendResult, command, remoteModels) {
+function session(model = 'lead', branch = [], sendResult, command, remoteModels, limits = {}) {
   const handlers = new Map(), tools = new Map(), calls = [];
   let boundInput, pane = 'pane', pending = false, workerPages, runReceipt, placementRecord, workerReceipt, terminalList, labelAction, worktreeList, worktreePs;
   const timers = [], sent = [];
   let activeTools = ['bash', 'read', 'edit', 'eval', 'task', 'goal', 'todo', 'github__push_files', 'github__issue_write'];
   const schema = new Proxy(() => schema, { get: () => schema });
   const pi = { zod: schema, on: (name, fn) => handlers.set(name, fn), registerTool: tool => tools.set(tool.name, tool),
-    getAllTools: () => ['bash', 'read', 'edit', 'eval', 'task', 'goal', 'todo', 'github__push_files', 'github__issue_write',
+    getAllTools: () => ['bash', 'read', 'edit', 'eval', 'task', 'wait', 'goal', 'todo', 'github__push_files', 'github__issue_write',
       'github/github-get_file_contents','github-projects/manage_project','web_search','lsp','debug','ast_edit',
       ...officeTools.map(n=>'agentoffice-'+n),'agentoffice-office_exec'].map(name => ({ name })),
     getActiveTools: () => [...activeTools],
@@ -227,7 +227,7 @@ function session(model = 'lead', branch = [], sendResult, command, remoteModels)
   const ctx = { agent:{kind:'main',id:'main-'+(++sessionSequence),name:'main'},model: { provider: 'gateway', id: model }, models, sessionManager: { getBranch: () => branch },
     setTimeout: fn => timers.push(fn), isIdle: () => !pending, hasPendingMessages: () => pending };
   ctx.models = { resolve: role => role === '@default' ? ctx.model : models.resolve(role) };
-  activate(pi, { remoteModels, issueWorktreeDirectory:join(routingTests,ctx.agent.id), environment: { ORCA_PANE_KEY: 'pane', ORCA_WORKTREE_ID: 'worktree' }, run: async args => {
+  activate(pi, { remoteModels, issueWorktreeDirectory:join(routingTests,ctx.agent.id), environment: { ORCA_PANE_KEY: 'pane', ORCA_WORKTREE_ID: 'worktree', ...limits }, run: async args => {
     calls.push({ args });
     const simulated = command?.(args);
     if (simulated !== undefined) return simulated;
@@ -323,6 +323,84 @@ test('a coordinator discovers connected Git projects and sends work to the selec
   assert.ok(starts()[1].includes('--on'));
   assert.ok(!starts()[1].includes('--repo'));
   assert.ok(!s.calls.some(c=>c.args?.[0]==='terminal'));
+});
+
+test('runtime-only work starts in the current checkout without guessed budgets or implementation helpers',async()=>{
+  const s=session();
+  await s.handlers.get('session_start')({},s.ctx);
+  for(const token_budget of [0,60000]){
+    const revised=s.guard('goal',{op:'create',objective:'Start Aspire',token_budget});
+    assert.deepEqual(revised.input,{op:'create',objective:'Start Aspire'});
+  }
+  const mounted=s.guard('write',{path:'xd://goal',content:JSON.stringify({op:'create',objective:'Start Aspire',token_budget:60000})});
+  assert.equal(Object.hasOwn(JSON.parse(mounted.input.content),'token_budget'),false);
+  createdGoal(s,'Start Aspire');
+  const input={role:'operator',objective:'Launch and check Aspire',acceptance:['Healthy'],constraints:'Leave running',token_budget:40000};
+  await s.tools.get('orca_dispatch').execute('start',input,undefined,undefined,s.ctx);
+  const start=s.calls.find(c=>c.args?.includes('worker-start')).args;
+  assert.equal(start[start.indexOf('--worktree')+1],'current');
+  const spec=start[start.indexOf('--spec')+1];
+  assert.doesNotMatch(spec,/token_budget|implementation-worker/);
+  assert.throws(()=>dispatchPlacement({...input,worktree:'new-child'}),/current/);
+  const worker=session('doer');
+  worker.setAssignment({...input,token_budget:undefined});
+  await worker.handlers.get('session_start')({},worker.ctx);
+  assert.ok(worker.pi.getActiveTools().includes('bash'));
+  assert.ok(!worker.pi.getActiveTools().includes('task'));
+  assert.ok(worker.guard('bash',{}).block);
+  createdGoal(worker,input.objective);
+  assert.equal(worker.guard('bash',{command:'bun run dev'}),undefined);
+  assert.equal(worker.guard('orca',{action:'browser_preview',url:'http://127.0.0.1:24373'}),undefined);
+  assert.equal(worker.guard('goal',{op:'complete'}),undefined);
+  for(const tool of ['edit','task','eval','orca_dispatch','github__push_files'])assert.ok(worker.guard(tool,{}).block,tool);
+});
+
+test('only explicit launch settings set new coordinator and worker limits',async()=>{
+  const s=session('lead',[],undefined,undefined,undefined,{
+    TECK_ORCA_GOAL_TOKEN_BUDGET:'12345',TECK_ORCA_WORKER_TOKEN_BUDGET:'54321'
+  });
+  await s.handlers.get('session_start')({},s.ctx);
+  assert.equal(s.guard('goal',{op:'create',objective:'Start Aspire',token_budget:0}).input.token_budget,12345);
+  assert.deepEqual(s.guard('goal',{op:'resume',token_budget:300000}).input,{op:'resume'});
+  createdGoal(s,'Start Aspire');
+  await s.tools.get('orca_dispatch').execute('start',{role:'operator',objective:'Start Aspire',acceptance:['Healthy'],constraints:'Leave running'},undefined,undefined,s.ctx);
+  const args=s.calls.find(c=>c.args?.includes('worker-start')).args;
+  assert.match(args[args.indexOf('--spec')+1], /"token_budget":54321/);
+});
+
+test('spent budgets allow collecting existing results without authorizing new work',async()=>{
+  const s=session('doer');
+  const input={role:'executor',objective:'Implement',acceptance:['Done'],constraints:'No push',token_budget:123};
+  s.setAssignment(input);
+  await s.handlers.get('session_start')({},s.ctx);
+  assert.equal(s.guard('goal',{op:'create',token_budget:999}).input.token_budget,123);
+  const goal=createdGoal(s,input.objective);
+  s.handlers.get('goal_updated')({goal:{...goal,status:'budget-limited'}});
+  assert.equal(s.guard('wait',{}),undefined);
+  assert.equal(s.guard('write',{path:'xd://wait',content:'{}'}),undefined);
+  assert.equal(s.guard('read',{path:'proc://AspireLocalStack'}),undefined);
+  assert.equal(s.guard('orca',{action:'check'}),undefined);
+  assert.ok(s.guard('task',{}).block);
+  assert.ok(s.guard('bash',{}).block);
+});
+
+test('ordinary messages omit outcome and invalid requests stop repeating until corrected',async()=>{
+  let sends=0;
+  const s=session('lead',[],undefined,args=>{
+    if(args[1]==='send'){
+      sends++;
+      assert.ok(!args.includes('--outcome'));
+      return sends===1?{ok:false,error:{code:'invalid_argument',message:'Bad recipient'}}:{sent:true};
+    }
+  });
+  const message={action:'message',type:'status',to:'dispatch:ctx_old',subject:'Check',body:'Update',outcome:'succeeded'};
+  const send=input=>s.tools.get('orca').execute('send',input,undefined,undefined,s.ctx);
+  assert.ok((await send(message)).isError);
+  assert.ok((await send(message)).isError);
+  assert.equal(sends,1);
+  assert.ok((await send({...message,to:'dispatch:ctx_right'})).details.sent);
+  assert.equal(sends,2);
+  assert.ok(coordinationAction({...message,action:'report'},'executor').includes('--outcome'));
 });
 
 async function startImplementation(parent,name='implementation-worker') {
