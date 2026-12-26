@@ -38,10 +38,40 @@ function parseAssignment(spec) {
   try { return text ? JSON.parse(text) : null; } catch { return null; }
 }
 
+function inventory(result, field) {
+  const rows = result?.[field];
+  if (!Array.isArray(rows) || result.ok === false || result.truncated || result.page?.hasMore ||
+      result.totalCount != null && result.totalCount !== rows.length)
+    throw Error('Incomplete Orca ' + field + ' inventory.');
+  return rows;
+}
+
+// SSH targets and paired servers can have identical display names. Only the
+// paired server can resolve its local repo IDs for worker-start --on.
+export async function projectTargets(hostList, run, signal, selected) {
+  const servers = inventory(hostList, 'hosts').filter(h => h.kind === 'environment' &&
+    typeof h.id === 'string' && h.id && h.id !== 'local' && !h.id.startsWith('-') &&
+    (!selected || h.id === selected));
+  if (selected && servers.length !== 1) throw Error('Select one paired Orca server ID from project_targets.');
+  return Promise.all(servers.map(async ({id, name}) => {
+    const target = {environment:id, name};
+    try {
+      const result = await run(['project','setups','--environment',id,'--json'], signal);
+      const rows = inventory(result, 'setups').filter(s => s.hostId === 'local' && s.kind === 'git' &&
+        s.setupState === 'ready' && s.projectId && s.repoId?.trim());
+      return {...target, projects:rows.map(({projectId,repoId}) => ({projectId,repoId}))};
+    } catch (error) {
+      if (selected || signal?.aborted) throw error;
+      return {...target, unavailable:true};
+    }
+  }));
+}
+
 /** Shared across coordinator sessions; a crash keeps pending intent rather than launching a duplicate. */
 export async function issueWorktree({ input, parentId, runId, run, signal,
   directory = join(homedir(), '.omp', 'run', 'issue-worktrees') }) {
-  const key = executionKey(input);
+  const remote = input.target_environment;
+  const key = executionKey(remote ? {...input,role:'executor'} : input);
   if (!key) return null;
   if (!parentId || !runId || input.run && input.run !== runId) throw Error('Bind the owning Orca Run before issue dispatch.');
   fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
@@ -50,7 +80,8 @@ export async function issueWorktree({ input, parentId, runId, run, signal,
   try { fd = fs.openSync(lock, 'wx', 0o600); }
   catch (error) { if (error.code === 'EEXIST') throw Error('Another issue placement is pending for this feature; reconcile it before retrying.'); throw error; }
   const close = () => { if (fd !== undefined) { fs.closeSync(fd); fd = undefined; fs.unlinkSync(lock); } };
-  const file = join(directory, hash(JSON.stringify([parentId, key])) + '.json');
+  const scope = remote ? [parentId, key, input.target_project] : [parentId, key];
+  const file = join(directory, hash(JSON.stringify(scope)) + '.json');
   let state;
   const save = value => {
     const temporary = file + '.' + randomUUID();
@@ -63,19 +94,65 @@ export async function issueWorktree({ input, parentId, runId, run, signal,
     if (state.parentId && (state.parentId !== parentId || state.key !== key)) throw Error('Issue worktree ownership record mismatch.');
     const parent = (await run(['worktree', 'show', '--worktree', 'id:' + parentId, '--json'], signal)).worktree;
     if (parent?.id !== parentId || !parent.projectId || !parent.branch) throw Error('The coordinator feature identity could not be verified.');
+    let repoId;
+    const remoteRead = (verb, ...args) => run(['worktree',verb,...args,'--environment',remote,'--json'],signal);
+    async function verifyRemote(id) {
+      const {worktree:w} = await remoteRead('show','--worktree','id:'+id);
+      if (w?.id !== id || w.repoId !== repoId || w.projectId !== input.target_project ||
+          !w.branch || w.isMainWorktree !== false || w.isArchived || w.hostId !== 'local')
+        throw Error('Cannot verify the owned remote checkout and project. No replacement was created.');
+    }
+    if (remote) {
+      const [server] = await projectTargets(await run(['host','list','--json'],signal),run,signal,remote);
+      const projects = server.projects.filter(p => p.projectId === input.target_project);
+      if (projects.length !== 1) throw Error('Expected exactly one ready Git checkout for this project on the selected server.');
+      repoId = projects[0].repoId;
+      if (state.parentId && (state.environment !== remote || state.repoId !== repoId))
+        throw Error('The saved project server or checkout changed. Reconcile the original dispatch first.');
+    }
     async function record(result) {
       const dispatchId = result.dispatchId ?? result.dispatch?.id;
       save({ ...state, requestId: result.requestId ?? result.operationId ?? state.requestId, receipt: result });
-      if (!dispatchId || result.ok === false) return;
+      if (result.ok === false) return;
+      if (!dispatchId) {
+        if (remote) throw Error('Missing remote Dispatch ID.');
+        return;
+      }
       const receipt = await run(['orchestration','worker-show','--dispatch',dispatchId,'--json','--full'], signal);
       const id = receipt.terminal?.worktreeId ?? receipt.resource?.worktreeId;
-      if (receipt.dispatch?.id !== dispatchId || !id || state.worktreeId && state.worktreeId !== id) return;
-      const child = (await run(['worktree','show','--worktree','id:' + id,'--json'], signal)).worktree;
-      directChild(parent,child,parentId);
+      if (receipt.dispatch?.id !== dispatchId || !id || state.worktreeId && state.worktreeId !== id) {
+        if (remote) throw Error('Unconfirmed remote dispatch identity.');
+        return;
+      }
+      if (remote) await verifyRemote(id);
+      else {
+        const child = (await run(['worktree','show','--worktree','id:' + id,'--json'], signal)).worktree;
+        directChild(parent,child,parentId);
+      }
       save({ ...state, pending:false, worktreeId:id, dispatchId });
+      if (remote) return {environment:remote, projectId:input.target_project, worktree:'id:'+id, dispatchId};
     }
     if (state.pending && input.retry_request && input.retry_request === state.requestId && state.args)
       return { replayArgs: [...state.args.filter((_, i, a) => a[i - 1] !== '--retry-request' && a[i] !== '--retry-request'), '--retry-request', input.retry_request], close, record };
+    if (remote) {
+      if (state.pending || input.retry_request) throw Error('Uncertain remote launch. Inspect the dispatch and replay only its saved request ID.');
+      const id = state.worktreeId;
+      if (input.worktree && input.worktree !== 'new-child' && (!id || input.worktree !== 'id:'+id))
+        throw Error('Only the owned remote checkout may be reused.');
+      if (id) {
+        await verifyRemote(id);
+        const prior = await run(['orchestration','worker-show','--dispatch',state.dispatchId,'--json','--full'],signal);
+        if (prior.dispatch?.id !== state.dispatchId || !['completed','failed'].includes(prior.dispatch.status))
+          throw Error('Remote dispatch is active or uncertain. Check it by Dispatch ID.');
+        const ps = completeList(await remoteRead('ps'),'worktrees').filter(w => w.worktreeId === id);
+        if (ps.length !== 1 || ps[0].liveTerminalCount !== 0 || ps[0].unverifiableTerminalCount !== 0)
+          throw Error('Remote checkout is not verifiably idle. Settle and release its worker first.');
+      }
+      return {worktree:id ? 'id:'+id : 'new-child',run:runId,close,record,
+        flags:['--on',remote,...(id ? [] : ['--repo','id:'+repoId])],
+        begin(args) {save({parentId,key,environment:remote,repoId,worktreeId:id,pending:true,args});}
+      };
+    }
     const list = completeList(await run(['worktree', 'list', '--limit', '10000', '--json'], signal), 'worktrees');
     const children = list.filter(w => w.parentWorktreeId === parentId);
     const workers = [], cursors = new Set(); let cursor;

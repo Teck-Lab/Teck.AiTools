@@ -19,12 +19,11 @@ regular project sandbox target in the same GUI picker. The recipe verifies the
 existing target before returning another connection. A missing provider sandbox
 still permits explicit recreation; resume remains pinned to its original VM.
 
-The plugin retires its exact bootstrap registrations only through Orca's
-local-only `environment forget` action. It first verifies its ownership record,
-the canonical target, equal live runtime IDs, complete equal worktree ID/path/
-branch inventories and zero live terminals on both routes. It defers retirement
-while terminals are running or inventories differ. It never uses environment
-stop, deletes a worktree or changes Orca's lifecycle snapshots.
+The original bootstrap cleanup tested here was removed in 0.10.0. Matching
+worktree inventories and zero live terminals also occur while Orca waits for
+environment checks. Forgetting the initial environment at that point breaks
+first workspace creation. Orca now owns the lifetime of that route, and a
+recipe retry verifies the original VM before reusing it.
 
 New recipe snapshots run an ownership-checked provider no-op for destroy,
 allowing Orca to retire workspace connection metadata while retaining the VM.

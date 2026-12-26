@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createLifecycle } from '../src/recipe.mjs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { sandboxName } from '../src/provider.mjs';
 
 const project = { id: 'github:example/project', name: 'Project', cloneUrl: 'https://github.com/example/project.git', cpus: 8, memory: '16g' };
 const env = { ORCA_PROJECT_ID: project.id, ORCA_VM_INSTANCE_ID: 'workspace-1' };
@@ -71,11 +75,22 @@ test('connection cleanup verifies workspace ownership and never calls sandbox or
     userData: { ...created.userData, instanceId: 'another-workspace' } } }), /another project or workspace/);
 });
 
-test('a persistent GUI target prevents a repeated recipe from creating another SSH connection', async () => {
-  let provisions = 0;
-  const lifecycle = createLifecycle({ env, projects: [project],
+test('Retry after registration reuses the verified VM and refuses an unowned target', async t => {
+  const stateRoot = mkdtempSync(join(tmpdir(),'orca-retry-'));
+  t.after(() => rmSync(stateRoot,{recursive:true,force:true}));
+  const saved = {...state,version:1,sandboxName:sandboxName(project.id),cloneUrl:project.cloneUrl};
+  const lifecycle = createLifecycle({ env, projects: [project], stateRoot,
     findHost: async () => ({ id: 'ssh-project', label: 'Project sandbox' }),
-    provision: async () => { provisions++; throw Error('Must not provision'); } });
-  await assert.rejects(lifecycle('create'), /In Run on choose "Project sandbox"/);
-  assert.equal(provisions, 0);
+    provision: async options => {
+      assert.equal(options.recreateMissing,false);
+      assert.equal(options.expectedSandboxId,saved.sandboxId);
+      return saved;
+    } });
+  await assert.rejects(lifecycle('create'), /ownership record/);
+  const folder=join(stateRoot,saved.sandboxName);
+  mkdirSync(folder,{recursive:true});
+  writeFileSync(join(folder,'state.json'),JSON.stringify(saved));
+  const result=await lifecycle('create');
+  assert.equal(result.connection.target.host,saved.sandboxName+'.sbx');
+  assert.equal(result.userData.sandboxId,'vm-1');
 });

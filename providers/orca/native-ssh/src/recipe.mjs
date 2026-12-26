@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { basename, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { inventory, prepareProject, sandboxName, sshConnection, stateDirectory } from './provider.mjs';
+import { inventory, prepareProject, readState, sandboxName, sshConnection, stateDirectory } from './provider.mjs';
 import { command, redact } from './system.mjs';
 import { findPersistentProjectHost } from './project-ssh-host.mjs';
 
@@ -27,13 +27,16 @@ export function createLifecycle({ env = process.env, assetRoot = root, stateRoot
       (await run('git', ['-C', env.ORCA_REPO_PATH || process.cwd(), 'remote', 'get-url', 'origin'])).trim();
     const project = { id, name: configured?.name || previous?.projectName || env.ORCA_PROJECT_NAME?.trim() || env.ORCA_REPO_NAME?.trim() || basename(env.ORCA_REPO_PATH || process.cwd()), cloneUrl,
       cpus: configured?.cpus ?? 8, memory: configured?.memory ?? '16g',kubernetes:configured?.kubernetes??false };
-    if (mode === 'create') {
-      const existing = await findHost(id);
-      if (existing) throw Error(`Project sandbox already registered. In Run on choose "${existing.label}" to create another workspace on its existing connection.`);
+    // Retry can arrive after the host was registered but before Orca created a
+    // worktree. Pin it to the owned VM, just like resume.
+    let expectedSandboxId = mode === 'resume' ? previous.sandboxId : undefined;
+    if (mode === 'create' && await findHost(id)) {
+      expectedSandboxId = readState(project, stateRoot)?.sandboxId;
+      if (!expectedSandboxId) throw Error('Registered project sandbox has no verified ownership record.');
     }
     const state = await provision({ project, assetRoot, stateRoot, run, log,
       sourceDevelopment: env.TECK_ORCA_SOURCE_KITS === '1',
-      recreateMissing: mode === 'create', expectedSandboxId: mode === 'resume' ? previous.sandboxId : undefined });
+      recreateMissing: !expectedSandboxId, expectedSandboxId });
     return { schemaVersion: 1, connection: sshConnection(state), userData: { version: 1,
       projectId: id, projectName: project.name, instanceId, sandboxName: name, sandboxId: state.sandboxId, cloneUrl, connectionMode: 'native-ssh' } };
   };

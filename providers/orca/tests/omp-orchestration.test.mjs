@@ -210,7 +210,7 @@ test('assignment transfers an explicit goal and acceptance boundary without inve
   assert.throws(() => assignment({ role: 'executor', objective: 'vague', acceptance: [] }), /acceptance/);
 });
 
-function session(model = 'lead', branch = [], sendResult) {
+function session(model = 'lead', branch = [], sendResult, command, remoteModels) {
   const handlers = new Map(), tools = new Map(), calls = [];
   let boundInput, pane = 'pane', pending = false, workerPages, runReceipt, placementRecord, workerReceipt, terminalList, labelAction, worktreeList, worktreePs;
   const timers = [], sent = [];
@@ -227,8 +227,10 @@ function session(model = 'lead', branch = [], sendResult) {
   const ctx = { agent:{kind:'main',id:'main-'+(++sessionSequence),name:'main'},model: { provider: 'gateway', id: model }, models, sessionManager: { getBranch: () => branch },
     setTimeout: fn => timers.push(fn), isIdle: () => !pending, hasPendingMessages: () => pending };
   ctx.models = { resolve: role => role === '@default' ? ctx.model : models.resolve(role) };
-  activate(pi, { issueWorktreeDirectory:join(routingTests,ctx.agent.id), environment: { ORCA_PANE_KEY: 'pane', ORCA_WORKTREE_ID: 'worktree' }, run: async args => {
+  activate(pi, { remoteModels, issueWorktreeDirectory:join(routingTests,ctx.agent.id), environment: { ORCA_PANE_KEY: 'pane', ORCA_WORKTREE_ID: 'worktree' }, run: async args => {
     calls.push({ args });
+    const simulated = command?.(args);
+    if (simulated !== undefined) return simulated;
     if (args[0] === 'terminal' && args[1] === 'list') return terminalList ?? {};
     if (args[0] === 'terminal' && ['rename','set-pane-title'].includes(args[1])) return labelAction?.(args) ?? { applied: true };
     if (args[0] === 'worktree' && args[1] === 'show') return placementRecord?.(args) ?? {worktree:args.includes('id:worktree')?{id:'worktree',branch:'feature',projectId:'project'}:{id:'child',branch:'child',projectId:'project',parentWorktreeId:'worktree'}};
@@ -262,6 +264,67 @@ function session(model = 'lead', branch = [], sendResult) {
     setRunReceipt:value=>{runReceipt=value},
     guard: (toolName, input = {}) => handlers.get('tool_call')({ toolName, input },ctx) };
 }
+test('a coordinator discovers connected Git projects and sends work to the selected server only', async () => {
+  const project = 'github:teck-lab/teck.gitops';
+  const setup = { projectId: project, hostId:'local', kind:'git', setupState:'ready', repoId:'gitops-repo' };
+  let setups = [setup, {...setup, hostId:'ssh-1'}], live = 0;
+  const s = session('lead', [], undefined, args => {
+    if (args[0] === 'host') return {hosts:[{kind:'ssh',id:'ssh-1'}, {kind:'environment',id:'server',name:'GitOps'}]};
+    if (args[0] === 'project') {
+      assert.equal(args[args.indexOf('--environment') + 1], 'server');
+      return {setups};
+    }
+    if (args[0] === 'worktree' && args.includes('--environment')) {
+      assert.ok(args.includes('server'));
+      if (args[1] === 'ps') return {worktrees:[{worktreeId:'remote-child',liveTerminalCount:live,unverifiableTerminalCount:0}],totalCount:1,truncated:false};
+      assert.ok(args.includes('id:remote-child'));
+      return {worktree:{id:'remote-child',hostId:'local',projectId:project,repoId:'gitops-repo',branch:'feature/gitops',isMainWorktree:false}};
+    }
+    if (args[1] === 'worker-show') return {dispatch:{id:'ctx_test',status:'completed'},resource:{worktreeId:'remote-child'}};
+  }, {task:'litellm/deepseek-v4.1-flash:max',advisor:'litellm/gpt-6.2-sol'});
+  await s.handlers.get('session_start')({}, s.ctx);
+  s.handlers.get('goal_updated')({goal:{status:'active',objective:'Cloud and GitOps'}});
+  const call = (name, input) => s.tools.get(name).execute('test',input,undefined,undefined,s.ctx);
+  await call('orca',{action:'run_create',objective:'Cloud and GitOps'});
+  const targets = await call('orca',{action:'project_targets'});
+  assert.match(JSON.stringify(targets), /teck.gitops/);
+  const input = {role:'executor',workspace_key:'release',objective:'Update manifest',acceptance:['Validated'],constraints:'No push',
+    target_project:project,target_environment:'server'};
+  const dispatch = changes => call('orca_dispatch',{...input,...changes});
+  const starts = () => s.calls.filter(c=>c.args?.[1]==='worker-start').map(c=>c.args);
+  await assert.rejects(dispatch({target_environment:'ssh-1'}),/paired/);
+  await assert.rejects(dispatch({target_environment:undefined,target_project:undefined}),/target_environment/);
+  assert.throws(()=>coordinationAction({action:'project_targets'},'executor'),/not permitted/);
+  await assert.rejects(dispatch({target_project:undefined}),/target_project/);
+  await assert.rejects(dispatch({terminal:'term_x'}),/terminal/);
+  await assert.rejects(dispatch({worktree:'id:unrelated'}),/owned/);
+  for (const invalid of [[],[setup,setup],[{...setup,setupState:'pending'}],[{...setup,kind:'folder'}],[{...setup,hostId:'ssh-1'}]]) {
+    setups=invalid;
+    await assert.rejects(dispatch(),/ready/);
+  }
+  assert.equal(starts().length,0);
+  setups=[setup];
+  await dispatch();
+  const first=starts()[0];
+  assert.equal(first[first.indexOf('--on')+1],'server');
+  assert.equal(first[first.indexOf('--model')+1],'litellm/deepseek-v4.1-flash:max');
+  assert.equal(first[first.indexOf('--repo')+1],'id:gitops-repo');
+  assert.ok(first.includes('new-child'));
+  live=1;
+  await assert.rejects(dispatch(), /idle/);
+  live=0;
+  setups=[{...setup,repoId:'other'}];
+  await assert.rejects(dispatch(),/changed/);
+  setups=[setup];
+  await dispatch({role:'reviewer',worktree:'id:remote-child'});
+  assert.equal(starts().length,2);
+  assert.ok(starts()[1].includes('id:remote-child'));
+  assert.ok(starts()[1].includes('litellm/gpt-6.2-sol'));
+  assert.ok(starts()[1].includes('--on'));
+  assert.ok(!starts()[1].includes('--repo'));
+  assert.ok(!s.calls.some(c=>c.args?.[0]==='terminal'));
+});
+
 async function startImplementation(parent,name='implementation-worker') {
   const child=session('doer');
   child.ctx.agent={kind:'sub',id:'helper-'+(++sessionSequence),parentId:parent.ctx.agent.id,name,depth:1};

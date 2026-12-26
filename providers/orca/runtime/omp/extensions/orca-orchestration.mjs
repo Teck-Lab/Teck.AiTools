@@ -5,7 +5,7 @@ import { lstatSync, readFileSync, readlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { assignment, coordinationAction, coordinationActions, messageTypes, permittedTool, resolveRole, workerRoles, isPlanningWrite, isPlanningTool, implementationTool, dispatchPlacement, verifyExecutorReuse, dispatchLabels, canRenameWorkerTab, isOfficeTool } from './lib/orca-policy.mjs';
 import { createPlanningScope } from './lib/github-plan-scope.mjs';
-import { issueWorktree, executionKey } from './lib/issue-worktree.mjs';
+import { issueWorktree, executionKey, projectTargets } from './lib/issue-worktree.mjs';
 
 const execute = promisify(execFile);
 // OMP rebinds the extension per native agent in the same process. Only actual
@@ -23,6 +23,7 @@ An Orca executor is the assignment owner: after creating its exact native goal, 
 Use native wait and agent:// reads/messages to follow actual progress. A task receipt is not proof of execution. Helpers may delegate further within their inherited role boundaries; they do not recursively need another implementation-worker.
 An Orca reviewer leads one final review. For code/deployment changes, start correctness-reviewer and security-auditor native helpers in parallel on the same stable snapshot, then independently validate/deduplicate their findings and issue one verdict. A documentation-only review may use one correctness helper and record why a security pass is inapplicable. All review helpers stay read-only; never run duplicate full reviews just to count agents.
 Assign canonical execution issues/sub-issues to Orca executors with bounded goals. Every role may use native helpers for its scoped work; helpers do not replace the tracked primary executor.
+For work across project sandboxes, the coordinator uses orca(action=project_targets) and orca_dispatch with target_environment and target_project from the selected paired server. Keep one Run, one checkout per project and task, and separate review and publication per repository. If a target is missing or ambiguous, stop that part and report it. Workers request cross-project work from their coordinator. Native helpers stay in their own sandbox. Track remote workers by Dispatch ID only.
 Use one executor child worktree per canonical issue (or stable workspace_key without GitHub) within the feature. Follow-ups, repairs, verification and retries reuse it; changing the title or Run does not justify a new checkout. The adapter resolves existing issue ownership before launch, reclaims a settled current-Run terminal or starts a new terminal in the same verified idle child after release. Active, uncertain or ambiguous ownership blocks another executor instead of creating a replacement. Legacy duplicates require an explicit child choice after reconciliation. Separate parallel lanes require a stable parallel_key and parallel_reason describing file ownership and dependencies; prefer native helpers for smaller parallel work. Reuse the same integration issue/key across integration and review-fix rounds. Never edit the coordinator feature checkout.
 Give each dispatch a concise title describing its work. The adapter adds issue/role labels and a readable unique child name automatically, then labels only the verified worker pane. A naming warning never authorizes launching a replacement worker.
 Native OMP owns helper lifecycle; the parent owns scope, acceptance and the final result.
@@ -54,9 +55,17 @@ Never duplicate an uncertain launch. Process mail before acknowledgement and reu
 
 export default function activate(pi, dependencies = {}) {
   const run = dependencies.run ?? (async (args, signal) => {
-    const binary = process.env.ORCA_CLI_COMMAND || '/usr/local/bin/orca-ide';
+    const binary = process.env.ORCA_CLI_COMMAND || (process.platform === 'win32' ?
+      join(process.env.LOCALAPPDATA, 'Programs', 'orca', 'resources', 'bin', 'orca.exe') :
+      process.platform === 'darwin' ? 'orca' : '/usr/local/bin/orca-ide');
+    const env = {...process.env};
+    if (args.includes('--environment') || dependencies.remoteModels) {
+      delete env.ORCA_PAIRING_CODE;
+      delete env.ORCA_REMOTE_PAIRING;
+      delete env.ORCA_ENVIRONMENT;
+    }
     let stdout;
-    try { ({ stdout } = await execute(binary, args, { cwd: process.cwd(), env: process.env, signal,
+    try { ({ stdout } = await execute(binary, args, { cwd: process.cwd(), env, signal,
       timeout: 180_000, maxBuffer: 4 * 1024 * 1024, windowsHide: true })); }
     catch (error) {
       // Failed starts carry residual resources and replay/recovery identities in
@@ -414,6 +423,7 @@ export default function activate(pi, dependencies = {}) {
         return reply(await flushReport(signal));
       }
       const result=await run(coordinationAction(withAuthority(input), role), signal);
+      if (input.action === 'project_targets') return reply(await projectTargets(result,run,signal));
       const runId=result?.run?.id??result?.runId??result?.id??(input.action==='run_use'?input.id:undefined);
       if(role==='coordinator'&&['run_create','run_use'].includes(input.action)&&result?.ok!==false){
         coordinatorRunId=typeof runId==='string'&&/^run_[A-Za-z0-9_-]+$/.test(runId)?runId:undefined;save();
@@ -462,6 +472,8 @@ export default function activate(pi, dependencies = {}) {
     description: 'Assign an acceptance-bounded goal. Executors reuse one child per issue/task in this feature, including follow-ups after terminal release. Active or uncertain ownership blocks duplication. Explicit parallel lanes need file ownership and dependency reasons.',
     parameters: z.object({ role: z.enum(['executor', 'planner', 'researcher', 'reviewer', 'publisher']), objective: z.string().describe('Observable deliverable only. Keep lifecycle/reporting instructions in constraints, not the native goal objective.'),
       issue: z.string().optional(), acceptance: z.array(z.string()).min(1), constraints: z.string(),
+      target_environment: z.string().optional().describe('Paired server ID from orca(action=project_targets). Omit both target fields for local work.'),
+      target_project: z.string().optional().describe('Exact projectId on that server. Use the same target and issue or workspace_key on follow-ups.'),
       worktree: z.string().optional().describe('Issue executors automatically reuse their child, even when new-child is requested. Exact id selects a legacy child for adoption; terminal is optional after release. Other roles require an explicit snapshot checkout.'),
       workspace_key: z.string().optional().describe('Stable task identifier when no GitHub issue exists. Reuse it across retries and follow-ups.'),
       parallel_key: z.string().optional().describe('Stable lane name only for deliberately planned independent parallel implementation, never a retry counter.'),
@@ -473,13 +485,15 @@ export default function activate(pi, dependencies = {}) {
     async execute(_id, input, signal, _update, ctx) {
       requireParent(ctx);
       if (role !== 'coordinator' || goal?.status !== 'active') throw Error('An active coordinator goal is required');
+      if (dependencies.remoteModels && !input.target_environment)
+        throw Error('Desktop coordinator requires target_environment and target_project from project_targets.');
       let placement = dispatchPlacement(input), routing;
       if (placement.reuse) {
         if (executorReusePending) throw Error('Another child reuse is in progress; reconcile its dispatch receipt before retrying.');
         executorReusePending = true;
       }
       try {
-        if (executionKey(input)) {
+        if (input.target_environment || executionKey(input)) {
           routing = await issueWorktree({ input, parentId: environment.ORCA_WORKTREE_ID, runId: coordinatorRunId, run, signal, directory: dependencies.issueWorktreeDirectory });
           if (routing.replayArgs) {
             const result = await run(routing.replayArgs, signal);await routing.record(result);return reply(result);
@@ -497,21 +511,26 @@ export default function activate(pi, dependencies = {}) {
           for await (const worker of workerRecords(coordinatorRunId)) workers.push(worker);
           verifyExecutorReuse(input, { parent: parent.worktree, child: child.worktree, workers, parentId, runId: coordinatorRunId });
         }
-        const model = ctx.models.resolve(`@${workerRoles[input.role]}`);
-        if (!model) throw Error(`Configured OMP ${workerRoles[input.role]} model is unavailable`);
+        const roleName = workerRoles[input.role];
+        const model = ctx.models.resolve('@'+roleName);
+        const selector = input.target_environment && dependencies.remoteModels ?
+          dependencies.remoteModels[roleName] : model && `${model.provider}/${model.id}`;
+        if (!selector) throw Error(`Configured OMP ${roleName} model is unavailable`);
         const suffix = input.retry_request ? createHash('sha256').update(input.retry_request).digest('hex').slice(0, 8) : randomUUID().slice(0, 8);
         const labels = dispatchLabels(input, suffix);
         const args = ['orchestration', 'worker-start', '--spec', assignment({ ...input, worktree: placement.worktree }), '--task-title', labels.title,
           '--worktree', placement.worktree, ...(input.terminal ? ['--terminal', input.terminal] :
-            ['--agent', 'omp', '--model', `${model.provider}/${model.id}`]), '--json'];
+            ['--agent', 'omp', '--model', selector]), '--json'];
         if (['new-child','new-top-level'].includes(placement.worktree)) args.push('--name', labels.name, '--display-name', labels.title);
+        if (routing?.flags) args.push(...routing.flags);
         if (input.run) args.push('--run', input.run);
         if (input.deps?.length) args.push('--deps', JSON.stringify(input.deps));
         if (input.retry_request) args.push('--retry-request', input.retry_request);
         routing?.begin(args);
         const result = await run(args, signal);
-        let placementWarning;
-        try { await routing?.record(result); } catch { placementWarning = 'Dispatch receipt retained; issue ownership confirmation failed. Inspect this dispatch before retrying.'; }
+        let placementWarning, target;
+        try { target = await routing?.record(result); } catch { placementWarning = 'Dispatch receipt retained; issue ownership confirmation failed. Inspect this dispatch before retrying.'; }
+        if (input.target_environment) return reply({...result,target,placementWarning});
         return reply({ ...await labelDispatchedWorker(result, labels.title, signal), ...(placementWarning ? { placementWarning } : {}) });
       } finally { routing?.close(); executorReusePending = false; }
     },

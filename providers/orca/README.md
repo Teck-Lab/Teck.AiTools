@@ -13,12 +13,57 @@ Headroom through LiteLLM, OpenSpec, ovnfs and repository check tools. The
 workflow-only updater preserves user profiles and cannot migrate old model
 credentials or install image binaries. Select the new kit for this setup.
 
-The provisioning recipe is not a reusable connection: Orca 1.4.248 registers a
-separate route for each recipe invocation. Once the persistent target exists,
-the recipe refuses another invocation before provisioning or returning a new
-connection. Workspace cleanup runs an ownership-checked provider no-op, allowing
-Orca to retire the workspace route without stopping or deleting the shared VM.
-Existing workspaces retain their old lifecycle snapshots.
+Orca owns the initial environment through its checks and worktree creation.
+The plugin leaves that route in place when registering the persistent SSH target.
+Retry checks the recorded provider identity and reuses the same VM. For a fresh
+workspace after an interrupted setup, select **Run on → <project> sandbox**.
+Existing workspaces keep their original lifecycle snapshots. Workspace cleanup
+leaves the shared VM running.
+
+### Test a project sandbox
+
+1. In a new workspace on the project sandbox, open a terminal and run
+   `git rev-parse --show-toplevel HEAD`, `git worktree list` and `omp --version`.
+   Check for a separate workspace branch alongside the base checkout.
+2. Ask OMP to report the project and branch using `orca(action=worktree_current)`
+   without editing files, creating issues or publishing. A correct answer tests
+   the model and the Orca CLI connection as well as the terminal.
+3. Use the saved sandbox target for another workspace. Expect a different
+   checkout in the same VM. On the host, `sbx ls` should show one VM for this
+   project. Keep the VM if a check fails.
+
+Orca tests direct HTTPS Git push separately from GitHub App MCP publication.
+An unauthenticated dry run can fail for a public clone even when the App works.
+Test the App separately with a read-only repository lookup. Avoid adding global
+personal credentials. Claude login and a repository setup script are optional
+for this OMP smoke test.
+
+### Coordinate across project sandboxes
+
+Create one workspace in each project first. In a **local Orca Desktop workspace**
+terminal with OMP configured, use the installed plugin folder for this session
+only. In PowerShell, set `$plugin` to the folder containing `orca-plugin.json`.
+
+```powershell
+orca host list --json
+omp -e "$plugin/host/runtime/desktop-coordinator.mjs"
+```
+
+The desktop runs the coordinator with its own model. Remote workers use the
+plugin's sandbox model roles. Both servers must be paired to the coordinator.
+Each sandbox normally sees only itself. No agent needs access to a sibling VM's
+filesystem, credentials or Docker socket.
+
+For a read-only test, ask the coordinator to list `project_targets` first. Once
+both project IDs appear, try this prompt.
+
+> In one Run, dispatch a read-only researcher to each of Teck.Cloud and
+> Teck.GitOps on their own project sandboxes with workspace_key "routing-demo".
+> Report the project, branch, HEAD and Dispatch ID from each. No file edits,
+> GitHub writes or publication. Release the workers after their reports.
+
+Expect two Dispatch IDs and separate worktrees. A follow-up using the same
+project and key should reuse that project's idle checkout.
 
 Each feature keeps one executor child worktree per canonical GitHub issue, or
 stable `workspace_key` for work without an issue. Follow-ups and retries reuse
@@ -55,7 +100,7 @@ official pi mark on monitor/TV screens and the top-right agent legend.
 
 ## Setup and GUI workflow
 
-Requires Orca 1.4.248+, host Node 22+, Docker Sandboxes 0.51+, OpenSSH, a Docker login and configured Docker-managed LiteLLM/MCPHub/GitHub/Hindsight service credentials. Tokens stay in Docker's credential store.
+Requires Orca 1.4.248+, host Node 22+, Docker Sandboxes 0.51+, OpenSSH, a Docker login and configured Docker-managed LiteLLM/MCPHub/Hindsight service credentials. Private HTTPS clones and direct Git writes also require Git credentials for the project sandbox. Tokens stay in Docker's credential store.
 
 Install Cosign 3 on the host PATH or in `~/.local/bin`. Install the portable plugin
 with `orca plugin install Teck-Lab/Teck.AiTools@orca-plugin --json`. Review the
