@@ -54,7 +54,22 @@ canonical issue URL, objective and acceptance criteria. Without a GitHub issue,
 pass a stable workspace_key and keep it across follow-ups. Bind the owning Run
 first. The adapter uses public worker-start and the configured modelRoles.task.
 
-The first dispatch creates a parent-linked child. Later dispatches for the same
+For cross-project work, keep one Run on the Orca Desktop coordinator. Call
+`orca(action=project_targets)` and match the exact project ID on a paired server.
+Pass its `environment` as `target_environment` and its `projectId` as
+`target_project` to `orca_dispatch`. Ask once if multiple servers qualify.
+If the target is missing or unavailable, report the gap. A worker needing
+another repo sends its coordinator the required change and dependency revision.
+Never pass credentials, mount another checkout or start a second daemon.
+
+Start remote execution or read-only research with a stable task key. Keep the
+same target and key for follow-ups. Use the returned Dispatch ID for supervision.
+Settle and release the worker before reusing its worktree. Give review and
+publication the same key and exact returned `id:` selector. New children start
+from their own project's default base. Pass accepted revisions between projects
+and check compatibility before dependent work proceeds.
+
+The first local dispatch creates a parent-linked child. Later dispatches for the same
 issue/key reuse that child, even if worktree=new-child was requested or the title
 changed. A released terminal is not a deleted worktree: start a new terminal in
 the same verified idle checkout. Do not create a worktree per Task, attempt,

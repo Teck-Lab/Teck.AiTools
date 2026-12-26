@@ -6,7 +6,7 @@ import { createProjectHostManager } from './project-ssh-host.mjs';
 
 export function activateStatus(orca, { collect = readSandboxStatus, collectActivity = readSandboxActivity, update = updateSandbox, targetDigest = managedTarget, run = statusCommand,
   interval = setInterval, clear = clearInterval, now = Date.now, office = createOfficeManager({ log: message => orca.log(message) }),
-  hosts = createProjectHostManager({ run, log: message => orca.log(message) }) } = {}) {
+  hosts = createProjectHostManager({ log: message => orca.log(message) }) } = {}) {
   let snapshot = { checkedAt: null, projects: [], error: null }, settings = { ...statusSettings }, pending, timer, disposed = false;
   let activity = [], activityError = null, launch = null;
   const updates = {};
