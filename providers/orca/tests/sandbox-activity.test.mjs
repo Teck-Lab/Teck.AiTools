@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { activityProbe, projectActivity, readSandboxActivity } from '../runtime/sandbox-activity.mjs';
 import { activateStatus } from '../runtime/plugin-status-worker.mjs';
 
@@ -32,6 +33,22 @@ test('remote Orca agents include named children and workspace; private fields ne
   assert.equal(projectActivity(stale, project)[1].state, 'unconfirmed');
   stale.workspaces[0].agents[0].live = false;
   assert.equal(projectActivity(stale, project)[0].state, 'unconfirmed');
+});
+
+test('managed chat can report live work without a PTY, while restored reports stay unconfirmed', () => {
+  const agents = ['live', 'restored', undefined].map((subagentObservation, index) => ({
+    paneKey: 'chat:' + index, agentType: 'omp', state: 'working', structuredHostOwned: true, subagentObservation
+  }));
+  agents.push({ paneKey: 'terminal', agentType: 'omp', state: 'working', subagentObservation: 'live' });
+  let observed;
+  const execFileSync = (_file, args) => JSON.stringify({ ok: true, result: args[0] === 'worktree'
+    ? { worktrees: [{ worktreeId: 'repo::chat', agents }] } : {} });
+  runInNewContext(activityProbe, {
+    require: () => ({ execFileSync }), console: { log: data => { observed = JSON.parse(data); } }
+  });
+  const rows = projectActivity(observed, project);
+  assert.deepEqual(rows.map(row => row.state), ['working', 'unconfirmed', 'unconfirmed', 'unconfirmed']);
+  assert.ok(rows.every(row => row.kind === 'agent'));
 });
 
 test('activity reads exact owned running sandboxes; stopped, missing and replaced VMs never execute', async () => {

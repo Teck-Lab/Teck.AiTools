@@ -1,12 +1,47 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { materializeBundle } from '../runtime/kits/orcad/materialize-bundle.mjs';
 import { gzipSync } from 'node:zlib';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+test('the shipped Linux server reconstructs both architectures and matches the CLI and guide pins', async t => {
+  const runtime = fileURLToPath(new URL('../runtime/', import.meta.url));
+  const kit = join(runtime, 'kits/orcad');
+  const { orca } = JSON.parse(readFileSync(join(runtime, 'versions.json')));
+  const guides = JSON.parse(readFileSync(join(runtime, 'omp/orca-guides.json')));
+  assert.equal(guides.orcaVersion, orca);
+  for (const { skill, path, sha256 } of guides.files)
+    assert.equal(hash(readFileSync(join(runtime, 'omp/skills', skill, path))), sha256, path);
+  assert.ok(readFileSync(join(kit, 'orca'), 'utf8').includes('export ORCA_VERSION=' + orca + '\n'));
+  assert.ok(readFileSync(join(kit, 'orcad.yaml'), 'utf8').includes('"orcad@' + orca + '"'));
+  const root = mkdtempSync(join(tmpdir(), 'teck-orcad-distribution-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  cpSync(join(kit, 'bundle'), root, { recursive: true });
+  const meta = JSON.parse(readFileSync(join(root, 'provenance.json')));
+  assert.equal(meta.version, orca);
+  // Keep the test offline. Only the Node archive is synthetic.
+  const archive = Buffer.from('local archive');
+  meta.nodeArchiveSha256.x64 = hash(archive);
+  writeFileSync(join(root, 'provenance.json'), JSON.stringify(meta));
+  await materializeBundle(root, 'x64', async () => new Response(archive));
+  const verify = (folder, files) => {
+    const actual = readdirSync(folder, { recursive: true, withFileTypes: true })
+      .filter(entry => entry.isFile());
+    assert.equal(actual.length, Object.keys(files).length, folder);
+    for (const [file, digest] of Object.entries(files))
+      assert.equal(hash(readFileSync(join(folder, file))), digest, file);
+  };
+  verify(join(root, 'common'), meta.upstreamManifest.commonSha256);
+  assert.equal(JSON.parse(readFileSync(join(root, 'common/out/package.json'))).version, orca);
+  for (const target of ['linux-x64-glibc', 'linux-arm64-glibc']) {
+    verify(join(root, 'targets', target), { ...meta.upstreamManifest.targets[target].files,
+      '.version': hash(meta.artifactVersions[target] + '\n') });
+  }
+});
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'teck-daemon-materialize-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));

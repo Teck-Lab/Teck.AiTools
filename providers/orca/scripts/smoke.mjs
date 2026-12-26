@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { command, REMOTE_PROJECT, sandboxName, shellQuote } from './lifecycle.mjs';
@@ -48,10 +48,11 @@ try {
   const status = cli(['status']);
   report.runtimeStatus = status;
   assert.equal(status.runtime.reachable, true);
-  assert.equal(status.runtime.appVersion, '1.4.258');
+  assert.equal(status.runtime.appVersion, JSON.parse(readFileSync(join(repositoryRoot, 'runtime/versions.json'))).orca);
   cli(['worktree', 'list']);
   report.checks.push('guest CLI reaches its own daemon without an SSH permission gate');
-  const paired = spawnSync(process.execPath, [join(repositoryRoot, 'runtime/kits/orcad/bundle/common/out/cli/index.js'), 'status', '--pairing-code', created.pairingCode, '--json'], {
+  const desktopCli = process.env.ORCA_CLI_COMMAND || (process.platform === 'linux' ? 'orca-ide' : 'orca');
+  const paired = spawnSync(desktopCli, ['status', '--pairing-code', created.pairingCode, '--json'], {
     encoding: 'utf8', windowsHide: true, timeout: 90_000,
     env: { ...process.env, ORCA_USER_DATA_PATH: join(artifactRoot, 'client-profile') },
   });

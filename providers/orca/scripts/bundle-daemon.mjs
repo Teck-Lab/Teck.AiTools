@@ -12,16 +12,16 @@ const source = resolve(process.env.TECK_ORCA_TEMPLATE_DIR || join(process.env.LO
 const destination = join(repositoryRoot, 'runtime', 'kits', 'orcad', 'bundle');
 const manifest = JSON.parse(readFileSync(join(source, 'orcad-template.json'), 'utf8'));
 const version = JSON.parse(readFileSync(join(source, 'out', 'package.json'), 'utf8')).version;
-const nodeVersion = '24.22.1';
+const nodeVersion = '24.22.3';
 // Use this packaged build's own file ordering: its startup preflight hashes the
 // complete target distribution, including native addons and mobile web assets.
-const artifacts = createRequire(import.meta.url)(join(source, '..', 'app.asar.unpacked', 'out', 'shared', 'orcad-artifacts.js'));
+const artifacts = createRequire(import.meta.url)(join(source, '..', 'app.asar.unpacked', 'out', 'shared', 'remote-runtime', 'orcad-distribution', 'orcad-artifacts.js'));
 const artifactVersions = {};
 const encodedFiles = [];
 const chunkedFiles = {};
 const hashes = {
-  x64: 'eb6728e77c576a35162c122c45ccadf224d89ff00abc8dae46cc2897c6002d7c',
-  arm64: '33c37be234ba8bee041961047b19160f4d7d0f164e8e246f78bdd10feff148b3',
+  x64: '061ec3e3062115705b56b51fa9cc330ab50d34b6969387d4e4b1a50c6809acc2',
+  arm64: '261af2af250dfd7e9f25cf151d1b2713a0adf8f10a9ad116c4947f68627affe8',
 };
 const sha256 = (path) => createHash('sha256').update(readFileSync(path)).digest('hex');
 function copyVerified(root, files, output, inputPath = path => join(root, path)) {
@@ -33,8 +33,9 @@ function copyVerified(root, files, output, inputPath = path => join(root, path))
     cpSync(input, join(output, path));
   }
 }
-if (version !== '1.4.258') throw new Error(`Review the runtime/Node pins before bundling Orca ${version}`);
-if (manifest.commonSha256['orcad-server.js'] !== 'f5eaf1ef20e05e961d1a4be173b48d044871a3b944148bf351dbc4b005d8b4b8') throw new Error('Review the daemon artifact version before bundling a different build');
+if (version !== JSON.parse(readFileSync(join(repositoryRoot, 'runtime/versions.json'))).orca || manifest.schemaVersion !== 5)
+  throw new Error(`Review the runtime/Node pins before bundling Orca ${version}`);
+if (manifest.commonSha256['orcad-server.js'] !== '4a1ac27504afbb7987cdc3b4eb6ab4e5fa99342f389b5be145c45c7a6012baea') throw new Error('Review the daemon artifact version before bundling a different build');
 // Retire only files declared by the previous distribution manifest. Generated
 // mobile asset names change between releases; retaining them bloats every kit.
 const previousPath = join(destination, 'provenance.json');
@@ -50,7 +51,13 @@ if (existsSync(previousPath)) {
     }
   }
 }
-copyVerified(source, manifest.commonSha256, join(destination, 'common'));
+// Schema 5 stores common dependencies and the mobile UI in desktop resources.
+copyVerified(source, manifest.commonSha256, join(destination, 'common'), file => {
+  const packaged = manifest.packagedCommonPaths[file];
+  if (packaged === undefined) return join(source, file);
+  if (!artifacts.isSafeOrcadPackagedCommonPath(packaged)) throw Error('Unsafe packaged common asset');
+  return join(source, '..', packaged);
+});
 rmSync(join(destination, 'common', '.version'), { force: true });
 for (const arch of ['x64', 'arm64']) {
   const target = `linux-${arch}-glibc`;
@@ -60,7 +67,7 @@ for (const arch of ['x64', 'arm64']) {
   const packagedRipgrep = artifacts.orcadTemplatePackagedRipgrep(manifest.schemaVersion, target, manifest.targets[target].packagedRipgrep);
   copyVerified(targetRoot, manifest.targets[target].files, join(destination, 'targets', target),
     file => join(file === packagedRipgrep ? resolve(source, '..') : targetRoot, file));
-  const mobileAssets = artifacts.orcadMobileWebAssetFilenames(readFileSync(join(source, artifacts.ORCAD_MOBILE_WEB_MANIFEST), 'utf8'));
+  const mobileAssets = artifacts.orcadMobileWebAssetFilenames(readFileSync(join(destination, 'common', artifacts.ORCAD_MOBILE_WEB_MANIFEST), 'utf8'));
   const hash = createHash('sha256');
   for (const file of artifacts.orcadArtifactFilenames(target, mobileAssets)) {
     const base = Object.hasOwn(manifest.commonSha256, file) ? join(destination, 'common') : join(destination, 'targets', target);
@@ -83,7 +90,7 @@ for (const arch of ['x64', 'arm64']) {
 for (const [folder, files] of [['common', manifest.commonSha256], ...['x64', 'arm64'].map(arch => {
   const target = `linux-${arch}-glibc`; return [`targets/${target}`, manifest.targets[target].files];
 })]) {
-  for (const file of Object.keys(files)) if (/\.(?:png|woff2?)$/.test(file) || /\/(?:watcher|pty)\.node$/.test(file)) {
+  for (const file of Object.keys(files)) if (/\.(?:png|webp|br|woff2?|node)$/.test(file) || artifacts.isOrcadExecutableArtifact(file)) {
     const relative = `${folder}/${file}`, path = join(destination, relative);
     writeFileSync(path + '.b64', readFileSync(path).toString('base64') + '\n');
     rmSync(path); encodedFiles.push(relative);

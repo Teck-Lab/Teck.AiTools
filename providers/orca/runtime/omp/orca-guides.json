@@ -1,0 +1,161 @@
+{
+  "source": "Installed Orca CLI: skills get --full --json",
+  "orcaVersion": "1.4.323",
+  "files": [
+    {
+      "skill": "orca-cli",
+      "path": "SKILL.md",
+      "sha256": "39e614558ef1229ba7c51912fd8109c7d5613a4504d52da3f371d0da66763e29"
+    },
+    {
+      "skill": "orca-cli",
+      "path": "references/automations.md",
+      "sha256": "f97f3db2a15ebcd05d7c92ca31b5d85f0ac1c0783f276b4133c185275aa29a22"
+    },
+    {
+      "skill": "orca-cli",
+      "path": "references/bot-import.md",
+      "sha256": "337b70cddd67d1d5305f8437291adf3b9f55aee516b7cfe05ec3dae8cd1b8281"
+    },
+    {
+      "skill": "orca-cli",
+      "path": "references/bots.md",
+      "sha256": "4e5344430e13d7d8878c358ecf751300c3436398db3272e180b6853173ed0c8a"
+    },
+    {
+      "skill": "orca-cli",
+      "path": "references/browser.md",
+      "sha256": "e7a3652b46e9c29b12c260104299305f20f7ab44eb746e7d37facd46b5ea8bd3"
+    },
+    {
+      "skill": "orca-cli",
+      "path": "references/composio.md",
+      "sha256": "94dc835fd65104e0dab2a95bdfd7c1173e1a761e28c6a1e69507a5d6f45edd21"
+    },
+    {
+      "skill": "orca-cli",
+      "path": "references/google-setup.md",
+      "sha256": "802df3911497f7da948dd229169629acecce156093a6b4a8105014e51d2d72fd"
+    },
+    {
+      "skill": "orca-cli",
+      "path": "references/google.md",
+      "sha256": "f32eca1862eb151f76ed2005bafb8980d7b57bd3c2852b5fa8a1282319ece258"
+    },
+    {
+      "skill": "orca-cli",
+      "path": "references/items.md",
+      "sha256": "84a6c90ed0c2485641e3062a78f046787eb78b82428e05cda6b3c0b73ecec3bd"
+    },
+    {
+      "skill": "orca-cli",
+      "path": "references/links.md",
+      "sha256": "ac66a425b1c1d44ee92c247bcea508b6d3bef56667a41ffc14b8cb04698984fb"
+    },
+    {
+      "skill": "orca-cli",
+      "path": "references/messages.md",
+      "sha256": "5ef00133c11473dcbeeb0bf2d278178fb1f153719c4d4b517055ba2d7832233c"
+    },
+    {
+      "skill": "orca-cli",
+      "path": "references/plugins.md",
+      "sha256": "b50f4be73736435fafd88fa16ba14c51f3094c2367c073311ecd69f782e66bad"
+    },
+    {
+      "skill": "orca-cli",
+      "path": "references/search.md",
+      "sha256": "fab774717ab3eebd3c2180137fe9428c5ab5b559b73d26aa0f54d109618eeb4a"
+    },
+    {
+      "skill": "orca-cli",
+      "path": "references/slack-cards.md",
+      "sha256": "b81c526f6b63e224593f4aaf6363d5a1bf67674e011938a29c86f7e6ac19adc0"
+    },
+    {
+      "skill": "orca-cli",
+      "path": "references/slack.md",
+      "sha256": "bd4ba81ead86632f874becbea8102bed03e56ca9135468d0c64580116a67a659"
+    },
+    {
+      "skill": "orca-cli",
+      "path": "references/takeover.md",
+      "sha256": "107fad309c71cda9f95442e416ff3e1ebf99543d41603b8b35708d6a0e4ef4cf"
+    },
+    {
+      "skill": "orca-cli",
+      "path": "references/worktrees.md",
+      "sha256": "dc746f1d2c9405bf7b352a852570328f38c305d74d90688bfe9877d937cf5970"
+    },
+    {
+      "skill": "orchestration",
+      "path": "SKILL.md",
+      "sha256": "35c1cbaeaa1d81f05bea6b7935f285db69883b036e0fd673299733b9f7762f36"
+    },
+    {
+      "skill": "orchestration",
+      "path": "references/coordinator-loop.md",
+      "sha256": "e02f9933ebc2fd54b28eae81b78ceb3c2df82e65b68182032ecb45120c3a850d"
+    },
+    {
+      "skill": "orchestration",
+      "path": "references/low-level-topology.md",
+      "sha256": "0f412b22701f35e0865b4911bd517128e6f2ef67ea30ae0c7862f70938ad86c1"
+    },
+    {
+      "skill": "orchestration",
+      "path": "references/messaging-and-gates.md",
+      "sha256": "5f0a0391f5f7dadc5180efde6b10c89c8ab99060dfdef41e070708b4e2b04e9c"
+    },
+    {
+      "skill": "orchestration",
+      "path": "references/parallel-start.md",
+      "sha256": "3a1c6336fd4d9c23de8caa1f8a85acb52b84bc9e65723ec69cdbc06d6a02bce8"
+    },
+    {
+      "skill": "orchestration",
+      "path": "references/placement-and-remote.md",
+      "sha256": "e567e9c2b9f344d0a7c6c607add3fc191412ac5c57252b195de904b29921fa04"
+    },
+    {
+      "skill": "orchestration",
+      "path": "references/recovery-and-cleanup.md",
+      "sha256": "d7f8f2bfee66f20dbefd9737988c3bc641159d7bdfa88e9b6ac1f22018f43b7f"
+    },
+    {
+      "skill": "orchestration",
+      "path": "references/worker-teardown.md",
+      "sha256": "71e3b4ab261e45fb2e641c3473f5cfb2b96d8462a28aa179f65aa6d4114eb3d7"
+    },
+    {
+      "skill": "orca-per-workspace-env",
+      "path": "SKILL.md",
+      "sha256": "a388e6e0463c8e6283e75531c013a0041bccc8ccf10b34e8bc968532a3572bb4"
+    },
+    {
+      "skill": "orca-per-workspace-env",
+      "path": "references/docker-ssh.md",
+      "sha256": "0a7403198af7fa0c2102bea7a7e3af9a522f644a757fb128055b19b39b4608b3"
+    },
+    {
+      "skill": "orca-per-workspace-env",
+      "path": "references/failure-modes.md",
+      "sha256": "086f11e9c610b5fb13cc2b8abc80b7482d5ae45ffeacf8e6a8c7c0331a1aac28"
+    },
+    {
+      "skill": "orca-per-workspace-env",
+      "path": "references/provider-vercel.md",
+      "sha256": "17e216672a9602a7012ee90aca84e7f182b664b06685f132c4154e062b1a51f5"
+    },
+    {
+      "skill": "orca-per-workspace-env",
+      "path": "references/ssh-host.md",
+      "sha256": "03340c3f0267fa47389d303f8de01c9f4e3ae3025f7c63382a06e62680880e1f"
+    },
+    {
+      "skill": "orca-per-workspace-env",
+      "path": "references/windows-scripts.md",
+      "sha256": "548bdca26af67c23a51070da633db12be41cb8da1ecdf0484f8d4f94fb290382"
+    }
+  ]
+}

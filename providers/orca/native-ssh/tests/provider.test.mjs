@@ -17,13 +17,26 @@ function fixture(t) {
     if (program === 'ssh' && args[0] === '-G') return 'user _default_user_\nproxycommand sbx ssh proxy %n\n';
     if (program === 'sbx' && args[0] === 'ls') return JSON.stringify([...rows.values()]);
     if (program === 'sbx' && args[0] === 'create') {
-      rows.set(name, { name, id: `vm-${++generation}` });
+      const requested = args[args.indexOf('--name') + 1];
+      rows.set(requested, { name: requested, id: `vm-${++generation}` });
     }
     return '';
   };
   const options = { project, stateRoot, assetRoot: stateRoot, run, resolveKits: () => ({kind:'source-development',args:['fixture-workload','--kit','fixture-credentials']}), configure: async () => calls.push({ program: 'configure', args: [] }), ensureBuilder: async () => {}, syncName: async () => {}, syncPolicy: async () => {}, prepareOffice: async () => calls.push({ program: 'prepare-office', args: [] }), prepareKubernetesHost: async () => calls.push({ program: 'prepare-kubernetes-host', args: [] }) };
   return { project, name, rows, calls, options, stateRoot, run };
 }
+
+test('one sandbox per project ID, even when two projects have the same display name', async t => {
+  const f = fixture(t);
+  const first = await prepareProject(f.options);
+  const second = await prepareProject({ ...f.options, project: { ...f.project, id: 'github:other/project',
+    cloneUrl: 'https://github.com/other/project.git' } });
+  assert.notEqual(first.sandboxName, second.sandboxName);
+  assert.notEqual(first.sandboxId, second.sandboxId);
+  assert.equal((await prepareProject(f.options)).sandboxId, first.sandboxId);
+  assert.equal(f.rows.size, 2);
+  assert.equal(f.calls.filter(c => c.program === 'sbx' && c.args[0] === 'create').length, 2);
+});
 
 test('concurrent preparation creates one separate project sandbox without custom Orca pairing', async t => {
   const f = fixture(t);

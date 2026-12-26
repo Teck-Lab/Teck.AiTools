@@ -29,7 +29,10 @@ export function runtimeFiles(repositorySource = repository, { kitRelease, portab
   files['workflow-assets.mjs'] = readFileSync(join(repositorySource, 'runtime/workflow-assets.mjs'));
   for (const file of ['project-ssh-host.mjs', 'orca-desktop-rpc.mjs']) files[`src/${file}`] = readFileSync(join(repositorySource, 'runtime', file));
   function copyTree(source, target) {
-    for (const relative of walk(source)) files[target + '/' + relative] = readFileSync(join(source, relative));
+    for (const relative of walk(source)) {
+      if (relative.split('/').includes('__pycache__') || relative.endsWith('.pyc')) continue;
+      files[target + '/' + relative] = readFileSync(join(source, relative));
+    }
   }
   for (const name of ['provider.mjs', 'configuration.mjs', 'system.mjs', 'recipe.mjs','kubernetes.mjs','kubernetes-prerequisites.mjs','kit-release.mjs']) files[`src/${name}`] = readFileSync(join(root, 'src', name));
   copyTree(join(repositorySource,'runtime/kubernetes'),'assets/kubernetes');
@@ -50,6 +53,9 @@ export function runtimeFiles(repositorySource = repository, { kitRelease, portab
   }
   // Canonical LF is needed for guest shell scripts even on a CRLF checkout.
   for (const [name, bytes] of Object.entries(files)) {
+    // Keep skill reference images byte-for-byte intact when hashing the runtime.
+    if (name.startsWith('assets/omp/skills/') && name.endsWith('.webp') &&
+        bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP') continue;
     if (bytes.includes(0) || !Buffer.from(bytes.toString('utf8')).equals(bytes)) throw Error(`Unexpected binary asset: ${name}`);
     files[name] = Buffer.from(bytes.toString('utf8').replaceAll('\r\n', '\n'));
   }

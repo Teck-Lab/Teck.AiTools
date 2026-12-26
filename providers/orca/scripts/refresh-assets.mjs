@@ -24,7 +24,9 @@ for (const folder of ['runtime', 'sandbox/image']) {
 // and installation check in sync so a version update has one source of truth.
 const toolkit = JSON.parse(readFileSync(join(repositoryRoot, 'runtime/kits/workload/devtools.json'), 'utf8'));
 const workloadPath = join(repositoryRoot, 'runtime/kits/workload/workload.yaml');
+const versions = JSON.parse(readFileSync(join(repositoryRoot, 'runtime/versions.json'), 'utf8'));
 const workload = readFileSync(workloadPath, 'utf8')
+  .replace(/(ompVersion:\s+default: )"[^"]+"/, `$1"${versions.omp}"`)
   .replace(/"dotnet@[^"\n]+"/, `"dotnet@${toolkit.dotnet.version}"`)
   .replace(/"typescript@[^"\n]+"/, `"typescript@${toolkit.npm.typescript}"`)
   .replace(/"kind@[^"\n]+"/, `"kind@${toolkit.native.kind.version}"`)
