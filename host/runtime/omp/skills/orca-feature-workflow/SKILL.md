@@ -63,6 +63,11 @@ Native helpers keep their OMP lifecycle and return results to their parent; they
 need no separate Orca records. For visible Orca workers use orca_dispatch with an explicit
 objective, acceptance criteria and constraints; it resolves existing model roles.
 Code changes follow the [test-first and coverage contract](references/testing.md).
+For changes spanning repositories, the desktop coordinator places one worker
+per project via [Orca workers](../orca-workers/SKILL.md). Keep a shared goal and
+explicit dependencies. Apply the following integration, review and publication
+steps separately in each repository and link the resulting PRs.
+
 Combine accepted child revisions in one integration executor child checkout,
 reusing its same issue/task key for later integration and correction rounds,
 then send that exact checkout/revision to final review and publication. The

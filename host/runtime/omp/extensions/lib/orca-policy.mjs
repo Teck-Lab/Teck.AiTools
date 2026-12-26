@@ -109,6 +109,7 @@ export function permittedTool(role, name, input = {}) {
 }
 
 const verbs = {
+  'host list': [],
   'status': [], 'skills get': ['--reference', '--full', '--references'],
   'worktree current': [], 'worktree list': ['--repo', '--limit'], 'worktree show': ['--worktree'],
   'worktree set': ['--worktree', '--issue', '--display-name'], 'repo list': [],
@@ -142,7 +143,7 @@ export function coordinationArgs(args, role) {
   }
   return args.includes('--json') ? [...args] : [...args, '--json'];
 }
-export const coordinationActions = ['guide', 'status', 'browser_preview', 'run_create', 'run_list', 'run_show', 'run_use', 'task_list',
+export const coordinationActions = ['guide', 'status', 'project_targets', 'browser_preview', 'run_create', 'run_list', 'run_show', 'run_use', 'task_list',
   'check', 'reply', 'message', 'report', 'ask', 'worker_list', 'worker_show', 'worker_read', 'worker_release', 'worker_retain',
   'worker_stop', 'worker_abandon', 'worktree_current', 'worktree_list', 'worktree_show', 'worktree_issue'];
 export const messageTypes = ['status', 'dispatch', 'worker_done', 'merge_ready', 'escalation', 'handoff', 'decision_gate', 'question', 'heartbeat'];
@@ -164,6 +165,7 @@ export function coordinationAction(input, role) {
         ...(input.focus === true ? ['--focus'] : []), '--json'];
     }
     case 'status': args = ['status']; break;
+    case 'project_targets': args = ['host','list']; break;
     case 'run_create': args = ['orchestration', 'run-create', '--objective', required('objective')]; break;
     case 'run_list': args = ['orchestration', 'run-list']; break;
     case 'run_show': case 'run_use': args = ['orchestration', input.action.replace('_', '-'), '--id', required('id')]; break;
@@ -187,7 +189,7 @@ export function coordinationAction(input, role) {
       break;
     case 'ask': args = ['orchestration', 'ask', '--from', required('from'),
       ...(input.resume ? ['--resume', input.resume] : ['--question', required('body')]), '--timeout-ms', '60000']; break;
-    case 'worker_list': args = ['orchestration', 'worker-list']; if (input.run) args.push('--run', input.run); break;
+    case 'worker_list': args = ['orchestration', 'worker-list', '--include-remote']; if (input.run) args.push('--run', input.run); break;
     case 'worker_show': case 'worker_read': case 'worker_release': case 'worker_retain': case 'worker_stop': case 'worker_abandon':
       args = ['orchestration', input.action.replace('_', '-'), '--dispatch', required('dispatch_id')];
       if (input.action === 'worker_read') args.push('--source', 'auto', '--limit', String(input.limit ?? 80));
@@ -234,6 +236,17 @@ export function canRenameWorkerTab(list, handle, worktreeId) {
 }
 
 export function dispatchPlacement(input) {
+  if (input.target_environment !== undefined || input.target_project !== undefined) {
+    if (!input.target_project?.trim() || !input.target_environment?.trim())
+      throw Error('Use both target_project and target_environment from project_targets.');
+    if (input.terminal) throw Error('A remote Dispatch cannot use a local terminal handle.');
+    if (!input.issue && !input.workspace_key) throw Error('Remote work requires an issue or stable workspace_key.');
+    const worktree = input.worktree ?? 'new-child';
+    if (!['executor','researcher'].includes(input.role) && !worktree.startsWith('id:'))
+      throw Error('Use an exact owned remote checkout for this role.');
+    if (worktree !== 'new-child' && !/^id:.+/.test(worktree)) throw Error('Use new-child or the owned remote checkout ID.');
+    return {worktree, reuse:false};
+  }
   const worktree = input.worktree ?? (input.role === 'executor' ? 'new-child' : undefined);
   if (typeof worktree !== 'string' || !worktree || worktree.trim() !== worktree || worktree.includes('\0'))
     throw Error('An exact worktree placement is required');

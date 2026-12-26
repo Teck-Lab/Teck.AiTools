@@ -1971,7 +1971,7 @@
     },
     {
       "name": "orca-feature-workflow/SKILL.md",
-      "sha256": "d93f96eaea8971a4f5ba33890b72e7037349e62e59daa8d386c66d1e41155dd5"
+      "sha256": "9ab4617f460efd0f9c8a983f73cceec3ed22a0dae6c5096a5abbb58a08219a33"
     },
     {
       "name": "orca-per-workspace-env/references/docker-ssh.md",
@@ -1999,7 +1999,7 @@
     },
     {
       "name": "orca-workers/SKILL.md",
-      "sha256": "f1d18801c1550893855c4b07eab1c67895720daba5ca9cbea7c864e9a257604f"
+      "sha256": "eb39716323446fa0f9f6523f1bdedc22f30e8c2fc0f2f8e4fa5cf27e0396e283"
     },
     {
       "name": "orchestration/references/coordinator-loop.md",
