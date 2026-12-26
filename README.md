@@ -58,7 +58,9 @@ sbx settings set kit.allowedSources '[\"docker.io/\",\"dhi.io/\",\"ghcr.io/teck-
 sbx create --name teck-multica-omp-1 --skills off --kit-arg appHost=multica.tecklab.dk --kit-arg serverHost=multica.tecklab.dk 'ghcr.io/teck-lab/teck-aitools-multica@sha256:<published-digest>'
 ```
 
-Omitting a workspace path keeps the sandbox's files inside the sandbox. A published kit avoids the local source-kit build and its 40 GiB builder, though the sandbox and pulled image still consume local disk. Existing sandboxes retain their original kit; publishing a new image does not upgrade them. Orca's separate plugin release lock and GUI integration also remain separate from this OCI publication.
+Omitting a workspace path keeps the sandbox's files inside the sandbox. A published kit avoids the local source-kit build and its 40 GiB builder, though the sandbox and pulled image still consume local disk. Existing sandboxes retain their original kit.
+
+The same workflow publishes the [Orca plugin](providers/orca/README.md) to the `orca-plugin` branch with the exact signed set digest. Install it once with `orca plugin install Teck-Lab/Teck.AiTools@orca-plugin --json` and review Orca's trust prompt. Use `orca plugin update teck-lab.teck-sbx-recipes --json` to pick up later releases. With Cosign 3 on the host, choose **Run on → Create project sandbox** for a project's first workspace. Orca verifies the kit and creates the sandbox for you.
 
 ## Docker Hardened Images
 

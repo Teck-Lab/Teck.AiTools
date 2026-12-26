@@ -57,18 +57,12 @@ official pi mark on monitor/TV screens and the top-right agent legend.
 
 Requires Orca 1.4.248+, host Node 22+, Docker Sandboxes 0.51+, OpenSSH, a Docker login and configured Docker-managed LiteLLM/MCPHub/GitHub/Hindsight service credentials. Tokens stay in Docker's credential store.
 
-The portable release includes its host runtime and integrity-pinned native SSH
-runtime. After a release is published, add this repository's catalogue in Orca
-Settings > Plugins, install **Teck OMP Docker Sandbox**, and approve its fingerprint.
-Installation needs no repository checkout or `npm run setup`. Activation
-materializes the bundled runtime into the user's versioned cache; it creates no
-sandbox, connection or workspace. Docker's SSH integration and credentials must
-already be configured on the machine.
-
-**Release status:** `orca-catalog.json` is intentionally empty until the first
-portable package and signed kit set have been published and verified. The
-catalogue must reference the actual committed package, never an uncommitted
-candidate. See [release and promotion](docs/release-kits.md).
+Install Cosign 3 on the host PATH or in `~/.local/bin`. Install the portable plugin
+with `orca plugin install Teck-Lab/Teck.AiTools@orca-plugin --json`. Review the
+permissions and approve the fingerprint Orca returns for that package. Activation
+installs the bundled native SSH runtime in the user's versioned cache.
+The first creation verifies the pinned image with Cosign against the AiTools
+main workflow. A failed verification stops creation before recording ownership.
 
 Create a workspace from the local project, enable Per-Workspace Environments if
 required by Orca, and choose **Create project sandbox** in **Run on** for the
@@ -93,11 +87,10 @@ source development only; it is not a fallback in portable releases. See the
 
 ## Updating from either previous plugin
 
-The main plugin keeps its identity, `teck-lab.teck-sbx-recipes`. Version 0.8.0
-adds portable packaging and the signed Docker Sandboxes v3 kit set. Native SSH
-is integrated into it; `native-ssh/` is internal source and has no separate
-plugin entry. Update the existing plugin through the catalogue once that release
-is published, or refresh its local package when using the source workflow.
+The plugin keeps its identity, `teck-lab.teck-sbx-recipes`. After installing
+from the AiTools branch, run `orca plugin update teck-lab.teck-sbx-recipes --json`
+to follow the newest branch commit. Each package pins one set in its native SSH
+runtime. Existing project sandboxes keep their original image and ownership.
 
 If **Teck OMP Native SSH Preview** is installed, remove that old plugin entry
 after updating the main plugin. Keep its VM, saved workspaces and ownership

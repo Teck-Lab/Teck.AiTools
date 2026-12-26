@@ -6,8 +6,12 @@ on:
     paths:
       - providers/orca/kits/**
       - providers/orca/runtime/**
-      - providers/orca/scripts/kit-source.mjs
-      - providers/orca/scripts/refresh-assets.mjs
+      - providers/orca/scripts/**
+      - providers/orca/native-ssh/**
+      - providers/orca/recipes/**
+      - providers/orca/ui/**
+      - providers/orca/orca-plugin.json
+      - providers/orca/package.json
       - providers/paseo/kits/**
       - providers/paseo/runtime/**
       - providers/paseo/scripts/kit-source.mjs
@@ -252,3 +256,52 @@ jobs:
             ${{ steps.compose.outputs.file }}
             ${{ runner.temp }}/oci-set/image-ref.txt
           if-no-files-found: error
+      - name: Package Orca with this verified set
+        if: matrix.provider == 'orca'
+        env:
+          COMPONENT_SHA: ${{ needs.plan.outputs.component_sha }}
+        run: |
+          npm run build:orca
+          node build/orca/scripts/package-aitools-plugin.mjs "$RUNNER_TEMP/oci-set" "$RUNNER_TEMP/orca-plugin" "$GITHUB_SHA" "$COMPONENT_SHA"
+      - uses: actions/upload-artifact@v4
+        if: matrix.provider == 'orca'
+        with:
+          name: orca-plugin
+          path: ${{ runner.temp }}/orca-plugin
+          include-hidden-files: true
+          if-no-files-found: error
+
+  publish-orca-plugin:
+    needs: [plan, sets]
+    if: always() && needs.sets.result == 'success' && contains(fromJSON(needs.plan.outputs.providers).include.*.provider, 'orca')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: orca-plugin
+          path: ${{ runner.temp }}/orca-plugin
+      - name: Publish installable Orca branch
+        run: |
+          # Keep the generated plugin out of main and preserve the signed runtime bytes on Windows.
+          pkg="$RUNNER_TEMP/orca-plugin"
+          printf '* -text\n' > "$pkg/.gitattributes"
+          parents=()
+          if git rev-parse --verify --quiet refs/remotes/origin/orca-plugin >/dev/null; then
+            previous=$(git show refs/remotes/origin/orca-plugin:portable-release.json | jq -er .kitSourceCommit)
+            [[ "$previous" =~ ^[a-f0-9]{40}$ ]]
+            git merge-base --is-ancestor "$previous" "$GITHUB_SHA" || { echo 'Refusing to replace a newer plugin'; exit 1; }
+            parents=(-p refs/remotes/origin/orca-plugin)
+          fi
+          export GIT_INDEX_FILE="$RUNNER_TEMP/orca.index"
+          git -C "$pkg" --git-dir="$GITHUB_WORKSPACE/.git" --work-tree="$pkg" add -f --all -- .
+          tree=$(git write-tree)
+          test "$(git show "$tree:portable-release.json" | jq -er .kitSourceCommit)" = "$GITHUB_SHA"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          commit=$(git commit-tree "$tree" "${parents[@]}" -m "Publish Orca plugin for $GITHUB_SHA")
+          git push origin "$commit:refs/heads/orca-plugin"

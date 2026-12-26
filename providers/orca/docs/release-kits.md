@@ -1,8 +1,31 @@
-# Releasing the catalogue and sandbox kits
+# Releasing the AiTools Orca plugin
 
-The repository has two release products: the Orca plugin package and the Docker
-Sandboxes v3 workload composed from reusable kits. Publishing images does not
-update an existing sandbox, and this workflow does not load or restart a plugin.
+On AiTools main, **Publish Docker Sandbox kits** signs and verifies the Orca
+set, then packages the plugin from that run's `kit-set-orca` files. The
+`orca-plugin` artifact contains the installable folder. A separate job publishes
+its contents at the root of the `orca-plugin` branch. Branch updates are
+fast-forward only. A late run cannot replace a descendant with an older source.
+The plugin version identifies the code release. The Git commit and image
+digest identify the particular build. Updating a plugin leaves existing VMs alone.
+
+To reproduce the package, download `kit-set-orca` from the successful main run
+into `build/set`. From the AiTools root at the corresponding commit, run
+
+```sh
+npm run build:orca
+node build/orca/scripts/package-aitools-plugin.mjs build/set build/orca-plugin "$SOURCE_SHA" "$COMPONENT_SHA"
+orca plugin validate build/orca-plugin --json
+```
+
+Use the full run SHA for both values unless the workflow reused older components.
+In that case use the reuse SHA for `COMPONENT_SHA`. The plugin checks the set
+signature with Cosign 3 before first creation. Its expected certificate identity
+is the AiTools `publish-kits.yml` workflow on main.
+
+# Historical Teck.Orca catalogue procedure
+
+The following describes the earlier standalone repository and schema 1 locks.
+AiTools uses the branch publication above.
 
 ## Validate source without changing the installed plugin
 
