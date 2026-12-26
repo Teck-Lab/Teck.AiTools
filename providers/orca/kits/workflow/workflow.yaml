@@ -15,3 +15,15 @@ capabilities:
         - command: install -d -o agent -g agent -m 700 /home/agent/.local/share/teck-orca/memory /home/agent/.omp/run
           user: "0"
           description: Initialize workflow state without creating sessions or worktrees.
+        - command: /bin/sh /usr/local/lib/teck-orca/install-openspec.sh
+          user: agent
+          description: Install OpenSpec skills for OMP and Claude.
+        - command: rtk init --agent omp --global --no-patch
+          user: agent
+          description: Enable local command compression for OMP.
+        - command: install -d -m 700 ~/.config/rtk && install -m 600 /usr/local/lib/teck-orca/rtk-config.toml ~/.config/rtk/config.toml
+          user: agent
+          description: Preserve unmodified publication command output.
+        - command: command -v fusermount3 && ovnfs version && gitleaks version && actionlint -version && CHECKPOINT_DISABLE=1 terraform version
+          user: agent
+          description: Verify isolation and repository check tools.

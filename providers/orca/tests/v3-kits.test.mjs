@@ -29,6 +29,31 @@ test('isolated staging is deterministic and preserves canonical runtime assets',
   assert.ok(existsSync(join(dir, 'one/kubernetes/assets/kubernetes-prerequisites.sh')));
 }));
 
+test('Orca ships the LiteLLM profile and isolated helpers without Multica daemon permissions', () => temporary(dir => {
+  const dest = join(dir, 'contexts');
+  stageKitSources({ destination: dest });
+  const read = path => readFileSync(join(dest, path), 'utf8');
+  const omp = path => read('workflow/assets/omp/' + path);
+  const config = parse(omp('config.yml'));
+  const provider = parse(omp('models.yml')).providers.litellm;
+  assert.equal(provider.apiKey, 'LITELLM_API_KEY');
+  assert.equal(provider.models.find(m => m.id === 'deepseek-v4.1-flash').compat.sessionHeader, 'x-litellm-session-id');
+  assert.equal(config.modelRoles.task, 'litellm/deepseek-v4.1-flash:max');
+  assert.equal(config.modelRoles.judge, 'litellm/jev-1.14');
+  assert.equal(config.task.isolation.enabled, true);
+  assert.equal(config.task.eager, 'preferred');
+  assert.ok(config.bash.patterns.every(rule => rule.approval === 'deny'));
+  assert.match(omp('agents/implementation-worker.md'), /thinking-level: max/);
+  assert.match(omp('agents/implementer.md'), /litellm\/gpt-6\.2-sol/);
+  assert.match(omp('agents/senior-implementer.md'), /litellm\/gpt-6\.3-astra/);
+  assert.match(read('litellm/litellm.yaml'), /proxyManaged: true/);
+  assert.ok(!existsSync(join(dest, 'workflow/assets/omp/extensions/managed-publication.js')));
+  for (const tool of ['rtk', 'ovnfs', 'openspec', 'gitleaks', 'actionlint', 'terraform']) {
+    assert.ok(read('workflow/workflow.dockerfile').includes('/' + tool));
+    assert.ok(readFileSync(join(source, 'runtime/kits/workload/workload.dockerfile'), 'utf8').includes('/' + tool));
+  }
+}));
+
 test('set components form one workload with unique features and satisfied dependencies', () => temporary(dir => {
   const staged = stageKitSources({ destination: join(dir, 'contexts') });
   const descriptors = staged.components.map(component => parse(readFileSync(component.descriptor, 'utf8')));
@@ -43,7 +68,7 @@ test('set components form one workload with unique features and satisfied depend
     }
   }
   for (const descriptor of descriptors) for (const dependency of descriptor.requires ?? []) assert.ok(features.has(dependency.split(' ')[0]), `Missing provider for ${dependency}`);
-  for (const name of ['omniroute', 'mcphub']) assert.equal(existsSync(join(dir, 'contexts', name, `${name}.dockerfile`)), false);
+  for (const name of ['litellm', 'mcphub']) assert.equal(existsSync(join(dir, 'contexts', name, `${name}.dockerfile`)), false);
   for (const descriptor of descriptors) for (const capability of descriptor.capabilities ?? []) {
     if (capability.type !== 'com.docker.sandbox/lifecycle@1') continue;
     for (const hook of capability.config.install ?? []) assert.doesNotMatch(hook.command, /tar\s+-|curl|npm install/, 'Install hooks initialize state; builds install tools');

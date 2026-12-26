@@ -1,3 +1,85 @@
+# syntax=docker/dockerfile:1.7
+FROM docker.io/library/debian:bookworm-slim AS checks
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl unzip \
+    && mkdir -p /out/usr/local/bin
+ARG GITLEAKS_VERSION=8.30.1
+RUN set -eu; \
+    case "$(dpkg --print-architecture)" in \
+      amd64) arch=x64; sha=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb ;; \
+      arm64) arch=arm64; sha=e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080 ;; \
+      *) echo 'Unsupported Gitleaks architecture' >&2; exit 1 ;; \
+    esac; \
+    curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_${arch}.tar.gz" -o /tmp/gitleaks.tar.gz; \
+    printf '%s  %s\n' "$sha" /tmp/gitleaks.tar.gz | sha256sum -c -; \
+    tar -xzf /tmp/gitleaks.tar.gz -C /out/usr/local/bin gitleaks; \
+    chmod 0755 /out/usr/local/bin/gitleaks; \
+    test "$(/out/usr/local/bin/gitleaks version)" = "$GITLEAKS_VERSION"
+
+ARG ACTIONLINT_VERSION=1.7.12
+ARG TERRAFORM_VERSION=1.17.3
+RUN set -eu; \
+    arch="$(dpkg --print-architecture)"; \
+    case "$arch" in \
+      amd64) action_sha=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8; \
+             terraform_sha=c020da3e2b9e6ab1484119034bfe4233aa2b1669fc10e2455edded020ccd0510 ;; \
+      arm64) action_sha=325e971b6ba9bfa504672e29be93c24981eeb1c07576d730e9f7c8805afff0c6; \
+             terraform_sha=f776c79bfd8ab9c2ddef36a2a2c27b8b44f9cd0ab56f7e6ce1e39e5884a985db ;; \
+      *) echo 'Unsupported hook tooling architecture' >&2; exit 1 ;; \
+    esac; \
+    curl -fsSL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_${arch}.tar.gz" -o /tmp/actionlint.tar.gz; \
+    printf '%s  %s\n' "$action_sha" /tmp/actionlint.tar.gz | sha256sum -c -; \
+    tar -xzf /tmp/actionlint.tar.gz -C /out/usr/local/bin actionlint; \
+    curl -fsSL "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_${arch}.zip" -o /tmp/terraform.zip; \
+    printf '%s  %s\n' "$terraform_sha" /tmp/terraform.zip | sha256sum -c -; \
+    unzip -q /tmp/terraform.zip terraform -d /out/usr/local/bin; \
+    chmod 0755 /out/usr/local/bin/actionlint /out/usr/local/bin/terraform; \
+    /out/usr/local/bin/actionlint -version; \
+    CHECKPOINT_DISABLE=1 /out/usr/local/bin/terraform version
+
+FROM docker.io/library/debian:bookworm-slim AS rtk
+ARG RTK_VERSION=1.4.0
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/*
+RUN set -eu; \
+    case "$(dpkg --print-architecture)" in \
+      amd64) target=x86_64 ;; \
+      arm64) target=aarch64 ;; \
+      *) echo 'Unsupported RTK architecture' >&2; exit 1 ;; \
+    esac; \
+    archive="rtk-${target}-unknown-linux-musl.tar.gz"; \
+    base="https://github.com/rtk-ai/rtk/releases/download/v${RTK_VERSION}"; \
+    curl -fsSL "$base/$archive" -o /tmp/rtk.tar.gz; \
+    curl -fsSL "$base/checksums.txt" -o /tmp/checksums.txt; \
+    expected="$(awk -v name="$archive" '$2 == name || $2 == "*" name { print $1; exit }' /tmp/checksums.txt)"; \
+    test -n "$expected"; \
+    printf '%s  %s\n' "$expected" /tmp/rtk.tar.gz | sha256sum -c -; \
+    mkdir -p /tmp/rtk /out/usr/local/bin; \
+    tar -xzf /tmp/rtk.tar.gz -C /tmp/rtk; \
+    find /tmp/rtk -type f -name rtk -exec cp {} /out/usr/local/bin/rtk \;; \
+    test -x /out/usr/local/bin/rtk; \
+    /out/usr/local/bin/rtk --version
+
+FROM docker.io/library/debian:bookworm-slim AS ovnfs
+ARG OVNFS_VERSION=0.13.1
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/*
+RUN set -eu; \
+    curl -fsSL "https://raw.githubusercontent.com/stencil-hq/ovnfs/v${OVNFS_VERSION}/install.sh" -o /tmp/install-ovnfs.sh; \
+    OVNFS_INSTALL_DIR=/out/usr/local/bin sh /tmp/install-ovnfs.sh --version "v${OVNFS_VERSION}"; \
+    /out/usr/local/bin/ovnfs version | grep -F "${OVNFS_VERSION}"
+
+FROM docker.io/library/node:24.18.0-bookworm-slim@sha256:6f7b03f7c2c8e2e784dcf9295400527b9b1270fd37b7e9a7285cf83b6951452d AS openspec
+RUN npm install --global --prefix /opt/teck-openspec --no-audit --no-fund @fission-ai/openspec@2.2.0 \
+    && test "$(/opt/teck-openspec/bin/openspec --version)" = 2.2.0 \
+    && mkdir -p /out/usr/local/bin \
+    && ln -s /opt/teck-openspec/bin/openspec /out/usr/local/bin/openspec
+
 FROM scratch
+COPY --from=checks /out/ /
+COPY --from=rtk /out/ /
+COPY --from=ovnfs /out/ /
+COPY --from=openspec /opt/teck-openspec/ /opt/teck-openspec/
+COPY --from=openspec /out/ /
+COPY install-openspec.sh rtk-config.toml /usr/local/lib/teck-orca/
 COPY --chown=1000:1000 assets/omp/ /home/agent/.omp/agent/
 COPY assets/launch/ /usr/local/lib/teck-orca/

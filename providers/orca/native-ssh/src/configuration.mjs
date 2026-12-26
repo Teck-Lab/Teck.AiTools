@@ -7,9 +7,8 @@ import { workflowFiles, workflowDigest } from '../workflow-assets.mjs';
 // Orca owns every ORCA_* value and the CLI's PATH precedence in its terminals.
 export function nativeEnvironment(project) {
   return {
-    OMNIROUTE_API_KEY: 'proxy-managed', MCPHUB_API_KEY: 'proxy-managed',
+    LITELLM_API_KEY: 'proxy-managed', MCPHUB_API_KEY: 'proxy-managed',
     HINDSIGHT_API_KEY: 'proxy-managed', HINDSIGHT_API_TOKEN: 'proxy-managed',
-    OMNIROUTE_BASE_URL: 'https://omniroute.tecklab.dk/v1', OMNIROUTE_MODEL: 'teck-orchestrator', OMNIROUTE_RESEARCH_ENABLED: '1',
     MNEMOPI_DATA_DIR: '/home/agent/.local/share/teck-orca/memory', OMP_SKIP_SETUP: '1', ONNXRUNTIME_NODE_INSTALL: 'skip',
     AGENT_BROWSER_EXECUTABLE_PATH: '/usr/local/bin/chromium', AGENT_BROWSER_ARGS: '--no-sandbox,--disable-dev-shm-usage',
     AGENT_BROWSER_CA_CERT: '/etc/ssl/certs/ca-certificates.crt', AGENT_BROWSER_IGNORE_HTTPS_ERRORS: 'false',

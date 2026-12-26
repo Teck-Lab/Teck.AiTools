@@ -2,6 +2,17 @@
 
 One plugin provides one persistent Docker Sandbox per Orca project, shared by its worktrees, with OMP and optional local KIND. For first use choose **Create project sandbox** in the GUI **Run on** picker. The plugin registers a persistent **<project> sandbox** SSH target automatically; select that target for additional workspaces. Orca connects over Docker's native SSH and manages its guest daemon.
 
+The existing native SSH plugin connects Orca Desktop to the sandbox. Use the
+Orca orchestration skill for local work and the built-in browser for interactive
+previews. A connected desktop can show an app running on sandbox localhost.
+Use `orca(action=browser_preview, url="http://localhost:5173/", focus=true)`
+when asked to show a running app. Keep Playwright for automated tests. No Multica daemon or second plugin is required.
+
+New sandboxes use the Docker-managed litellm credential, local RTK, server-side
+Headroom through LiteLLM, OpenSpec, ovnfs and repository check tools. The
+workflow-only updater preserves user profiles and cannot migrate old model
+credentials or install image binaries. Select the new kit for this setup.
+
 The provisioning recipe is not a reusable connection: Orca 1.4.248 registers a
 separate route for each recipe invocation. Once the persistent target exists,
 the recipe refuses another invocation before provisioning or returning a new
@@ -15,7 +26,7 @@ that checkout, even across Runs or after its terminal has been released. Active
 or uncertain ownership blocks another executor; legacy duplicates require an
 explicit canonical child choice after reconciling changes. Planned parallel lanes
 need a stable `parallel_key` and a `parallel_reason` with file ownership and
-dependencies. Native OMP helpers continue sharing their owning executor checkout.
+dependencies. Use implementation-worker (DeepSeek Max) by default, implementer (Sol High) for complex changes and senior-implementer (Astra High) for exceptional complexity. Start OMP in the verified Git root. Give each writing helper isolated: true, the starting HEAD and disjoint files. The parent inspects and integrates the patches. Report an isolation failure without falling back to shared writes.
 Integration has its own stable issue/task key; final review and publication target
 that resulting child. The coordinator checkout remains isolated from editing.
 These checks govern managed dispatch, not arbitrary manual shell commands.
@@ -44,7 +55,7 @@ official pi mark on monitor/TV screens and the top-right agent legend.
 
 ## Setup and GUI workflow
 
-Requires Orca 1.4.248+, host Node 22+, Docker Sandboxes 0.51+, OpenSSH, a Docker login and configured Docker-managed OmniRoute/MCPHub/GitHub/Hindsight service credentials. Tokens stay in Docker's credential store.
+Requires Orca 1.4.248+, host Node 22+, Docker Sandboxes 0.51+, OpenSSH, a Docker login and configured Docker-managed LiteLLM/MCPHub/GitHub/Hindsight service credentials. Tokens stay in Docker's credential store.
 
 The portable release includes its host runtime and integrity-pinned native SSH
 runtime. After a release is published, add this repository's catalogue in Orca
@@ -179,7 +190,7 @@ The plugin prepares shared Kubernetes device prerequisites automatically, even w
 URL reads use the self-hosted Firecrawl MCP at `https://mcp.tecklab.dk/mcp/firecrawl`
 with the existing `mcphub` service credential; that key needs Firecrawl access.
 Search continues through MCPHub SearXNG. The research extension does not fall back
-to paid Firecrawl through OmniRoute. Native reads of explicit raw/ranged URLs use
+to paid Firecrawl through MCPHub. Native reads of explicit raw/ranged URLs use
 OMP's native reader.
 
 Automatic memory uses OMP's native Hindsight backend at
@@ -236,15 +247,11 @@ Increase meaningful coverage when adding behavior; do not game thresholds, ignor
 filters or assertions. Missing reports remain unresolved evidence. See the
 [test-first and coverage contract](runtime/omp/skills/orca-feature-workflow/references/testing.md).
 
-The `implementation-worker` preset enables one nonblocking Supervisor at turn
-interval 3, reporting concrete drift, repeated unaddressed failures or contradicted
-completion claims. The coordinator, reviewer and read-only review helpers keep
-background advisors off. Native task helpers reuse the parent's automatic memory
-state rather than repeating long first-turn Hindsight recalls.
-Periodic Architecture, Security, Fixer and Final reviewer presets are disabled;
-request specialist analysis explicitly when relevant. Bundled advisor-model
-sessions disable nested WATCHDOG activity with a session-local overlay. An
-explicit --advisor request preserves user control.
+The `implementation-worker` preset enables nonblocking Supervisor (every three
+turns) and Architecture (every turn) advice. Security, Fixer and Final reviewer
+stay off unless requested. Coordinators, reviewers and read-only review helpers
+keep background advisors off by default. Native task helpers reuse the parent's
+automatic memory state. The independent review owns acceptance.
 
 A whole-task blocker stays on the existing issue with evidence, owner and resume
 condition. Split blocked/ready deliverables only when independent tracking is

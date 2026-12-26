@@ -44,7 +44,7 @@ export function runtimeFiles(repositorySource = repository, { kitRelease, portab
   const lock = kitRelease ?? (existsSync(lockPath) ? JSON.parse(readFileSync(lockPath, 'utf8')) : undefined);
   if (lock) files['assets/kit-release.json'] = json(validateKitRelease(lock));
   if (portable && !lock) throw Error('A portable plugin requires a published kit release lock');
-  if (!portable) for (const kit of ['workload', 'omniroute', 'mcphub']) copyTree(join(repositorySource, 'runtime/kits', kit), `assets/kits/${kit}`);
+  if (!portable) for (const kit of ['workload', 'litellm', 'mcphub']) copyTree(join(repositorySource, 'runtime/kits', kit), `assets/kits/${kit}`);
   for (const file of ['project-name.mjs', 'omp-launch.mjs', 'omp-launch-policy.mjs', 'omp-session.mjs', 'omp-session-extension.ts']) files[`assets/${file}`] = readFileSync(join(repositorySource, 'runtime', file));
   if (!portable) {
     files['assets/kits/workload/context.md'] = readFileSync(join(root, 'context.md'));

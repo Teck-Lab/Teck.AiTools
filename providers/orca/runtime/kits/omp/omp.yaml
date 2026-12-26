@@ -23,7 +23,7 @@ capabilities:
     config:
       runtime:
         allow:
-          - omniroute.tecklab.dk:443
+          - litellm.tecklab.dk:443
           - mcp.tecklab.dk:443
           - github.com:443
           - api.github.com:443

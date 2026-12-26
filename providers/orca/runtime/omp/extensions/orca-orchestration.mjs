@@ -19,11 +19,11 @@ Workers are not coordinators: implement only their assigned scope using their ro
 Use orca_dispatch(role=planner,issue=<authorized parent issue URL>) to delegate canonical GitHub planning writes on the existing slow model role. One plan writer at a time: the coordinator pauses its plan edits while the planner owns the assignment. Planners create/reuse children, record acceptance/test expectations and real dependencies, and return exact issue IDs and read-back evidence. Researchers and native technical-planner research helpers remain read-only. The coordinator checks the returned graph before dispatching execution.
 If an executor finds a missed blocker, diagnose the failing layer and report evidence, the affected acceptance criterion, prerequisite/decision and proposed next action. Keep its goal incomplete. The coordinator sends only the affected question to planner/researcher, revises real dependency edges and runs ready prerequisite work while unrelated work continues. Resume the existing assignment when viable; do not rebuild the whole plan or turn every failed command into an issue.
 All roles may use native OMP task/wait subagents as needed for their assignment. Unrestricted eval is an executor capability; read-only and coordinator roles use native task plus agent:// messages instead.
-An Orca executor is the assignment owner: after creating its exact native goal, delegate implementation to implementation-worker using task. For a small change use one focused helper; for independent work use a bounded parallel wave with file ownership and dependencies. The parent integrates, verifies acceptance/TDD evidence and handles Orca messages. Do not create a ceremonial helper or duplicate its implementation.
+An Orca executor is the assignment owner: after creating its exact native goal, delegate implementation using task. Use implementation-worker (DeepSeek Max) by default, implementer (Sol High) for complex changes and senior-implementer (Astra High) for exceptional complexity. Start OMP in the verified Git root. Give each writing helper isolated: true, the starting HEAD and disjoint files. The parent inspects and integrates the patches. Report an isolation failure without falling back to shared writes. For a small change use one focused helper; for independent work use a bounded parallel wave with file ownership and dependencies. The parent integrates, verifies acceptance/TDD evidence and handles Orca messages. Do not create a ceremonial helper or duplicate its implementation.
 Use native wait and agent:// reads/messages to follow actual progress. A task receipt is not proof of execution. Helpers may delegate further within their inherited role boundaries; they do not recursively need another implementation-worker.
 An Orca reviewer leads one final review. For code/deployment changes, start correctness-reviewer and security-auditor native helpers in parallel on the same stable snapshot, then independently validate/deduplicate their findings and issue one verdict. A documentation-only review may use one correctness helper and record why a security pass is inapplicable. All review helpers stay read-only; never run duplicate full reviews just to count agents.
 Assign canonical execution issues/sub-issues to Orca executors with bounded goals. Every role may use native helpers for its scoped work; helpers do not replace the tracked primary executor.
-Use one executor child worktree per canonical issue (or stable workspace_key without GitHub) within the feature. Follow-ups, repairs, verification and retries reuse it; changing the title or Run does not justify a new checkout. The adapter resolves existing issue ownership before launch, reclaims a settled current-Run terminal or starts a new terminal in the same verified idle child after release. Active, uncertain or ambiguous ownership blocks another executor instead of creating a replacement. Legacy duplicates require an explicit child choice after reconciliation. Separate parallel lanes require a stable parallel_key and parallel_reason describing file ownership and dependencies; prefer native helpers for smaller parallel work. Reuse the same integration issue/key across integration and review-fix rounds. Never edit the coordinator feature checkout. Native helpers share their executor checkout with file ownership.
+Use one executor child worktree per canonical issue (or stable workspace_key without GitHub) within the feature. Follow-ups, repairs, verification and retries reuse it; changing the title or Run does not justify a new checkout. The adapter resolves existing issue ownership before launch, reclaims a settled current-Run terminal or starts a new terminal in the same verified idle child after release. Active, uncertain or ambiguous ownership blocks another executor instead of creating a replacement. Legacy duplicates require an explicit child choice after reconciliation. Separate parallel lanes require a stable parallel_key and parallel_reason describing file ownership and dependencies; prefer native helpers for smaller parallel work. Reuse the same integration issue/key across integration and review-fix rounds. Never edit the coordinator feature checkout.
 Give each dispatch a concise title describing its work. The adapter adds issue/role labels and a readable unique child name automatically, then labels only the verified worker pane. A naming warning never authorizes launching a replacement worker.
 Native OMP owns helper lifecycle; the parent owns scope, acceptance and the final result.
 Use native wait and agent:// reads/messages for helper results and follow-ups. Settle or cancel owned helpers before final parent settlement.
@@ -39,7 +39,7 @@ Native goal completion instructions to read files/run checks are fulfilled by th
 they do not permit the coordinator to acquire implementation tools or the reviewer to execute tests.
 Complete a goal only at its explicit acceptance gate. Worker goal completion is not GitHub issue closure.
 Publication uses a task-role worker and GitHub App MCP; merging requires separate authorization.
-Use the structured orca action tool, not bash or raw CLI argument guessing.
+Use the structured orca action tool for coordination. For a requested local app preview use orca(action=browser_preview,url=...) in this worktree. Only set focus=true when the user asks to see it. Use the orca-cli browser guide for interactive checks in an executor.
 Read exact versioned lifecycle rules with orca(action=guide,topic=orchestration).
 Create a Run with orca(action=run_create,objective=<authorized goal>); it binds the caller automatically.
 Wait for messages with orca(action=check,types=worker_done,escalation,question,timeout_ms=15000).
@@ -132,7 +132,7 @@ export default function activate(pi, dependencies = {}) {
     };
     const scope=getScope();
     if(agent?.id){const family={get scope(){return getScope();},knownParent,started:inherited?.started};nativeFamilies.set(agent.id,family);families.set(agent.id,family);}
-    if(starting&&agent?.name==='implementation-worker'&&inherited?.scope==='executor')inherited.started?.(agent.id);
+    if(starting&&['implementation-worker','implementer','senior-implementer'].includes(agent?.name)&&inherited?.scope==='executor')inherited.started?.(agent.id);
     return scope;
   }
   async function* workerRecords(runId) {
@@ -341,6 +341,8 @@ export default function activate(pi, dependencies = {}) {
       else revision.token_budget = currentAssignment.token_budget;
     }
     if (name === 'orca') {
+      if (input.action === 'browser_preview' && role !== 'coordinator' && !authority)
+        return { block: true, reason: 'Opening a worker preview requires an active executor Dispatch.' };
       let args;
       try { args = coordinationAction(withAuthority(input), role); } catch (error) { return { block: true, reason: error.message }; }
       if (input.action === 'report' && !matchingGoal()) return { block: true, reason: 'The report is NOT delivered: it requires the exact native goal created for this Dispatch. An unrelated completed/resumed goal is not acceptance.' };
@@ -354,7 +356,7 @@ export default function activate(pi, dependencies = {}) {
         (goal?.status !== 'active' || role !== 'coordinator' && !matchingGoal()))
       return { block: true, reason: 'Create/resume the native goal before work. A completed, paused or budget-limited goal does not authorize further work.' };
     if(role==='executor'&&!delegatedImplementation()&&(implementationTool(name,input)||name==='goal'&&input.op==='complete'))
-      return {block:true,reason:'Delegate the assigned implementation to a native implementation-worker with task first. Wait for its actual turn to start; the executor parent then integrates and verifies its evidence. A queued receipt alone is insufficient.'};
+      return {block:true,reason:'Delegate the assigned implementation to a native implementation-worker, implementer or senior-implementer with task first. Wait for its actual turn to start; the executor parent then integrates and verifies its evidence. A queued receipt alone is insufficient.'};
     if (role === 'planner' && isPlanningWrite(name) && !planningScope?.allows(name, input))
       return { block: true, reason: 'Planner writes are limited to the assigned issue subtree in its repository. Read back existing/created children before using their IDs; closure, reparenting and publication remain outside this assignment.' };
     if (role === 'planner' && /github/.test(name) && event.toolCallId)
@@ -392,14 +394,14 @@ export default function activate(pi, dependencies = {}) {
     return result;
   }
   pi.registerTool({ name: 'orca', label: 'Orca coordination', approval: 'write', strict: true,
-    description: 'Structured public Orca coordination. guide reads lifecycle rules; run_create creates and binds the Run; check waits for mail; worker_list/show/read inspect existing workers; worker_release settles cleanup; report sends worker_done. Use orca_dispatch to launch workers. Preserve live Task/Dispatch/handle IDs.',
+    description: 'Structured public Orca coordination. browser_preview opens a worktree-local HTTP(S) URL in Orca. guide reads lifecycle rules; run_create creates and binds the Run; check waits for mail; worker_list/show/read inspect existing workers; worker_release settles cleanup; report sends worker_done. Use orca_dispatch to launch workers. Preserve live Task/Dispatch/handle IDs.',
     parameters: z.object({ action: z.enum(coordinationActions), topic: z.enum(['orca-cli', 'orchestration']).optional(),
       objective: z.string().optional(), id: z.string().optional(), run: z.string().optional(),
       dispatch_id: z.string().optional(), task_id: z.string().optional(), from: z.string().optional(), to: z.string().optional(),
       subject: z.string().optional(), body: z.string().optional(), type: z.enum(messageTypes.filter(type => type !== 'worker_done')).optional(),
       outcome: z.enum(['succeeded', 'failed']).optional(), phase: z.string().optional(),
       types: z.string().optional(), ack: z.string().optional(), resume: z.string().optional(), timeout_ms: z.number().optional(), limit: z.number().optional(),
-      worktree: z.string().optional(), issue: z.string().optional(), reference: z.string().optional() }),
+      url: z.string().optional(), focus: z.boolean().optional(), worktree: z.string().optional(), issue: z.string().optional(), reference: z.string().optional() }),
     async execute(_id, input, signal, _update, ctx) {
       requireParent(ctx);
       if (input.action === 'report') {

@@ -45,6 +45,24 @@ test('a provider-only push publishes only its affected provider', () => {
   assert.ok(plan.components.include.every(row => row.provider === 'multica'));
 });
 
+test('Orca and Multica pin the same local tools', () => {
+  const versions = file => {
+    const text = readFileSync(new URL('../providers/' + file, import.meta.url), 'utf8');
+    return Object.fromEntries([...text.matchAll(/(?:ARG (RTK|OVNFS|GITLEAKS|TERRAFORM|ACTIONLINT)_VERSION=|@fission-ai\/(openspec)@)([\d.]+)/g)]
+      .map(([, binary, pkg, version]) => [binary ?? pkg, version]));
+  };
+  const orca = versions('orca/kits/workflow/workflow.dockerfile');
+  assert.equal(Object.keys(orca).length, 6);
+  assert.deepEqual(orca, versions('multica/kits/multica/multica.dockerfile'));
+});
+
+test('portable Multica inputs also refresh Orca but leave Paseo unchanged', () => {
+  for (const path of ['runtime/omp/models.yml', 'kits/litellm/litellm.yaml', 'runtime/omp/extensions/protect-credentials.js']) {
+    const plan = planKits('all', ['providers/multica/' + path]);
+    assert.deepEqual(plan.providers.include.map(row => row.provider), ['orca', 'multica']);
+  }
+});
+
 test('shared kit changes publish all providers', () => {
   const plan = planKits('all', ['providers/multica/kits/multica/multica.yaml', 'shared/kits/omp/omp.yaml']);
   assert.equal(plan.providers.include.length, 3);

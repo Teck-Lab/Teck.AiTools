@@ -13,9 +13,9 @@ const collect=(async()=>{const reader=response.body.getReader(),decoder=new Text
 const script=String.raw`set -eu
 . /etc/teck-orca/environment.sh
 stage=$(mktemp -d /tmp/teck-office-omp-smoke-XXXXXX)
-printf '%s\n' 'memory:' '  backend: off' 'hindsight:' '  autoRecall: false' '  autoRetain: false' 'modelRoles:' '  task: omniroute/teck-fast-tool' > "$stage/config.yml"
+printf '%s\n' 'memory:' '  backend: off' 'hindsight:' '  autoRecall: false' '  autoRetain: false' 'modelRoles:' '  task: litellm/gpt-6-luna' > "$stage/config.yml"
 cd "$stage"
-/usr/local/bin/omp --print --cwd "$stage" --session-dir "$stage/sessions" --config "$stage/config.yml" --no-skills --no-rules --no-context-files --no-lsp --no-title --tools task --model omniroute/teck-fast-tool --thinking off --max-time 70 --max-cost 0.15 'Use the task tool to spawn exactly one helper. Its entire task is to respond OFFICE_HELPER_OK without using any tools. When it completes, reply OFFICE_OK. Do not read or change files or do any other work.'
+/usr/local/bin/omp --print --cwd "$stage" --session-dir "$stage/sessions" --config "$stage/config.yml" --no-skills --no-rules --no-context-files --no-lsp --no-title --tools task --model litellm/gpt-6-luna --thinking off --max-time 70 --max-cost 0.15 'Use the task tool to spawn exactly one helper. Its entire task is to respond OFFICE_HELPER_OK without using any tools. When it completes, reply OFFICE_OK. Do not read or change files or do any other work.'
 `;
 let output='';let child;
 try{

@@ -78,6 +78,49 @@ test('read-only roles allow semantic navigation but never LSP or structural edit
   }
 });
 
+test('a coordinator can open a preview before starting a delivery run', async () => {
+  const s = session();
+  await s.handlers.get('session_start')({}, s.ctx);
+  const action = { action: 'browser_preview', url: 'http://127.0.0.1:8080', focus: true };
+  assert.equal(s.guard('orca', action), undefined);
+  await s.tools.get('orca').execute('preview', action, undefined, undefined, s.ctx);
+  assert.deepEqual(s.calls.at(-1).args, ['browser', 'tab', 'create', '--worktree', 'current',
+    '--url', 'http://127.0.0.1:8080/', '--focus', '--json']);
+  assert.equal(s.guard('bash', { command: 'orca browser tab list' }).block, true);
+});
+
+test('Orca previews use the desktop browser in this worktree without granting shell access', () => {
+  const preview = { action: 'browser_preview', url: 'http://localhost:5173/shop' };
+  const args = ['browser', 'tab', 'create', '--worktree', 'current', '--url', preview.url];
+  assert.deepEqual(coordinationAction(preview, 'coordinator'), [...args, '--json']);
+  assert.deepEqual(coordinationAction({ ...preview, focus: true }, 'executor'), [...args, '--focus', '--json']);
+  assert.equal(permittedTool('coordinator', 'bash'), false);
+  for (const role of ['planner', 'reviewer', 'publisher', 'unbound'])
+    assert.throws(() => coordinationAction(preview, role));
+  for (const url of ['file:///tmp/test', 'https://localhost.example.com', 'https://user:pass@localhost', 'javascript:1'])
+    assert.throws(() => coordinationAction({ ...preview, url }, 'coordinator'));
+});
+
+test('the verified dispatch distinguishes a Sol reviewer from a Sol coordinator', () => {
+  const sol = { provider: 'litellm', id: 'gpt-6.2-sol' };
+  const registry = { resolve: role => ['@default', '@advisor'].includes(role) ? sol : models.resolve(role) };
+  assert.equal(resolveRole(sol, registry), 'coordinator');
+  assert.equal(resolveRole(sol, registry, 'reviewer'), 'reviewer');
+});
+
+for (const name of ['implementer', 'senior-implementer']) test(name + ' can own the implementation turn', async () => {
+  const s = session('doer');
+  const input = { role: 'executor', objective: 'Implement assigned behavior', acceptance: ['RED then GREEN'], constraints: 'One scope' };
+  s.setAssignment(input);
+  await s.handlers.get('session_start')({}, s.ctx);
+  await s.handlers.get('before_agent_start')({ systemPrompt: [], prompt: 'Start' }, s.ctx);
+  createdGoal(s, input.objective);
+  assert.equal(s.guard('edit', {}).block, true);
+  const child = await startImplementation(s, name);
+  assert.equal(child.guard('edit', {}), undefined);
+  assert.equal(s.guard('edit', {}), undefined);
+});
+
 test('executor implementation requires a real implementation helper turn, not a task receipt',async()=>{
   const s=session('doer');const input={role:'executor',objective:'Implement assigned behavior',acceptance:['RED then GREEN'],constraints:'One scope'};
   s.setAssignment(input);await s.handlers.get('session_start')({},s.ctx);

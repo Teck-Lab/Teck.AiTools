@@ -3,7 +3,7 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileS
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const kitNames = Object.freeze(['base', 'omp', 'devtools', 'browser', 'kubernetes', 'workflow', 'office', 'omniroute', 'mcphub']);
+export const kitNames = Object.freeze(['base', 'omp', 'devtools', 'browser', 'kubernetes', 'workflow', 'office', 'litellm', 'mcphub']);
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const slash = value => value.replaceAll('\\', '/');
 const digest = value => createHash('sha256').update(value).digest('hex');

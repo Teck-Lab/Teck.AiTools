@@ -5,6 +5,10 @@ description: Write and debug repeatable Playwright browser tests of user journey
 
 # Browser end-to-end testing
 
+For interactive exploration use the Orca browser in the assigned worktree.
+Read skill://orca-cli/references/browser.md and pin the page ID. Keep automated
+regression coverage in the repository Playwright suite.
+
 Inspect the repository's browser suite, frontend, authentication, gateway and
 startup harness first. Reuse its runner and conventions. For a new Nx + Aspire
 repository, prefer TypeScript @playwright/test with @nx/playwright, retaining

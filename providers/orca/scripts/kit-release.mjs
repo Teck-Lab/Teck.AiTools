@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const components = Object.freeze(['base', 'omp', 'devtools', 'browser', 'kubernetes', 'workflow', 'office', 'omniroute', 'mcphub']);
+export const components = Object.freeze(['base', 'omp', 'devtools', 'browser', 'kubernetes', 'workflow', 'office', 'litellm', 'mcphub']);
 export const registry = 'ghcr.io/teck-lab/teck-orca';
 const semver = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const digestPattern = /^sha256:[a-f0-9]{64}$/;

@@ -46,7 +46,7 @@ const root=mkdtempSync(join(tmpdir(),'teck-workflow-policy-'));try{
  const agent=join(root,'agent');mkdirSync(agent);
  writeFileSync(join(agent,'models.yml'),${JSON.stringify(modelConfig)});
  writeFileSync(join(agent,'config.yml'),${JSON.stringify(settings)});
- const result=spawnSync('/opt/paseo-omp/bin/omp',['--print','--no-title','--no-session','--no-tools','--no-lsp','--no-skills','--no-rules','--no-extensions','--max-time','180','--model','omniroute/teck-orchestrator','--system-prompt',${JSON.stringify('Evaluate the workflow policy faithfully. Do not use tools or perform actions.\n\n' + policy)},${JSON.stringify(prompt)}],{cwd:root,env:{...process.env,PI_CODING_AGENT_DIR:agent},encoding:'utf8',timeout:210000,maxBuffer:4*1024*1024});
+ const result=spawnSync('/opt/paseo-omp/bin/omp',['--print','--no-title','--no-session','--no-tools','--no-lsp','--no-skills','--no-rules','--no-extensions','--max-time','180','--model','litellm/gpt-6.2-sol','--system-prompt',${JSON.stringify('Evaluate the workflow policy faithfully. Do not use tools or perform actions.\n\n' + policy)},${JSON.stringify(prompt)}],{cwd:root,env:{...process.env,PI_CODING_AGENT_DIR:agent},encoding:'utf8',timeout:210000,maxBuffer:4*1024*1024});
  if(result.status!==0)throw Error(result.stderr||result.stdout||result.error?.message||'OMP failed');
  process.stdout.write(result.stdout);
 }finally{rmSync(root,{recursive:true,force:true});}`;
