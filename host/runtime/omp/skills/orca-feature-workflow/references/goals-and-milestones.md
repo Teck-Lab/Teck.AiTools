@@ -86,8 +86,10 @@ mailbox while work runs; no polling loop, duplicate executor or extra review.
 
 Worker completion, reviewer approval, publication, issue closure and milestone
 closure are distinct. Close GitHub records only at their agreed acceptance gate.
-Native goal budgets are per session; they are not a fleet-wide cost cap. Do not
-invent budgets or treat exhaustion as completion. Paused goals require resume;
+Wait for successful goal creation before running work. Never pass a model-chosen
+`token_budget`. The launcher or verified assignment supplies any explicit cap.
+Collect existing results with `wait`, job reads or Orca checks even after a
+limit is reached. Never launch replacements to escape a cap. Paused goals require resume;
 completed goals do not authorize more edits. Same-terminal reuse receives a new
 bounded Dispatch/goal after the previous assignment settles.
 

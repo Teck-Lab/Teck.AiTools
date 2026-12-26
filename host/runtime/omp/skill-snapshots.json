@@ -1955,7 +1955,7 @@
     },
     {
       "name": "orca-feature-workflow/references/goals-and-milestones.md",
-      "sha256": "e89d8ddafa2af3e1fab66942e3dfddd8d7f51f634dc51383e7b3a66d8a826a63"
+      "sha256": "304b782a705f85e7e4d03ae6b0a9d4c16ab0c11bc90b028c305f5e6b27988401"
     },
     {
       "name": "orca-feature-workflow/references/review-gates.md",
@@ -1971,7 +1971,7 @@
     },
     {
       "name": "orca-feature-workflow/SKILL.md",
-      "sha256": "9ab4617f460efd0f9c8a983f73cceec3ed22a0dae6c5096a5abbb58a08219a33"
+      "sha256": "9cc4fcda351eb676c955768a6c565fa79c70f9c9ae0c3b2c418b14d9cc425040"
     },
     {
       "name": "orca-per-workspace-env/references/docker-ssh.md",
@@ -1999,7 +1999,7 @@
     },
     {
       "name": "orca-workers/SKILL.md",
-      "sha256": "eb39716323446fa0f9f6523f1bdedc22f30e8c2fc0f2f8e4fa5cf27e0396e283"
+      "sha256": "1eafa12ddf40721d8a549b7c0372117fcd6cf76a0681b47d683226fd24300456"
     },
     {
       "name": "orchestration/references/coordinator-loop.md",

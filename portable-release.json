@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "kitVersion": "0.10.0",
-  "kitSourceCommit": "bf90f135da666a759387c3c675d18714e377a4ab",
-  "hostDigest": "d87a0f2490826dbf6693bf57a1fd072ba098bef7463fe55557446f7821f0fa6f",
-  "nativeDigest": "c6deb670237511c03d5965fc84345d797f984c7f37cb456d11cc1f5b4afbbdc2",
-  "nativeArchiveHash": "e65bfb9c9983ed7ebf30767282787d959d045679a5258a3875885d659ab2e6e7"
+  "kitVersion": "0.10.1",
+  "kitSourceCommit": "8e72395740cd45d8e77bf7dec4e8b60fda171cd4",
+  "hostDigest": "ab13a99df13d7c51cfced563f303727ec64f19dd918840d6366e30a888f23872",
+  "nativeDigest": "a7309b05f2ae0d3c40790459ab40e08f002b2e7becdff0289fb5348c6e21fd78",
+  "nativeArchiveHash": "b9ac72484cbba4d77fd1c79dde0eb8fc8eb2adb20d637e32e1b7a363a4b17fe0"
 }
