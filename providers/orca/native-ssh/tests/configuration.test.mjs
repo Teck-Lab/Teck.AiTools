@@ -26,11 +26,12 @@ test('workflow upgrade preserves existing models, config and unrelated tools; in
   const script = calls.find(c => c.options?.input).options.input;
   assert.ok(!script.includes('models.yml'));
   assert.ok(!script.includes('/agent/config.yml'));
-  assert.match(script, /mcpServers.*github-projects.*\?\?=/);
+  assert.match(script, /legacy.enabled = false/);
   assert.match(script, /orca-orchestration.mjs/);
   assert.match(script, /omp-launch-policy.mjs/);
   assert.match(script, /agents\/technical-planner\.md/);
-  assert.match(script, /extensions\/lib\/github-plan-scope\.mjs/);
+  assert.match(script, /legacy\.disabled/);
+  assert.doesNotMatch(script, /install .*orca-orchestration\.mjs/);
   assert.match(script, /skills\/orchestration\/SKILL\.md/);
   assert.match(script, /skills\/orca-per-workspace-env\/SKILL\.md/);
   assert.match(script, /orca-guides\.json/);

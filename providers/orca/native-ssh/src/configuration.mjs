@@ -2,7 +2,7 @@ import { cpSync, mkdtempSync, rmSync, mkdirSync, readFileSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { quote } from './system.mjs';
-import { workflowFiles, workflowDigest } from '../workflow-assets.mjs';
+import { workflowFiles, workflowDigest, upgradeMcp } from '../workflow-assets.mjs';
 
 // Orca owns every ORCA_* value and the CLI's PATH precedence in its terminals.
 export function nativeEnvironment(project) {
@@ -118,9 +118,11 @@ export async function ensureWorkflowPolicy({ name, assetRoot, run }) {
       `cp ${quote(`${remote}/${relative}`)} ${quote(`/usr/local/lib/teck-orca/${relative.slice(8)}`)}` :
       `install -D -o agent -g agent -m 600 ${quote(`${remote}/${relative}`)} ${quote(`/home/agent/.omp/agent/${relative}`)}`);
     // Merge the additional MCP binding without replacing existing servers/settings.
-    const merge = `const fs=require('node:fs');const p='/home/agent/.omp/agent/mcp.json';const c=JSON.parse(fs.readFileSync(p));c.mcpServers??={};for(const name of ['github-projects','firecrawl'])c.mcpServers[name]??={type:'http',url:'https://mcp.tecklab.dk/mcp/'+name,headers:{Authorization:'Bearer '+String.fromCharCode(36)+'{MCPHUB_API_KEY}'},timeout:120000};fs.writeFileSync(p,JSON.stringify(c,null,2)+'\\n');`;
+    const merge = `const fs=require('node:fs');const p='/home/agent/.omp/agent/mcp.json';const c=(${upgradeMcp.toString()})(JSON.parse(fs.readFileSync(p)));fs.writeFileSync(p,JSON.stringify(c,null,2)+'\\n');`;
     await run('sbx', ['exec', '-i', '-u', 'root', name, 'sh', '-s'], { input: [
-      'set -eu', ...copy, `node -e ${quote(merge)}`, 'chown agent:agent /home/agent/.omp/agent/mcp.json',
+      'set -eu', ...copy,
+      'legacy=/home/agent/.omp/agent/extensions/orca-orchestration.mjs',
+      'if test -f "$legacy"; then mv -fT -- "$legacy" "$legacy.disabled"; fi', `node -e ${quote(merge)}`, 'chown agent:agent /home/agent/.omp/agent/mcp.json',
       `printf '%s' ${quote(digest)} > /home/agent/.omp/agent/teck-workflow.sha256`,
       'chown agent:agent /home/agent/.omp/agent/teck-workflow.sha256', `rm -rf -- ${quote(remote)}`,
     ].join('\n') + '\n' });

@@ -27,6 +27,7 @@ export async function updateSandbox({ projectId, sandboxId, run = statusCommand,
   let remote;
   try {
     writeFileSync(join(staging, 'payload.json'), JSON.stringify(updatePayload()));
+    writeFileSync(join(staging, 'workflow-assets.mjs'), readFileSync(new URL('./workflow-assets.mjs', import.meta.url)));
     writeFileSync(join(staging, 'apply.mjs'), readFileSync(new URL('./sandbox-update-guest.mjs', import.meta.url)));
     await verify(); await run('sbx', ['cp', staging, project.name + ':/tmp/']);
     onProgress('Updating OMP and managed guides');

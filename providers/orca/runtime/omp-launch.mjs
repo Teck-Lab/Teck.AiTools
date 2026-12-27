@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { rmSync, existsSync, readFileSync } from 'node:fs';
-import { reviewLaunchArgs, orchestrationLaunchArgs } from './omp-launch-policy.mjs';
+import { reviewLaunchArgs } from './omp-launch-policy.mjs';
 import { preserveProjectName } from './project-name.mjs';
 import { bootId, identity, recordPath, readRecord, writeRecord, recoveryMode,
   interactiveLaunch, explicitSession, reusableArgs, resumeArgs, claimPane } from './omp-session.mjs';
@@ -46,7 +46,7 @@ if (tracked) {
   // Explicit loading still works when ambient extension discovery is disabled.
   args.push('--extension', '/usr/local/lib/teck-orca/omp-session-extension.ts');
 }
-const policyArgs = interactiveLaunch(args) ? orchestrationLaunchArgs(reviewLaunchArgs(args)) : reviewLaunchArgs(args);
+const policyArgs = reviewLaunchArgs(args);
 const child = spawn(ompPrefix + '/bin/omp', policyArgs, { stdio: 'inherit', env: {
   ...process.env, ...(tracked ? { TECK_ORCA_OMP_RECORD: path, TECK_ORCA_OMP_TOKEN: token } : {}),
 } });

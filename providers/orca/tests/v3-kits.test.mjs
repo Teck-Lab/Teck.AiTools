@@ -46,14 +46,14 @@ test('Orca ships the LiteLLM profile and isolated helpers without Multica daemon
   assert.equal(config.modelRoles.task, 'litellm/deepseek-v4.1-flash:max');
   assert.equal(config.modelRoles.judge, 'litellm/jev-1.14');
   assert.equal(config.task.isolation.enabled, true);
-  assert.equal(config.task.eager, 'preferred');
+  assert.equal(config.task.eager, 'default');
   assert.ok(config.bash.patterns.every(rule => rule.approval === 'deny'));
   assert.match(omp('agents/implementation-worker.md'), /thinking-level: max/);
   assert.match(omp('agents/implementer.md'), /litellm\/gpt-6\.2-sol/);
   assert.match(omp('agents/senior-implementer.md'), /litellm\/gpt-6\.3-astra/);
   assert.match(read('litellm/litellm.yaml'), /proxyManaged: true/);
   assert.ok(!existsSync(join(dest, 'workflow/assets/omp/extensions/managed-publication.js')));
-  for (const tool of ['rtk', 'ovnfs', 'openspec', 'gitleaks', 'actionlint', 'terraform']) {
+  for (const tool of ['multica', 'rtk', 'ovnfs', 'openspec', 'gitleaks', 'actionlint', 'terraform']) {
     assert.ok(read('workflow/workflow.dockerfile').includes('/' + tool));
     assert.ok(readFileSync(join(source, 'runtime/kits/workload/workload.dockerfile'), 'utf8').includes('/' + tool));
   }
@@ -91,7 +91,7 @@ test('workflow and Office have disjoint ownership and a complete relative-import
       ownership.set(relative, file);
     }
   }
-  for (const name of ['extensions/lib/issue-worktree.mjs', 'extensions/lib/orca-policy.mjs', 'extensions/lib/office-tools.mjs']) assert.ok(ownership.get(name)?.includes('workflow'));
+  for (const name of ['skills/orca-multica-handoff/SKILL.md', 'extensions/lib/office-tools.mjs']) assert.ok(ownership.get(name)?.includes('workflow'));
   assert.ok(ownership.get('skills/agent-office/SKILL.md')?.includes('office'));
   for (const [relative, file] of ownership) {
     if (!/\.(mjs|ts)$/.test(file)) continue;
@@ -103,6 +103,8 @@ test('workflow and Office have disjoint ownership and a complete relative-import
   }
   const config = JSON.parse(readFileSync(join(dir, 'contexts/workflow/assets/omp/mcp.json')));
   assert.equal(config.mcpServers.agentoffice, undefined, 'Optional Office initializes its own binding');
+  assert.equal(config.mcpServers['github-projects'].enabled, false);
+  assert.equal(ownership.has('extensions/orca-orchestration.mjs'), false);
   assert.ok(config.mcpServers.github && config.mcpServers.firecrawl);
 }));
 

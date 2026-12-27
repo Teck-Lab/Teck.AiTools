@@ -53,7 +53,7 @@ export function stageKitSources({ source = repository, destination } = {}) {
 
   // Only repository-controlled static assets are eligible. Host profiles,
   // credentials, sessions and local settings are never copied into a context.
-  const ompFiles = ['config.yml', 'lsp.json', 'mcp.json', 'models.yml', 'orca-guides.json', 'orchestration.yml', 'reviewer.yml', 'RULES.md', 'skill-snapshots.json', 'WATCHDOG.yml'];
+  const ompFiles = ['config.yml', 'lsp.json', 'mcp.json', 'models.yml', 'orca-guides.json', 'reviewer.yml', 'RULES.md', 'skill-snapshots.json', 'WATCHDOG.yml'];
   const profile = (input, path) => copy(input, `${officePath(path) ? 'office' : 'workflow'}/assets/omp/${path}`);
   for (const file of ompFiles) {
     if (file === 'mcp.json') copy(`runtime/omp/${file}`, `workflow/assets/omp/${file}`, text => {

@@ -1,5 +1,6 @@
 // Root-only, staged maintenance of Teck-managed files; no VM/daemon lifecycle.
 import fs from 'node:fs';
+import { upgradeMcp } from './workflow-assets.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
@@ -11,7 +12,7 @@ export function ompProcesses() {
   }).length;
 }
 export function validManagedPath(path) {
-  return /^(?:RULES\.md|WATCHDOG\.yml|orchestration\.yml|orca-guides\.json|(?:aspire|keycloak)-skills\.(?:json|LICENSE)|agents\/(?:technical-planner|implementation-worker|implementer|senior-implementer|correctness-reviewer|security-auditor)\.md|extensions\/(?:agent-office\.(?:mjs|ts)|orca-orchestration\.mjs|omniroute-research\.ts|(?:protect-credentials|hide-secret-scanning-values)\.js|lib\/(?:(?:orca-policy|github-plan-scope|issue-worktree|mcphub-client|mcphub-search|mcphub-firecrawl|office-tools|office-usage|office-plan|office-mcp|office-mcp-server)\.mjs|agent-office\.LICENSE))|skills\/(?:keycloak-auth-services|keycloak-administration|agent-office|orca-feature-workflow|orca-workers|github-execution-planning|github-publication|orca-cli|orchestration|orca-per-workspace-env|dotnet-unit-testing|dotnet-integration-testing|dotnet-test-execution|dotnet-test-quality|browser-end-to-end-testing|nx-run-tasks|nx-workspace|aspire|aspire-init|aspireify|aspire-orchestration|aspire-monitoring|aspire-deployment|aspire-project-v2-migration|aspire-terminals)\/(?:[a-zA-Z0-9_.-]+\/)*[a-zA-Z0-9_.-]+|runtime\/omp-launch(?:-policy)?\.mjs)$/.test(path) && !path.split('/').some(s => s === '.' || s === '..');
+  return /^(?:RULES\.md|WATCHDOG\.yml|orca-guides\.json|(?:aspire|keycloak)-skills\.(?:json|LICENSE)|agents\/(?:technical-planner|implementation-worker|implementer|senior-implementer|correctness-reviewer|security-auditor)\.md|extensions\/(?:agent-office\.(?:mjs|ts)|omniroute-research\.ts|(?:protect-credentials|hide-secret-scanning-values)\.js|lib\/(?:(?:mcphub-client|mcphub-search|mcphub-firecrawl|office-tools|office-usage|office-plan|office-mcp|office-mcp-server)\.mjs|agent-office\.LICENSE))|skills\/(?:keycloak-auth-services|keycloak-administration|agent-office|orca-feature-workflow|orca-workers|orca-prototype|orca-deliver|orca-multica-handoff|github-execution-planning|github-publication|orca-cli|orchestration|orca-per-workspace-env|dotnet-unit-testing|dotnet-integration-testing|dotnet-test-execution|dotnet-test-quality|browser-end-to-end-testing|nx-run-tasks|nx-workspace|aspire|aspire-init|aspireify|aspire-orchestration|aspire-monitoring|aspire-deployment|aspire-project-v2-migration|aspire-terminals)\/(?:[a-zA-Z0-9_.-]+\/)*[a-zA-Z0-9_.-]+|runtime\/omp-launch(?:-policy)?\.mjs)$/.test(path) && !path.split('/').some(s => s === '.' || s === '..');
 }
 export function withMaintenanceFence(script) {
   const header = '#!/bin/sh\n';
@@ -103,6 +104,24 @@ export async function applyUpdate(payload, { forceInstall = false } = {}) {
       const runtime = file.path.startsWith('runtime/');
       const path = runtime ? '/usr/local/lib/teck-orca/' + file.path.slice(8) : '/home/agent/.omp/agent/' + file.path;
       save(path, Buffer.from(file.data, 'base64'), { mode: runtime ? 0o644 : 0o600, uid: runtime ? 0 : agent.uid, gid: runtime ? 0 : agent.gid });
+    }
+    const mcp = '/home/agent/.omp/agent/mcp.json';
+    noSymlinks(mcp);
+    if (fs.existsSync(mcp)) {
+      const current = json(mcp);
+      const original = JSON.stringify(current);
+      if (JSON.stringify(upgradeMcp(current)) !== original)
+        save(mcp, JSON.stringify(current, null, 2) + '\n', { uid: agent.uid, gid: agent.gid });
+    }
+    // Ambient discovery would otherwise reload the retired policy on restart.
+    const legacy = '/home/agent/.omp/agent/extensions/orca-orchestration.mjs';
+    noSymlinks(legacy);
+    if (fs.existsSync(legacy)) {
+      const stat = fs.statSync(legacy);
+      const content = fs.readFileSync(legacy);
+      save(legacy + '.disabled', content, { uid: agent.uid, gid: agent.gid });
+      fs.unlinkSync(legacy);
+      before.push({ path: legacy, content, permissions: stat });
     }
     save(selector, JSON.stringify({ version: 1, prefix: selected, omp: payload.omp }) + '\n', { mode: 0o644 });
     save('/home/agent/.omp/agent/teck-workflow.sha256', payload.digest, { uid: agent.uid, gid: agent.gid });

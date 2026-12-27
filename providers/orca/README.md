@@ -5,8 +5,7 @@ One plugin provides one persistent Docker Sandbox per Orca project, shared by it
 The existing native SSH plugin connects Orca Desktop to the sandbox. Use the
 Orca orchestration skill for local work and the built-in browser for interactive
 previews. A connected desktop can show an app running on sandbox localhost.
-Use `orca(action=browser_preview, url="http://localhost:5173/", focus=true)`
-when asked to show a running app. Keep Playwright for automated tests. No Multica daemon or second plugin is required.
+Use the native orca-cli browser guide to open the requested page. Keep Playwright for automated tests. No Multica daemon or second plugin is required.
 
 New sandboxes use the Docker-managed litellm credential, local RTK, server-side
 Headroom through LiteLLM, OpenSpec, ovnfs and repository check tools. The
@@ -62,67 +61,21 @@ when a VM name is reused. On HTTP 401 the recipe can remove and reapply
 only the binding it just created, once, after rechecking the VM identity.
 Existing credentials are left in place. Orca still runs its own push dry run.
 
-### Run a local stack
+### Work locally first
 
-Ask OMP in the sandbox to start Aspire and report the live URLs. The coordinator
-assigns one runtime operator on the task model in the current workspace. The
-operator checks for a running stack and handles startup and verification directly.
-It can run Bash, so the no-edit instruction relies on agent compliance.
-Implementation still requires the regular executor.
+OMP can read, edit and run Bash directly in the current worktree. Try a dashboard
+or start Aspire without a native goal, GitHub issue, Multica task or worker.
+Ask for a discussion to keep it read-only. For a live stack use the documented
+launcher in a dedicated Orca terminal and leave it running. Verify current URLs,
+distinguishing guest listeners from desktop forwarding. Login tests are opt-in.
 
-Local operator startup and reporting skip native goals by default. Login
-checks require an explicit request. Delivery work keeps native goals.
-For explicit per-session token caps set
-`TECK_ORCA_GOAL_TOKEN_BUDGET` for the coordinator and/or
-`TECK_ORCA_WORKER_TOKEN_BUDGET` for each new worker before starting the
-coordinator. Both are optional positive integers. Omit them to leave new goals
-uncapped by this extension. Existing goals and assignments retain their limits.
-
-### Coordinate across project sandboxes
-
-Create one workspace in each project first. In a **local Orca Desktop workspace**
-terminal with OMP configured, use the installed plugin folder for this session
-only. In PowerShell, set `$plugin` to the folder containing `orca-plugin.json`.
-
-```powershell
-orca host list --json
-omp -e "$plugin/host/runtime/desktop-coordinator.mjs"
-```
-
-The desktop runs the coordinator with its own model. Remote workers use the
-plugin's sandbox model roles. Both servers must be paired to the coordinator.
-Each sandbox normally sees only itself. No agent needs access to a sibling VM's
-filesystem, credentials or Docker socket.
-
-For a read-only test, ask the coordinator to list `project_targets` first. Once
-both project IDs appear, try this prompt.
-
-> In one Run, dispatch a read-only researcher to each of Teck.Cloud and
-> Teck.GitOps on their own project sandboxes with workspace_key "routing-demo".
-> Report the project, branch, HEAD and Dispatch ID from each. No file edits,
-> GitHub writes or publication. Release the workers after their reports.
-
-Expect two Dispatch IDs and separate worktrees. A follow-up using the same
-project and key should reuse that project's idle checkout.
-
-Each feature keeps one executor child worktree per canonical GitHub issue, or
-stable `workspace_key` for work without an issue. Follow-ups and retries reuse
-that checkout, even across Runs or after its terminal has been released. Active
-or uncertain ownership blocks another executor; legacy duplicates require an
-explicit canonical child choice after reconciling changes. Planned parallel lanes
-need a stable `parallel_key` and a `parallel_reason` with file ownership and
-dependencies. Use implementation-worker (DeepSeek Max) by default, implementer (Sol High) for complex changes and senior-implementer (Astra High) for exceptional complexity. Start OMP in the verified Git root. Give each writing helper isolated: true, the starting HEAD and disjoint files. The parent inspects and integrates the patches. Report an isolation failure without falling back to shared writes.
-Integration has its own stable issue/task key; final review and publication target
-that resulting child. The coordinator checkout remains isolated from editing.
-These checks govern managed dispatch, not arbitrary manual shell commands.
-
-Dispatch labels default to issue number, role and a short task description, for
-example `#906 · Executor · Verify Billing finalize`. An optional `title` supplies
-the concise description; otherwise the first objective line is used. New child
-names include a readable slug and short unique suffix. The adapter labels only
-a verified worker pane and may replace an unshared generic worker tab title;
-custom/shared tabs are preserved. Naming is bounded and never replaces the
-dispatch receipt or authorizes launching another worker if desktop routing fails.
+When assistance helps, use native OMP tasks. Choose implementation-worker
+(DeepSeek Max), implementer (Sol High) or senior-implementer (Astra High).
+For work that needs its own persistent terminal, checkout or project, use
+Orca's native orchestration skill with OMP. For example, assign independent
+Teck.Cloud and Teck.GitOps work to their respective project sandboxes. Resolve
+placement with the live CLI, give each checkout one writer and return results
+through native messages. No custom dispatch extension or Claude login is needed.
 
 The plugin installs Agent Office's bundled stdio MCP server in OMP automatically,
 preserving any existing Office MCP connection and other server settings. All roles
@@ -192,12 +145,9 @@ Older bundled-daemon project/feature sandboxes retain their data and **Teck: Rec
 **Agent Office:** the plugin starts our bundled [Agent Office fork](https://github.com/Teck-Lab/agent-office)
 locally and opens its browser view when an owned sandbox starts, reusing a live
 viewer. Use **Open pixel office** in Overview to reopen it, or turn off automatic
-opening in Panel settings. Confirmed Orca coordinators sit in the office with their
-native OMP helpers. Dispatched workers keep separate desks in their project's
-Docker/cloud pod, with their own native helpers beside them. Physical sandbox
-identity is retained. The inspector shows role, Run, Task, Dispatch and issue;
-selection highlights the native family and workers sharing its Run. Unbound
-sessions remain in the cloud area.
+opening in Panel settings. Orca sessions and their native OMP helpers appear in the office.
+Historical role metadata may be available on resumed sessions. New sessions
+use native identities and may appear in the cloud area.
 Orca retains workspace, terminal and sandbox ownership. The office runs with agent
 control and transcript/cloud discovery disabled. Authenticated events travel through
 a guest loopback relay through Docker's host-service proxy; no LAN listener or
@@ -287,100 +237,70 @@ The workload retains OMP 19.8.14, Bun 1.4.4, Node/npm, .NET SDKs 11.0.101 and 10
 
 Root build/check cover the single plugin and both integrity-pinned runtime stores. Root npm test includes native SSH/provider tests as well as legacy recovery. See [consolidation validation](docs/validation-unified-plugin-2026-10-30.md). Historical smoke scripts below exercise their named legacy paths; provider/GUI acceptance is recorded separately.
 
-## Feature workflow and OMP agents
+## From an idea to delivery
 
-Every implementation/fix remains GitHub-tracked. After read-only diagnosis,
-default to one issue containing the approach, acceptance criteria and validation.
-Use execution sub-issues only for distinct deliverables with separate acceptance
-criteria and a concrete benefit from ownership, parallelism, dependencies, or
-tracking blocked and ready work independently. Risk, file count and helper/review
-sessions alone do not require sub-issues. See the canonical
-[issue decision rule](runtime/omp/skills/github-execution-planning/references/issue-structure.md).
+| Request | What happens |
+| --- | --- |
+| Brainstorm | Discuss or explore with OpenSpec without editing. |
+| Try a change | Iterate locally in the same checkout and preview. Use an existing spec when applicable. |
+| Plan a feature | Propose or continue one OpenSpec change. Revisit only decisions affected by scope changes. |
+| Deliver | Reuse or create tracking, check the affected layers, review the candidate and open the authorized PR. |
+| Hand off to Multica | Preserve a remote checkpoint and a usable brief, transfer ownership once and stop local implementation. |
 
-The lead coordinates planning and acceptance. Native OMP task/wait helpers are
-available to delivery roles. Use Orca task-role workers for independently owned visible
-checkouts. Each executor starts a real `implementation-worker` turn before
-implementation: one focused helper for a small change, or a parallel wave with
-disjoint file ownership for independent parts. Helpers perform RED/implementation/
-GREEN; the parent integrates and verifies acceptance and test evidence.
-Both single issues and multi-deliverable features use
-one independent final review by default, at medium effort. Early targeted reviews
-and high effort are reserved for concrete risks or required contract gates;
-correction reviews focus on the fix and affected interactions. Independent work
-continues while a stable checkout is reviewed. Verify the exact reviewed snapshot
-through the reviewer/publication worker reports and use one canonical PR through
-GitHub MCP. Explicit narrower user instructions
-apply; merging still requires separate authorization. See
-[review gates](runtime/omp/skills/orca-feature-workflow/references/review-gates.md).
-The independent reviewer uses parallel `correctness-reviewer` and `security-auditor`
-helpers for code/deployment changes, validates their findings and owns one verdict.
-This works through the existing model route without requiring native `/security`
-OAuth authentication or personal `gh` access for PR review.
+These are [skills](runtime/omp/skills/orca-feature-workflow/SKILL.md) and
+instructions. They do not install a tool interception layer. Repository
+requirements still apply. The official GitHub MCP handles issues and project
+items. For a standalone issue omit parent fields. The supplementary Projects
+server is disabled in new profiles. For a missing operation such as milestone
+management use OMP's `/mcp enable github-projects` explicitly when needed.
+The plugin leaves custom MCP endpoints and explicit choices alone.
 
-Every new feature/behavior needs automated behavioral tests; bug fixes need a
-reproducing regression. Use test-first RED/GREEN cycles and preserve assertions.
-Compare base and candidate line/branch coverage with matching tooling and filters:
-affected modules and measured project/repository aggregates must not decrease.
-Increase meaningful coverage when adding behavior; do not game thresholds, ignores,
-filters or assertions. Missing reports remain unresolved evidence. See the
-[test-first and coverage contract](runtime/omp/skills/orca-feature-workflow/references/testing.md).
+### Multica handoff setup
 
-The `implementation-worker` preset enables nonblocking Supervisor (every three
-turns) and Architecture (every turn) advice. Security, Fixer and Final reviewer
-stay off unless requested. Coordinators, reviewers and read-only review helpers
-keep background advisors off by default. Native task helpers reuse the parent's
-automatic memory state. The independent review owns acceptance.
+New Orca images include the checksum-pinned Multica 0.17.4 CLI. The existing
+Coolify server owns scheduling and remote workers. No local Multica runtime
+or daemon is registered. Only projects that will hand off need a credential.
+Use a dedicated Multica API token with the minimum required access. All
+workspaces in that VM can exercise the permissions of this token. Keep the
+daemon bootstrap token separate. Run this once on the Windows host, using
+the exact sandbox name from `sbx ls`. Never paste a token into chat or a command.
 
-A whole-task blocker stays on the existing issue with evidence, owner and resume
-condition. Split blocked/ready deliverables only when independent tracking is
-useful. A prerequisite outside the feature can remain an external blocking issue;
-parentage and dependency are separate relationships. Temporary tool/test failures
-are diagnosed before creating additional work.
+```powershell
+$vm = Read-Host 'Orca sandbox name'
+if ([string]::IsNullOrWhiteSpace($vm)) { throw 'A sandbox name is required' }
+$pat = Read-Host 'Multica API token' -AsSecureString
+try {
+    [System.Net.NetworkCredential]::new('', $pat).Password |
+        sbx secret set-custom --sandbox $vm --host multica.tecklab.dk --env MULTICA_TOKEN --placeholder 'mul_{rand}' --value-stdin
+} finally {
+    $pat.Dispose()
+}
+```
 
-Context loading is role- and stage-specific: the compact shared RULES.md routes
-to orca-feature-workflow; leads load planning, worker, review and publication
-guidance at their action gates. Assigned executors/reviewers consume the existing
-Dispatch rather than repeating coordinator planning. Full official Orca guides
-remain bundled; placement/recovery references, label catalogs and PR-stack
-mechanics load only when needed.
+In a new Orca terminal, verify the proxy with a read-only request before
+asking for a transfer. If the placeholder is absent after binding, reopen
+the VM when idle and repeat the check. Never set the real token in the guest.
 
-The existing OMP modelRoles mappings remain in place. The default/plan session coordinates planning and acceptance. It can delegate canonical issue/sub-issue/dependency writing to a verified Orca planner on the existing slow role, then check returned IDs and records before dispatch. Researchers remain read-only; one writer owns the plan at a time. Delivery roles can use native OMP task/wait helpers as needed, including planners, researchers, executors and reviewers. Unrestricted eval is executor-only; it does not provide a read-only delegation boundary. Canonical execution issues/sub-issues use tracked Orca executors with bounded goals; their native helpers support that owner. Native helpers use OMP's own lifecycle and return to their parent; the parent owns scope, evidence and final acceptance. The coordinator's native goal matches the authorized milestone/delivery scope, while each Orca worker owns its bounded goal. Apply the same planning/dependency-wave pattern within sub-issues, creating durable sub-sub-issues only when independently trackable work warrants them. Explicit independent reviews replace periodic WATCHDOG loops. See [goals and milestones](runtime/omp/skills/orca-feature-workflow/references/goals-and-milestones.md). The sandbox bundles `orca` and `orca-ide`, routed to Orca's managed guest runtime and user-data directory.
+```sh
+test -n "${MULTICA_TOKEN:-}" && multica --server-url https://multica.tecklab.dk workspace list --output json
+```
 
-After accepting a settled worker report, the coordinator releases that worker's owned terminal through Orca, preserving its child worktree and archived output. Immediate follow-up work can reuse the terminal; keeping it alive otherwise requires an explicit user request. Keeping worktrees or forbidding workspace deletion does not request terminal retention. This policy is in Teck's shared OMP rules and its own workflow skills; the official Orca skill snapshots remain unchanged. Existing sandboxes retain their installed workflow until updated. After current work finishes, close OMP sessions and use Teck sandbox ? Updates ? Update for the project, then reopen OMP. Session history and project files are preserved; the reconnect command alone does not update workflow rules.
+The [handoff skill](runtime/omp/skills/orca-multica-handoff/SKILL.md) resolves
+project and squad IDs, checks for existing work, records the remote SHA,
+OpenSpec and outstanding tests, and distinguishes queueing from execution.
+The CLI's `--stage` is for ordered sub-issues. The project workflow drives
+the parent's intake. A parked transfer needs a non-running status as well as
+`--no-start`. No issue is created during setup.
 
-Issue classification and agent status follow the repository's live types and
-label conventions, with [Teck.Monorepo guidance](runtime/omp/skills/github-execution-planning/references/issue-classification.md)
-for technology, security severity, intake, execution and human PR review. Closed
-issues stay outside the active queue; human cleanup does not mean successful
-completion and does not trigger historical relabeling or reopening.
+### Upgrading from 0.10.x
 
-The [complete Teck.Monorepo label catalog](runtime/omp/skills/github-execution-planning/references/teck-monorepo-labels.json)
-supplies names and descriptions when MCP cannot list all labels. Agents verify
-selected labels through live MCP lookups before adding them. To refresh the dated
-snapshot from the host, run `npm run bundle:labels`, then build and setup; the
-refresh reads GitHub through the host's existing gh login and changes no labels.
-Ordinary builds stay offline. New feature sandboxes receive the updated catalog.
-
-Refresh the packaged CLI/orchestration guides deliberately with `npm run bundle:skills`, then build and setup. Normal builds use the checked-in snapshots and do not need a running Orca instance. Live execution-host guides take precedence when available.
-
-The sandbox also includes the official `keycloak-auth-services` and
-`keycloak-administration` skills, including their topic references and upstream
-licence. These guide .NET authentication, Authorization Services, Organizations,
-the Admin SDK and Keycloak administration. Use the upstream library for supported
-integration features; application tenant isolation and cache freshness remain
-application responsibilities. `runtime/omp/keycloak-skills.json` records the
-pinned upstream commit and file hashes. Refresh deliberately with
-`npm run bundle:keycloak-skills`, then build the plugin. Normal builds use the
-offline snapshot. Existing sandboxes receive the skills through the sandbox
-Updates action; reopening an OMP session loads the updated skill set.
-
-The bundled official Orca CLI and orchestration guides are refreshed from 1.4.323. For direct OMP launches, use `orca agent launch --agent omp --surface terminal --model <role-model> --json` with the intended worktree selector. Supervised `orchestration worker-start` has no `--surface` flag; follow its receipt and use `worker-read --source auto`.
-
-OMP runs in sandbox-backed Orca terminals. Orca's managed SSH daemon supplies filesystem, Git, terminal and orchestration services. This plugin does not translate Paseo's OMP JSONL RPC into Orca's structured UI protocol.
-
-For live OMP helper tracking, use terminal mode. In the [1.4.317 sandbox tests](docs/validation-orca-317.md), the managed server launched OMP chat via ACP, but the desktop CLI refused a remote chat launch and the chat roster omitted running helpers.
-
-Orca workers and OMP native `task` subagents have different lifecycles. Orca-created workers can have their own parent-linked worktrees, sessions and GUI cards. OMP native subagents remain inside their parent's OMP session; they do not automatically create Orca cards or worktrees. Orca has hooks/transcript readers for some subagent activity, but this plugin does not promise separate live structured panes for those children. The bundled Orca skills explain when to create an Orca worker for visibility.
+The managed update disables the previous orchestration extension and refreshes
+instructions and launcher files. Close OMP sessions before the panel update
+and start a fresh conversation to avoid resuming old task instructions. The
+updater preserves user configuration and cannot add image packages or change
+VM network rules. Use the new image for CLI handoff. Preserve uncommitted
+work before replacing any VM. Superseded goal and role instructions in dated
+validation reports only describe the builds tested at that time.
 
 ## Validation
 
@@ -451,41 +371,6 @@ cluster with isolated worktree deployments and optional application operators. S
 [the profile plan](docs/plan-local-kubernetes-delivery.md) and
 [isolated validation](docs/validation-local-kubernetes-2026-10-25.md).
 
-## Coordinated OMP goals
-
-Existing OMP model roles are retained. The coordinator owns the authorized
-GitHub milestone/delivery goal, canonical issue plan and final acceptance. Orca
-Tasks/Dispatches provide visible workers with independent sessions/checkouts.
-Canonical execution issues/sub-issues retain tracked Orca executors with bounded
-goals. Native OMP task/wait helpers are available to the planner, researcher,
-executor, reviewer and coordinator. OMP owns those helpers' lifecycle; their
-parent owns scope, evidence and acceptance. Native helpers do not each need an
-Orca Dispatch or GitHub issue.
-
-Apply planning and dependency waves recursively inside sub-issues. Create
-sub-sub-issues for independently trackable deliverables, then start all ready
-branches within configured capacity. For 1 -> {2,3} -> 4, accept 1 before starting
-2 and 3 in parallel; start 4 when its actual prerequisites are accepted. Direct
-coordinator tool calls remain scoped; native delegation follows the parent brief
-and is not an OS isolation boundary. Independent deliverable/integration reviews
-replace periodic WATCHDOG loops and per-helper full reviews. See the
-[runtime workflow](runtime/omp/skills/orca-feature-workflow/references/goals-and-milestones.md).
-
-The unified plugin uses the Orca desktop-managed server over native
-SSH. Compatibility images retain Orca 1.4.323 and Node 24.22.3. All image paths
-pin OMP 19.8.14 and Bun 1.4.4. See the
-[release changes and validation](docs/validation-orca-317.md).
-
-## Planner-owned issue decomposition
-
-The orchestrator can assign a verified Orca planner on the existing slow model
-role to create/reuse execution children and real dependencies. One writer owns
-the canonical plan at a time; the orchestrator checks returned IDs and evidence
-before dispatch. Researchers/native planning helpers remain read-only. A missed
-blocker triggers reassessment of only the affected scope while unrelated work
-continues. See the [planner validation](docs/validation-planner-decomposition-2026-10-30.md)
-and the standalone [issue-flow diagram](issue-flow.html).
-
 ## YAML scalar hardening
 
 The vendored YAML 2.9.1 package includes reproducible linear-time scalar patches
@@ -495,10 +380,7 @@ offline; `npm run vendor:yaml` is explicit dependency maintenance. See the
 ## OMP goal/task whiteboard
 
 Agent Office has a pixel whiteboard to the left of the elevator, aligned with
-the TV. Click it, use **Whiteboard**, or press **B** to see the selected
-orchestrator's native goal, todo phases, progress, blockers and connected Orca
-assignments with GitHub issue links. Concurrent orchestrators have separate
-boards. Goal completion, todo completion and worker activity remain distinct.
+the TV. Click it, use **Whiteboard**, or press **B** to see available native goals and todo progress. Creating a goal is optional.
 
 This read-only view sends sanitized, bounded goal/task titles and blocker
 notes through the existing authenticated observer connection. It does not

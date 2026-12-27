@@ -30,6 +30,6 @@ capabilities:
         - command: install -d -m 700 ~/.config/rtk && install -m 600 /usr/local/lib/teck-orca/rtk-config.toml ~/.config/rtk/config.toml
           user: agent
           description: Preserve unmodified publication command output.
-        - command: command -v fusermount3 && ovnfs version && gitleaks version && actionlint -version && CHECKPOINT_DISABLE=1 terraform version
+        - command: multica version && command -v fusermount3 && ovnfs version && gitleaks version && actionlint -version && CHECKPOINT_DISABLE=1 terraform version
           user: agent
-          description: Verify isolation and repository check tools.
+          description: Verify the Multica client, isolation and repository check tools.

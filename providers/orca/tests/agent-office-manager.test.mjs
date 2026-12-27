@@ -27,14 +27,9 @@ test('only exactly owned running sandboxes get a tunnel; duplicate refreshes coa
   const m=createOfficeManager({root,run:async()=>JSON.stringify([{...project,status:'running'}]),
     service:async()=>{starts++;return{port:4747,url:'http://127.0.0.1:4747',home:join(root,'server'),secret:'a'.repeat(64)}},
     input:async(_program,args,stdin)=>{configured++;const data=JSON.parse(stdin);assert.equal(data.config.sourceId,project.id);assert.ok(!args.join(' ').includes(data.config.token));configuredPort=Number(new URL(data.config.url).port);assert.ok(configuredPort>=20000&&configuredPort<60000);assert.ok(Buffer.from(data.entry,'base64').toString().includes('./agent-office.mjs'));assert.ok(data.mcpAssets['office-usage.mjs']);assert.ok(data.mcpAssets['office-mcp-server.mjs']);assert.match(Buffer.from(data.officeSkill,'base64').toString(),/office_meeting/);assert.ok(Buffer.byteLength(stdin)<262144);
-      // A refreshed role guard must never depend on a helper absent from an older VM.
-      const pending=[['orca-orchestration.mjs',Buffer.from(data.roleGuard,'base64').toString()]],seen=new Set();
-      while(pending.length){const [path,source]=pending.pop();if(seen.has(path))continue;seen.add(path);
-        for(const match of source.matchAll(/(?:from\s*|import\s*)['"]\.\/(?:lib\/)?([^'"]+\.mjs)['"]/g)){
-          const name=match[1];assert.ok(data.mcpAssets[name],`${path} needs staged ${name}`);
-          pending.push([name,Buffer.from(data.mcpAssets[name],'base64').toString()]);
-        }
-      }
+      assert.equal(data.roleGuard, undefined);
+      assert.equal(data.mcpAssets['orca-policy.mjs'], undefined);
+      assert.doesNotMatch(configureOfficeGuest, /orca-orchestration/);
     },
     spawnTunnel:(_name,_port,guestPort)=>{assert.equal(guestPort,configuredPort);tunnelCount++;const child=new EventEmitter();child.stderr={resume(){}};child.kill=()=>{closed++};return child;},
     checkTunnel:async(_project,_record,guestPort)=>{assert.equal(guestPort,configuredPort)},open:async()=>{} });

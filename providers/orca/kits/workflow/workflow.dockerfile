@@ -2,6 +2,21 @@
 FROM docker.io/library/debian:bookworm-slim AS checks
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl unzip \
     && mkdir -p /out/usr/local/bin
+# Client only. Orca hands work to the existing server without registering a worker.
+ARG MULTICA_VERSION=0.17.4
+RUN set -eu; \
+    arch="$(dpkg --print-architecture)"; \
+    case "$arch" in \
+      amd64) sha=4183a3b9c33d87f5f4c94748f74ddcbbcd11a8dd7590d1d69102381b8f1bf443 ;; \
+      arm64) sha=85b5afcaba26e1006a4250a758f1a9e5f9787afb9a94937d9ea07cd3a62e26ef ;; \
+      *) echo 'Unsupported Multica CLI architecture' >&2; exit 1 ;; \
+    esac; \
+    curl -fsSL "https://github.com/multica-ai/multica/releases/download/v${MULTICA_VERSION}/multica-cli-${MULTICA_VERSION}-linux-${arch}.tar.gz" -o /tmp/multica.tar.gz; \
+    printf '%s  %s\n' "$sha" /tmp/multica.tar.gz | sha256sum -c -; \
+    tar -xzf /tmp/multica.tar.gz -C /out/usr/local/bin multica; \
+    chmod 0755 /out/usr/local/bin/multica; \
+    /out/usr/local/bin/multica version
+
 ARG GITLEAKS_VERSION=8.30.1
 RUN set -eu; \
     case "$(dpkg --print-architecture)" in \
