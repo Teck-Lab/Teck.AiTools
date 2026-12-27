@@ -5,6 +5,7 @@ import { basename, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inventory, prepareProject, readState, sandboxName, sshConnection, stateDirectory } from './provider.mjs';
 import { command, redact } from './system.mjs';
+import { withProgress } from './progress.mjs';
 import { findPersistentProjectHost } from './project-ssh-host.mjs';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -34,9 +35,12 @@ export function createLifecycle({ env = process.env, assetRoot = root, stateRoot
       expectedSandboxId = readState(project, stateRoot)?.sandboxId;
       if (!expectedSandboxId) throw Error('Registered project sandbox has no verified ownership record.');
     }
-    const state = await provision({ project, assetRoot, stateRoot, run, log,
-      sourceDevelopment: env.TECK_ORCA_SOURCE_KITS === '1',
-      recreateMissing: !expectedSandboxId, expectedSandboxId });
+    const state = await withProgress(log, async (stage, dockerOutput) => {
+      stage('Waiting for the project provisioning lock');
+      return provision({ project, assetRoot, stateRoot, run, log: stage, dockerOutput,
+        sourceDevelopment: env.TECK_ORCA_SOURCE_KITS === '1',
+        recreateMissing: !expectedSandboxId, expectedSandboxId });
+    });
     return { schemaVersion: 1, connection: sshConnection(state), userData: { version: 1,
       projectId: id, projectName: project.name, instanceId, sandboxName: name, sandboxId: state.sandboxId, cloneUrl, connectionMode: 'native-ssh' } };
   };
@@ -49,7 +53,6 @@ export async function main(mode) {
     payload = JSON.parse(input);
   }
   const result = await createLifecycle({ findHost: async id => (await inventory(command)).some(r => r.name === sandboxName(id))
-    ? findPersistentProjectHost(id) : null, run: (program, args, options = {}) => command(program, args,
-    { ...options, log: message => process.stderr.write(redact(message)) }) })(mode, payload);
+    ? findPersistentProjectHost(id) : null })(mode, payload);
   if (result) process.stdout.write(JSON.stringify(result) + '\n');
 }

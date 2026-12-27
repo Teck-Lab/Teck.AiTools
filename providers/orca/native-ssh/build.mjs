@@ -34,7 +34,7 @@ export function runtimeFiles(repositorySource = repository, { kitRelease, portab
       files[target + '/' + relative] = readFileSync(join(source, relative));
     }
   }
-  for (const name of ['provider.mjs', 'configuration.mjs', 'system.mjs', 'recipe.mjs','kubernetes.mjs','kubernetes-prerequisites.mjs','kit-release.mjs']) files[`src/${name}`] = readFileSync(join(root, 'src', name));
+  for (const name of ['provider.mjs', 'configuration.mjs', 'system.mjs', 'recipe.mjs', 'progress.mjs','kubernetes.mjs','kubernetes-prerequisites.mjs','kit-release.mjs']) files[`src/${name}`] = readFileSync(join(root, 'src', name));
   copyTree(join(repositorySource,'runtime/kubernetes'),'assets/kubernetes');
   copyTree(join(repositorySource, 'runtime/omp'), 'assets/omp');
   // Reused by existing-VM repair as well as image installation; portable

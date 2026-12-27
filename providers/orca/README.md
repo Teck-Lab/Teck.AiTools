@@ -26,6 +26,12 @@ workspace after an interrupted setup, select **Run on → <project> sandbox**.
 Existing workspaces keep their original lifecycle snapshots. Workspace cleanup
 leaves the shared VM running.
 
+**Building your VM** shows elapsed time and the current recipe step. During
+image creation it shows Docker's download or extraction figures when supplied.
+These can describe a single layer. If Docker is silent, the recipe prints a
+waiting message every 15 seconds. That message confirms the recipe is alive
+and does not estimate bytes or time remaining.
+
 ### Test a project sandbox
 
 1. In a new workspace on the project sandbox, open a terminal and run
@@ -48,6 +54,13 @@ on the host before clone and on refresh. The list selects VMs, **not** token
 permissions. Every workspace in a selected VM can use the account's GitHub
 access through Docker. Remove the entry and the VM's scoped secret to revoke
 access. GitHub App MCP publication remains separate.
+
+Before cloning an opted-in project, the recipe checks GitHub's HTTPS Git
+receive-pack advertisement without publishing anything. Docker can retain
+a [stale revocation](https://github.com/docker/sbx-releases/issues/872)
+when a VM name is reused. On HTTP 401 the recipe can remove and reapply
+only the binding it just created, once, after rechecking the VM identity.
+Existing credentials are left in place. Orca still runs its own push dry run.
 
 ### Run a local stack
 
