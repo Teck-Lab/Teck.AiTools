@@ -266,6 +266,15 @@ test('Multica kit routes LiteLLM through Docker-managed credentials and stages r
   const root = mkdtempSync(join(tmpdir(), 'teck-multica-mcp-kit-'));
   try {
     const manifest = stageKitSources({ destination: join(root, 'kits') });
+    const readStaged = path => readFileSync(join(root, 'kits', path), 'utf8');
+    const hosts = YAML.parse(readStaged('base/base.yaml')).capabilities.find(c => c.type.endsWith('/network-policy@1')).config.runtime.allow;
+    for (const host of ['api.stripe.com', 'docs.stripe.com', 'stripecli-ws-nw.stripe.com', 'checkout.stripe.com']) {
+      assert.ok(hosts.includes(host + ':443'), host);
+    }
+    assert.ok(readStaged('devtools/assets/export-devtools.mjs').includes("'stripe'"));
+    assert.ok(readStaged('devtools/assets/install-devtools.mjs').includes('stripe.sha256[arch]'));
+    assert.match(readStaged('multica/skills/stripe-best-practices/references/billing.md'), /[Bb]illing/);
+    assert.match(readStaged('multica/skills/stripe-docs/SKILL.md'), /stripe docs/);
     const mcphub = YAML.parseDocument(readFileSync(join(root, 'kits', 'mcphub', 'mcphub.yaml'), 'utf8'));
     const litellm = YAML.parseDocument(readFileSync(join(root, 'kits', 'litellm', 'litellm.yaml'), 'utf8'));
     assert.deepEqual(mcphub.errors, []);

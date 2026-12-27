@@ -8,9 +8,10 @@ import { validManagedPath } from '../runtime/sandbox-update-guest.mjs';
 const read = path => readFileSync(path, 'utf8');
 test('the managed profile keeps direct work, native workers and optional delivery separate', () => {
   const files = new Map(updatePayload().files.map(file => [file.path, Buffer.from(file.data, 'base64').toString()]));
-  for (const name of ['orca-cli','orchestration','orca-prototype','orca-deliver','orca-multica-handoff']) {
+  for (const name of ['orca-cli','orchestration','orca-prototype','orca-deliver','orca-multica-handoff','stripe-best-practices','stripe-docs']) {
     assert.ok(files.has('skills/' + name + '/SKILL.md'), name);
   }
+  for (const path of files.keys()) if (path.startsWith('skills/stripe-')) assert.ok(validManagedPath(path), path);
   for (const old of ['extensions/orca-orchestration.mjs', 'extensions/lib/orca-policy.mjs',
     'extensions/lib/github-plan-scope.mjs', 'extensions/lib/issue-worktree.mjs', 'orchestration.yml']) {
     assert.equal(files.has(old), false);
@@ -76,4 +77,13 @@ test('both image paths ship the client and network route without a daemon or tok
   }
   for (const file of ['kits/base/base.yaml', 'runtime/kits/workload/workload.yaml'])
     assert.match(read(file), /multica\.tecklab\.dk:443/);
+});
+
+test('both Orca provisioning routes include Stripe API, documentation and listener hosts', () => {
+  for (const file of ['kits/base/base.yaml', 'runtime/kits/workload/workload.yaml']) {
+    const kit = read(file);
+    for (const host of ['api.stripe.com', 'docs.stripe.com', 'stripecli-ws-nw.stripe.com', 'checkout.stripe.com']) {
+      assert.ok(kit.includes(host + ':443'), file + ': ' + host);
+    }
+  }
 });

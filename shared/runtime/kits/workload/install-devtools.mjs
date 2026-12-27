@@ -19,6 +19,15 @@ const download = (url, path, hash, algorithm = 'sha256') => {
 
 if (!process.argv.includes('--chrome')) {
 installKubernetesTools({ lock });
+const stripe = lock.native.stripe;
+const stripeArch = arch === 'x64' ? 'x86_64' : 'arm64';
+download(`https://github.com/stripe/stripe-cli/releases/download/v${stripe.version}/stripe_${stripe.version}_linux_${stripeArch}.tar.gz`, '/tmp/teck-stripe.tar.gz', stripe.sha256[arch]);
+run('tar', ['-xzf', '/tmp/teck-stripe.tar.gz', '-C', '/usr/local/bin', 'stripe']);
+rmSync('/tmp/teck-stripe.tar.gz');
+const stripeVersion = execFileSync('/usr/local/bin/stripe', ['version'], {
+  encoding: 'utf8', env: { ...process.env, STRIPE_NO_UPDATE_CHECK: '1', STRIPE_CLI_TELEMETRY_OPTOUT: '1' },
+});
+if (stripeVersion.trim() !== 'stripe version ' + stripe.version) throw Error('Unexpected Stripe CLI version');
 const helmCli = lock.native.helmCli;
 download(`https://get.helm.sh/helm-v${helmCli.version}-linux-${debArch}.tar.gz`, '/tmp/teck-helm.tar.gz', helmCli.sha256[arch]);
 run('tar', ['-xzf', '/tmp/teck-helm.tar.gz', '-C', '/usr/local/bin', '--strip-components=1', `linux-${debArch}/helm`]);
@@ -67,7 +76,7 @@ if (process.argv.includes('--pack')) {
     'usr/share/dotnet', 'opt/teck-aspire', 'opt/teck-devtools', 'opt/teck-debuggers', 'usr/local/lib/omnisharp',
     'home/agent/.local/opt/js-debug', 'usr/local/bin/netcoredbg',
     ...readdirSync('/opt/teck-devtools/bin').map(name => 'usr/local/bin/' + name),
-    ...['dotnet', 'aspire', 'omnisharp', 'marksman', 'terraform-ls', 'helm_ls', 'kind', 'kubectl', 'helm'].map(name => 'usr/local/bin/' + name)]);
+    ...['dotnet', 'aspire', 'omnisharp', 'marksman', 'terraform-ls', 'helm_ls', 'kind', 'kubectl', 'helm', 'stripe'].map(name => 'usr/local/bin/' + name)]);
 }
 
 }

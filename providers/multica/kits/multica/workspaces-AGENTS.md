@@ -63,3 +63,13 @@ Treat local Lefthook failures like CI failures. For Gitleaks, inspect redacted r
 - Before a large restore, build or coverage run, check `df -h . "$TMPDIR"`. Below 8 GiB available, reclaim your own disposable files first. Report insufficient space if the job will not fit.
 - Use `mktemp -d "$TMPDIR/teck.XXXXXXXX"` for scratch work. Keep deliverables and evidence outside that temporary directory. Reuse `NUGET_PACKAGES`, `TRIVY_CACHE_DIR` and `PLAYWRIGHT_BROWSERS_PATH` across checkouts. Avoid private copies and duplicate browser downloads.
 - After final verification, clean generated .NET outputs in disposable builds you alone own with `dotnet clean <project> -c <configuration>`. Preserve outputs needed for incremental checks, handoff or reproduction. Never recursively delete directories by name, prune shared caches or touch another run's files.
+
+## Stripe development
+
+Use the bundled stripe-best-practices and stripe-docs skills for Stripe tasks.
+Use the pinned CLI and public docs. Never run login, switch accounts, create a
+sandbox, print tokens or run live-mode commands. Leave simulated checkout as
+the default. Use only the development sandbox for explicit provider tests.
+On the remote worker add `--api-base "$TECK_STRIPE_API_BASE"` to API and
+listen commands when set. The leader delegates payment tests to the worker.
+Keep webhook signing secrets out of logs and handoffs.

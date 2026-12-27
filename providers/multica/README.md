@@ -282,3 +282,30 @@ References: [Docker Sandboxes kits](https://docs.docker.com/ai/sandboxes/kits/),
 ## Publication troubleshooting
 
 The Multica launcher at `/usr/local/bin/omp` uses its bundled Bun. A repository can keep its own Bun first on PATH for project commands.
+
+## Stripe
+
+The development kit includes the checksum-pinned Stripe CLI and the official
+[stripe-docs and stripe-best-practices skills](https://github.com/stripe/ai/tree/335fe82ee80360ef58431ed621446dcc5ecad105/skills)
+with their upstream references and MIT notices. To refresh, review both skill
+directories at the same commit, copy the license into each and rebuild both
+kits. The API, public docs, CLI listener and Checkout hosts are allowed on
+443. Bind the credential only to the API host.
+
+For each trusted local VM, run this on the host. Enter a restricted Stripe
+**development sandbox** key at the hidden prompt. Do not use the CI key.
+
+```powershell
+$vm = Read-Host 'Sandbox name from sbx ls'
+if ([string]::IsNullOrWhiteSpace($vm)) { throw 'A sandbox name is required' }
+sbx secret set-custom --sandbox $vm --host api.stripe.com --header Authorization --env STRIPE_API_KEY --placeholder 'rk_test_{rand}'
+```
+
+If the VM is already running, start it again when idle so the placeholder
+is available to new sessions. Run `stripe docs /payments` and
+`stripe get /v1/account` in the guest. The latter requires sandbox account
+read permission. Never share raw account output. No login, Stripe MCP,
+automatic update or third-party provisioning is required. Existing VMs
+need the new kit for the CLI and network policy. Coolify supplies a
+worker-only API proxy separately. See Teck.Cloud's local development guide
+for opt-in checkout and webhook testing.

@@ -8,7 +8,7 @@ export function workflowFiles(ompRoot, launchRoot) {
     'RULES.md', 'WATCHDOG.yml', 'agents/technical-planner.md',
     'agents/implementation-worker.md', 'agents/implementer.md', 'agents/senior-implementer.md', 'agents/correctness-reviewer.md', 'agents/security-auditor.md',
     'skills/orca-feature-workflow', 'skills/orca-workers', 'skills/orca-prototype', 'skills/orca-deliver', 'skills/orca-multica-handoff', 'skills/github-execution-planning', 'skills/github-publication',
-    'skills/orca-cli', 'skills/orchestration', 'skills/orca-per-workspace-env', 'orca-guides.json',
+    'skills/stripe-best-practices', 'skills/stripe-docs', 'skills/orca-cli', 'skills/orchestration', 'skills/orca-per-workspace-env', 'orca-guides.json',
     'skills/dotnet-unit-testing', 'skills/dotnet-integration-testing', 'skills/dotnet-test-execution', 'skills/dotnet-test-quality',
     'skills/browser-end-to-end-testing', 'skills/nx-run-tasks', 'skills/nx-workspace', 'skills/aspire', 'skills/aspire-init', 'skills/aspireify',
     'skills/aspire-orchestration', 'skills/aspire-monitoring', 'skills/aspire-deployment',
