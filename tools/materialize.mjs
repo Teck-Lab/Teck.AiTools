@@ -24,8 +24,14 @@ function walk(root, prefix = '') {
 const shared = path.join(repo, 'shared');
 const overlay = path.join(repo, 'providers', provider);
 if (!existsSync(shared) || !existsSync(overlay)) throw new Error('Run npm run import first');
-const commonFiles = walk(shared).filter(file => provider !== 'orca' ||
-  !/^(?:kits\/omniroute\/|runtime\/omp\/(?:compression-combos\.json|models\.yml)$)/.test(file.split(path.sep).join('/')));
+const commonFiles = walk(shared).filter(file => {
+  if (provider !== 'orca') return true;
+  const relative = file.split(path.sep).join('/');
+  if (relative.startsWith('kits/office/') || relative.startsWith('kits/omniroute/')) return false;
+  if (relative.startsWith('runtime/omp/skills/agent-office/')) return false;
+  if (/^runtime\/omp\/extensions\/(?:agent-office\.|lib\/(?:office-|agent-office\.LICENSE))/.test(relative)) return false;
+  return !/^runtime\/omp\/(?:compression-combos\.json|orchestration\.yml|models\.yml|agents\/(?:implementation-worker|technical-planner)\.md)$/.test(relative);
+});
 const overlayFiles = walk(overlay);
 const commonSet = new Set(commonFiles.map((file) => file.toLowerCase()));
 for (const file of overlayFiles) {
@@ -52,10 +58,15 @@ if (provider === 'orca') {
   }
   const read = file => readFileSync(path.join(target, file), 'utf8').replaceAll('\r\n', '\n');
   const update = (file, render) => writeFileSync(path.join(target, file), render(read(file)));
-  update('runtime/omp/config.yml', renderOmpConfig);
+  update('runtime/omp/config.yml', text => renderOmpConfig(text).replace('  eager: preferred', '  eager: default'));
+  update('runtime/omp/mcp.json', text => {
+    const config = JSON.parse(text);
+    delete config.mcpServers.agentoffice;
+    config.mcpServers['github-projects'].enabled = false;
+    return JSON.stringify(config, null, 2) + '\n';
+  });
   update('runtime/kits/workload/context.md', text => text.replace('## Browser automation',
     '## Interactive previews\n\nUse the Orca browser for interactive checks in the assigned worktree. Read skill://orca-cli/references/browser.md.\n\n## Separate headless browser checks'));
-  update('runtime/omp/agents/implementation-worker.md', text => text.replace('thinking-level: inherit', 'thinking-level: max'));
   update('runtime/omp/agents/security-auditor.md', text => text.replaceAll('OmniRoute', 'LiteLLM'));
 
   // The local source recipe installs one workload instead of the published
@@ -68,6 +79,8 @@ if (provider === 'orca') {
     .replace('FROM scratch\nCOPY --from=full-build / /', stages.slice(stages.indexOf('FROM ')) +
       'FROM scratch\nCOPY --from=full-build / /\n' + copies.split('COPY --chown=')[0])
     .replace('ca-certificates curl libnss3-tools', 'ca-certificates curl fuse3 libnss3-tools'));
-  update('runtime/kits/workload/workload.yaml', text => text.replace('      startup:\n', install + '      startup:\n'));
+  update('runtime/kits/workload/workload.yaml', text => text
+    .replace('          - api.nuget.org:443', '          - multica.tecklab.dk:443\n          - api.nuget.org:443')
+    .replace('      startup:\n', install + '      startup:\n'));
 }
 console.log(`Built ${provider}: ${commonFiles.length} shared + ${overlayFiles.length} provider files in ${target}`);

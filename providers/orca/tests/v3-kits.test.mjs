@@ -46,14 +46,14 @@ test('Orca ships the LiteLLM profile and isolated helpers without Multica daemon
   assert.equal(config.modelRoles.task, 'litellm/deepseek-v4.1-flash:max');
   assert.equal(config.modelRoles.judge, 'litellm/jev-1.14');
   assert.equal(config.task.isolation.enabled, true);
-  assert.equal(config.task.eager, 'preferred');
+  assert.equal(config.task.eager, 'default');
   assert.ok(config.bash.patterns.every(rule => rule.approval === 'deny'));
   assert.match(omp('agents/implementation-worker.md'), /thinking-level: max/);
   assert.match(omp('agents/implementer.md'), /litellm\/gpt-6\.2-sol/);
   assert.match(omp('agents/senior-implementer.md'), /litellm\/gpt-6\.3-astra/);
   assert.match(read('litellm/litellm.yaml'), /proxyManaged: true/);
   assert.ok(!existsSync(join(dest, 'workflow/assets/omp/extensions/managed-publication.js')));
-  for (const tool of ['rtk', 'ovnfs', 'openspec', 'gitleaks', 'actionlint', 'terraform']) {
+  for (const tool of ['multica', 'rtk', 'ovnfs', 'openspec', 'gitleaks', 'actionlint', 'terraform']) {
     assert.ok(read('workflow/workflow.dockerfile').includes('/' + tool));
     assert.ok(readFileSync(join(source, 'runtime/kits/workload/workload.dockerfile'), 'utf8').includes('/' + tool));
   }
@@ -80,19 +80,17 @@ test('set components form one workload with unique features and satisfied depend
   }
 }));
 
-test('workflow and Office have disjoint ownership and a complete relative-import closure', () => temporary(dir => {
+test('workflow has a complete relative-import closure without Agent Office', () => temporary(dir => {
   stageKitSources({ destination: join(dir, 'contexts') });
   const ownership = new Map();
-  for (const name of ['workflow', 'office']) {
-    const root = join(dir, 'contexts', name, 'assets/omp');
-    for (const file of allFiles(root)) {
-      const relative = file.slice(root.length + 1).replaceAll('\\', '/');
-      assert.equal(ownership.has(relative), false, `Duplicate OMP file ${relative}`);
-      ownership.set(relative, file);
-    }
+  assert.ok(!kitNames.includes('office'));
+  const root = join(dir, 'contexts', 'workflow', 'assets/omp');
+  for (const file of allFiles(root)) {
+    const relative = file.slice(root.length + 1).replaceAll('\\', '/');
+    ownership.set(relative, file);
   }
-  for (const name of ['extensions/lib/issue-worktree.mjs', 'extensions/lib/orca-policy.mjs', 'extensions/lib/office-tools.mjs']) assert.ok(ownership.get(name)?.includes('workflow'));
-  assert.ok(ownership.get('skills/agent-office/SKILL.md')?.includes('office'));
+  assert.ok(ownership.has('skills/orca-multica-handoff/SKILL.md'));
+  for (const file of ownership.keys()) assert.doesNotMatch(file, /office/i);
   for (const [relative, file] of ownership) {
     if (!/\.(mjs|ts)$/.test(file)) continue;
     const text = readFileSync(file, 'utf8');
@@ -102,12 +100,14 @@ test('workflow and Office have disjoint ownership and a complete relative-import
     }
   }
   const config = JSON.parse(readFileSync(join(dir, 'contexts/workflow/assets/omp/mcp.json')));
-  assert.equal(config.mcpServers.agentoffice, undefined, 'Optional Office initializes its own binding');
+  assert.equal(config.mcpServers.agentoffice, undefined);
+  assert.equal(config.mcpServers['github-projects'].enabled, false);
+  assert.equal(ownership.has('extensions/orca-orchestration.mjs'), false);
   assert.ok(config.mcpServers.github && config.mcpServers.firecrawl);
 }));
 
 test('tool images export selected artifacts instead of OS trees or retired archives', () => {
-  for (const name of ['omp', 'devtools', 'browser', 'kubernetes', 'workflow', 'office']) {
+  for (const name of ['omp', 'devtools', 'browser', 'kubernetes', 'workflow']) {
     const text = readFileSync(join(source, 'kits', name, `${name}.dockerfile`), 'utf8');
     assert.match(text, /FROM scratch/);
     assert.doesNotMatch(text, /COPY --from=\S+ \/ \/|base-runtime\.tar|runtime\.tar\.gz|sandbox-templates/);

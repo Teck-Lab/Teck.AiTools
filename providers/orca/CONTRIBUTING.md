@@ -5,6 +5,8 @@ The bundled .NET testing skills live under `runtime/omp/skills/dotnet-*-testing`
 and follow each target repository's existing frameworks, fixtures, and runner.
 Build refreshes their hashes and includes them in the runtime release.
 
+Run `npm run smoke:handoff -- <path-to-multica>` with the pinned CLI to exercise the exact skill command against a loopback test server. It uses a synthetic token and creates no live issues.
+
 For explicit live testing, run `npm run smoke:dotnet-tests -- --sandbox <running-sandbox>`.
 This copies a pinned .NET 10/xUnit v3/NSubstitute/Testcontainers probe into a unique
 sandbox temporary directory. It checks PostgreSQL connectivity and rollback,
@@ -16,7 +18,7 @@ and is separate from the portable Node CI suite.
 
 `npm run smoke:workflow-policy -- --sandbox <running-sandbox>` is an explicit
 model evaluation of issue selection and review routing. It sends the current
-workflow guidance and nine synthetic scenarios to the configured LiteLLM
+workflow guidance and twelve synthetic scenarios to the configured LiteLLM
 orchestrator model. Run it only with authorization for that transfer. It uses
 an isolated temporary OMP profile with tools, extensions, rules, skills, memory,
 and session persistence disabled; it creates no issues or Orca workers. Results

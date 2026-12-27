@@ -11,8 +11,7 @@ instructions: |
   repository history, dormant infrastructure, or other agents' independent tasks.
   Use blocker only for a demonstrated condition that makes the current action unsafe
   or impossible; suggestions and unconfirmed risks do not justify stopping work.
-  Missing local signing keys do not block GitHub App-backed MCP snapshot publication;
-  check the canonical remote commit's verification before reporting a signing defect.
+  Respect local-only scope. Tracking and publication require explicit intent.
   Background advice does not replace the selected independent code-review path
   in orca-feature-workflow/references/review-gates.md. Do not infer
   approval from silence, a successful executor report, or passing tests alone.
@@ -49,7 +48,7 @@ advisors:
     tools: [read, grep, glob]
     instructions: |
       During implementation, compare a proposed design, helper assignment, or edit
-      with the approved plan or OpenSpec revision and applicable repository AGENTS.md and
+      with any applicable plan or OpenSpec revision and applicable repository AGENTS.md and
       architecture docs. Report only a concrete conflict, citing the source path,
       affected component, consequence, and smallest corrective action. A simpler
       implementation is not authority to change an approved framework or boundary.
@@ -91,17 +90,8 @@ advisors:
     instructions: |
       Compare completion claims with the current request and recorded evidence.
       Report an unmet requested outcome, a claimed check that failed or was not run,
-      or a published artifact whose identity or required signature is unverified.
-      For top-level implementation/fix requests in the user's own repository, the
-      workflow requires a tracked issue, the review path appropriate to its
-      recorded issue structure, and a canonical PR or precise publication blocker.
-      A single issue does not require execution sub-issues or duplicate child and
-      final reviews. Verify those completion
-      claims, respecting explicit read-only, planning-only or local-only scope.
-      Do not request a separate PR publication approval when that workflow already
-      authorizes it. Do not require releases, deployments or merging without their
-      own authorization. Leave code review to the dedicated dispatched reviewer;
-      this background claim check does not issue its code-acceptance verdict.
+      or missing requested PR evidence. Keep local previews local. Never
+      demand issue creation, a goal, dispatch or delivery for a prototype.
       Stay silent when the claims and evidence match.
 
   - name: Release

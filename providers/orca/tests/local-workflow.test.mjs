@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { updatePayload } from '../runtime/sandbox-update.mjs';
+import { upgradeMcp } from '../runtime/workflow-assets.mjs';
+import { validManagedPath } from '../runtime/sandbox-update-guest.mjs';
+
+const read = path => readFileSync(path, 'utf8');
+test('the managed profile keeps direct work, native workers and optional delivery separate', () => {
+  const files = new Map(updatePayload().files.map(file => [file.path, Buffer.from(file.data, 'base64').toString()]));
+  for (const name of ['orca-cli','orchestration','orca-prototype','orca-deliver','orca-multica-handoff']) {
+    assert.ok(files.has('skills/' + name + '/SKILL.md'), name);
+  }
+  for (const old of ['extensions/orca-orchestration.mjs', 'extensions/lib/orca-policy.mjs',
+    'extensions/lib/github-plan-scope.mjs', 'extensions/lib/issue-worktree.mjs', 'orchestration.yml']) {
+    assert.equal(files.has(old), false);
+    assert.equal(validManagedPath(old), false);
+    assert.equal(existsSync('runtime/omp/' + old), false);
+  }
+  const launcher = files.get('runtime/omp-launch.mjs');
+  assert.match(launcher, /omp-session-extension\.ts/);
+  assert.doesNotMatch(launcher, /orchestrationLaunchArgs|orca-orchestration|orchestration\.yml/);
+  assert.match(files.get('skills/orca-prototype/SKILL.md'), /Use Bash and editing tools directly/);
+  assert.match(files.get('skills/github-execution-planning/SKILL.md'), /Omit all parent fields/);
+  assert.match(files.get('skills/orca-workers/SKILL.md'), /--agent omp/);
+  for (const [path, text] of files) {
+    if (path.endsWith('.md')) assert.doesNotMatch(text, /orca_dispatch|browser_preview|TECK_ORCA_GOAL_TOKEN_BUDGET/, path);
+  }
+});
+
+test('the supplementary MCP is opt-in without replacing private settings or explicit choices', () => {
+  const url = 'https://mcp.tecklab.dk/mcp/github-projects';
+  const github = { type: 'http', url: 'https://mcp.tecklab.dk/mcp/github' };
+  const servers = { github, 'github-projects': { url }, custom: { command: 'internal' } };
+  const config = upgradeMcp({ mcpServers: servers });
+  assert.equal(servers['github-projects'].enabled, false);
+  assert.equal(servers.github, github);
+  assert.equal(servers.custom.command, 'internal');
+  assert.equal(JSON.stringify(upgradeMcp(structuredClone(config))), JSON.stringify(config));
+  for (const server of [{ url, enabled: true }, { url: 'https://example.test/other' }]) {
+    const existing = structuredClone(server);
+    upgradeMcp({ mcpServers: { 'github-projects': server } });
+    assert.deepEqual(server, existing);
+  }
+});
+
+test('remove only the bundled Office binding on upgrade', () => {
+  const bundled = { type: 'stdio', command: 'node', args: ['/home/agent/.omp/agent/extensions/lib/office-mcp.mjs'] };
+  const custom = { type: 'http', url: 'https://example.test/office' };
+  assert.equal(upgradeMcp({mcpServers:{agentoffice:bundled}}).mcpServers.agentoffice, undefined);
+  assert.equal(upgradeMcp({mcpServers:{agentoffice:custom}}).mcpServers.agentoffice, custom);
+});
+
+test('both image paths ship the client and network route without a daemon or token', () => {
+  for (const base of ['kits/workflow/workflow', 'runtime/kits/workload/workload']) {
+    const dockerfile = read(base + '.dockerfile');
+    assert.match(dockerfile, /ARG MULTICA_VERSION=0\.17\.4/);
+    assert.match(dockerfile, /multica\.tar\.gz \| sha256sum -c/);
+    assert.match(dockerfile, /\/out\/usr\/local\/bin\/multica version/);
+    assert.match(dockerfile, /COPY --from=checks \/out\//);
+    const yaml = read(base + '.yaml');
+    assert.match(yaml, /multica version/);
+    assert.doesNotMatch(yaml + dockerfile, /multica (?:daemon|setup|login)|MULTICA_(?:TOKEN|BOOTSTRAP_PAT)/);
+  }
+  for (const file of ['kits/base/base.yaml', 'runtime/kits/workload/workload.yaml'])
+    assert.match(read(file), /multica\.tecklab\.dk:443/);
+});

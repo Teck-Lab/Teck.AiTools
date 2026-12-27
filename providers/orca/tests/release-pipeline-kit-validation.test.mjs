@@ -18,7 +18,7 @@ test('PR composition pins every actual local digest and cannot redirect publicat
   for(const architecture of ['amd64','arm64']) {
     const {p,receipts,inventories}=fixture(architecture);
     const {descriptor,audit}=validationSet(p,receipts,inventories);
-    const yaml=YAML.parse(descriptor);assert.equal(yaml.kind,'set');assert.equal(yaml.kits.length,9);assert.equal(audit.inventories,9);
+    const yaml=YAML.parse(descriptor);assert.equal(yaml.kind,'set');assert.equal(yaml.kits.length,components.length);assert.equal(audit.inventories,components.length);
     assert.ok(yaml.kits.every(row=>row.ref.startsWith('localhost:5000/')&&row.digest.startsWith('sha256:')));
     assert.throws(()=>validationSet({...p,registry:'ghcr.io/teck-lab'},receipts,inventories),/loopback/);
     assert.throws(()=>validationSet(p,[...receipts.slice(1),receipts[1]],inventories),/digest|receipt/);
@@ -48,7 +48,7 @@ test('validation CLI stages canonical sources then composes real receipts withou
   }
   assert.equal(main(['compose','--root',root]).passed,true);
   assert.equal(fs.existsSync(join(root,'kit-release.json')),false);
-  assert.equal(YAML.parse(fs.readFileSync(join(root,'set/validation.yaml'),'utf8')).kits.length,9);
+  assert.equal(YAML.parse(fs.readFileSync(join(root,'set/validation.yaml'),'utf8')).kits.length,components.length);
   assert.equal(fs.existsSync(join(root,'smoke/tools.mjs')),true);
   assert.throws(()=>main(['prepare','--root',root,'--architecture','arm64','--commit','a'.repeat(40),'--run','123-1']),/empty/);
 });

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 const digestPattern = /^sha256:[a-f0-9]{64}$/;
 const versionPattern = /^[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?$/;
-const components = ['base', 'omp', 'devtools', 'browser', 'kubernetes', 'workflow', 'office', 'litellm', 'mcphub'];
+const components = ['base', 'omp', 'devtools', 'browser', 'kubernetes', 'workflow', 'litellm', 'mcphub'];
 const commitPattern = /^[a-f0-9]{40}$/;
 export const aiToolsIdentity = 'https://github.com/Teck-Lab/Teck.AiTools/.github/workflows/publish-kits.yml@refs/heads/main';
 export const issuer = 'https://token.actions.githubusercontent.com';

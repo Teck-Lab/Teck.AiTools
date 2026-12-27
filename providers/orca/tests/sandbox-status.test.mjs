@@ -24,9 +24,19 @@ test('ownership and provider identity fence every probe; stopped/missing/replace
     const calls = [];
     const result = await readSandboxStatus({ root: f.root, run: async (_p, args) => { calls.push(args); return JSON.stringify(rows); } });
     assert.equal(calls.length, 1);
-    assert.equal(result.projects[0].runtime, null);
+    if (!rows.length) {
+      assert.deepEqual(result.projects, []);
+      assert.equal(ownedProjects(f.root).length, 1);
+    } else {
+      assert.equal(result.projects[0].runtime, null);
+      assert.equal(result.projects[0].state, rows[0].id === f.row.id ? 'stopped' : 'ownership-mismatch');
+    }
     assert.ok(!JSON.stringify(result).includes('cloneUrl'));
   }
+  let reads = 0;
+  const vanished = await readSandboxStatus({ root: f.root, run: async () => JSON.stringify(++reads === 1 ? [f.row] : []) });
+  assert.equal(reads, 2);
+  assert.deepEqual(vanished.projects, []);
   let calls = 0;
   const changed = await readSandboxStatus({ root: f.root, run: async () => JSON.stringify([{ ...f.row, status: ++calls === 1 ? 'running' : 'stopped' }]) });
   assert.equal(calls, 2);

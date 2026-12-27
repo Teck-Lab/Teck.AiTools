@@ -1,11 +1,10 @@
 import { connectionIndicator, readSandboxStatus, statusCommand, statusSettings } from './sandbox-status.mjs';
 import { readSandboxActivity } from './sandbox-activity.mjs';
 import { managedTarget, updateSandbox } from './sandbox-update.mjs';
-import { createOfficeManager } from './agent-office-manager.mjs';
 import { createProjectHostManager } from './project-ssh-host.mjs';
 
 export function activateStatus(orca, { collect = readSandboxStatus, collectActivity = readSandboxActivity, update = updateSandbox, targetDigest = managedTarget, run = statusCommand,
-  interval = setInterval, clear = clearInterval, now = Date.now, office = createOfficeManager({ log: message => orca.log(message) }),
+  interval = setInterval, clear = clearInterval, now = Date.now,
   hosts = createProjectHostManager({ log: message => orca.log(message) }) } = {}) {
   let snapshot = { checkedAt: null, projects: [], error: null }, settings = { ...statusSettings }, pending, timer, disposed = false;
   let activity = [], activityError = null, launch = null;
@@ -22,7 +21,6 @@ export function activateStatus(orca, { collect = readSandboxStatus, collectActiv
       catch { snapshot = { checkedAt: now(), projects: [], error: 'Sandbox ownership could not be verified. Inspect the retained records.' }; }
       if (disposed) return snapshot;
       void hosts.sync(snapshot.projects);
-      void office.sync(snapshot.projects, { autoOpen: settings.autoOpenOffice !== false });
       try { ({ activity, activityError } = await collectActivity({ projects: snapshot.projects, run })); }
       catch { activity = []; activityError = 'Agent activity could not be read from the project sandboxes.'; }
       if (disposed) return snapshot;
@@ -39,17 +37,11 @@ export function activateStatus(orca, { collect = readSandboxStatus, collectActiv
     settings = { refreshSeconds: Number.isInteger(values.refreshSeconds) && values.refreshSeconds >= 15 && values.refreshSeconds <= 300 ? values.refreshSeconds : 30,
       runtimeDetails: typeof values.runtimeDetails === 'boolean' ? values.runtimeDetails : true,
       showStatusBar: typeof values.showStatusBar === 'boolean' ? values.showStatusBar : true };
-    settings.autoOpenOffice = values.autoOpenOffice !== false;
     if (timer) clear(timer);
     timer = interval(notify, settings.refreshSeconds * 1000); timer.unref?.();
     notify();
   }
   subscriptions.push(orca.panels.handle('sandbox.status', async () => ({ ...await refresh(), managedTarget: workflowTarget, settings, activity, activityError, launch, updates: { ...updates } })));
-  subscriptions.push(orca.panels.handle('sandbox.office', async input => {
-    const project = snapshot.projects.find(p => p.projectId === input?.projectId && p.id === input?.sandboxId);
-    if (!project) throw Error('Choose an owned project sandbox.');
-    return office.open(snapshot.projects, project.id);
-  }));
   subscriptions.push(orca.panels.handle('sandbox.update', async input => {
     if (!input || typeof input.projectId !== 'string' || typeof input.sandboxId !== 'string') throw Error('Choose a project sandbox to update.');
     const key = input.sandboxId;
@@ -82,5 +74,5 @@ export function activateStatus(orca, { collect = readSandboxStatus, collectActiv
   }));
   subscriptions.push(orca.settings.onDidChange(() => { void loadSettings().catch(() => orca.log('Sandbox settings unavailable')); }));
   void loadSettings().catch(() => orca.log('Sandbox settings unavailable'));
-  return { refresh, dispose() { disposed = true; office.dispose(); if (timer) clear(timer); for (const item of subscriptions) item?.dispose?.(); } };
+  return { refresh, dispose() { disposed = true; if (timer) clear(timer); for (const item of subscriptions) item?.dispose?.(); } };
 }

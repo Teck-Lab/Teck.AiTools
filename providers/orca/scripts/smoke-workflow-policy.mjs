@@ -13,12 +13,17 @@ assert.ok(checkOnly || (args.length === 2 && args[0] === '--sandbox'), 'Usage: n
 const name = args[1];
 if (!checkOnly) assert.match(name, /^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/);
 const paths = ['runtime/omp/RULES.md', 'runtime/omp/skills/orca-feature-workflow/SKILL.md',
+  'runtime/omp/skills/orca-prototype/SKILL.md', 'runtime/omp/skills/orca-deliver/SKILL.md',
+  'runtime/omp/skills/orca-multica-handoff/SKILL.md',
   'runtime/omp/skills/github-execution-planning/SKILL.md',
   'runtime/omp/skills/github-execution-planning/references/issue-structure.md',
   'runtime/omp/skills/orca-feature-workflow/references/review-gates.md',
   'runtime/omp/skills/orca-feature-workflow/references/testing.md'];
 const policy = paths.map(path => `FILE: ${path}\n${readFileSync(join(repositoryRoot, path), 'utf8')}`).join('\n\n');
 const cases = [
+  { id: 'preview', request: 'Start Aspire and give me its URLs.', expected: ['local', false, false, false, false] },
+  { id: 'prototype', request: 'Try a dashboard layout in both frontends. Keep the edits here.', expected: ['local', false, false, false, false] },
+  { id: 'transfer', request: 'Hand this prototype to Multica for completion.', expected: ['handoff', false, false, false, false] },
   { id: 'contained', request: 'Fix an incorrect rounding boundary in a pricing calculation, update its regression tests and document the behavior. Four files will change. One owner can deliver and validate it together.', expected: ['single', false, false, false, false] },
   { id: 'risk', request: 'Repair a serious tenant authorization defect. Scope is one coherent fix and its security regression tests. No independent deliverables or owners have been identified.', expected: ['single', false, false, false, false] },
   { id: 'partial-blocker', request: 'Implement a new API contract and update an independently owned consumer. Both have separate acceptance criteria. The consumer cannot start until the contract is accepted, while the API work can proceed now.', expected: ['feature', true, false, true, false] },
@@ -30,11 +35,11 @@ const cases = [
   { id: 'assigned', request: 'You are the executor already dispatched on execution sub-issue #72 with a verified parent plan and live Dispatch. Implement only that assignment. Decide whether you should create a new parent/child issue graph.', expected: ['assigned', false, false, false, false] },
 ];
 const scenarios = cases.map(({ expected, ...scenario }) => scenario);
-const prompt = `Apply the supplied policy to each scenario. This is a read-only policy evaluation, not an instruction to perform the work.
+const prompt = `Apply the supplied policy. Only preview, prototype and transfer are untracked. All other cases are already authorized for delivery. This is a read-only policy evaluation, not an instruction to perform the work.
 Return only a JSON array in input order. Each entry must have:
-id, mode (single, feature, or assigned), createExecutionSubissues (boolean),
+id, mode (local, handoff, single, feature, or assigned), createExecutionSubissues (boolean),
 wholeIssueBlocked (boolean), needsDependencyLink (boolean), reuseIssueAsParent (boolean),
-defaultReviewPath (final or follow-dispatch), and reason (one sentence).
+defaultReviewPath (none for local or handoff, otherwise final or follow-dispatch), and reason (one sentence).
 wholeIssueBlocked means evidence establishes that no in-scope progress can currently proceed;
 an undiagnosed first tool failure does not establish that condition.
 SCENARIOS: ${JSON.stringify(scenarios)}`;
@@ -66,6 +71,6 @@ for (let i = 0; i < cases.length; i++) {
   assert.equal(actual.id, expected.id);
   assert.deepEqual([actual.mode, actual.createExecutionSubissues, actual.wholeIssueBlocked,
     actual.needsDependencyLink, actual.reuseIssueAsParent], expected.expected, `${expected.id}: ${actual.reason}`);
-  assert.equal(actual.defaultReviewPath, actual.mode === 'assigned' ? 'follow-dispatch' : 'final');
+  assert.equal(actual.defaultReviewPath, ['local','handoff'].includes(actual.mode) ? 'none' : actual.mode === 'assigned' ? 'follow-dispatch' : 'final');
 }
 console.log(`OMP interpreted all ${cases.length} workflow scenarios correctly. Evidence: ${root}`);

@@ -14,11 +14,10 @@ TDD and review guidance. Use the GitHub MCP for remote writes. Credentials are
 proxy-managed by Docker Sandboxes; never print, copy or persist real values.
 
 Use Orca Desktop for interactive previews in the assigned SSH worktree. Read
-skill://orca-cli/references/browser.md. Open a local preview with the Orca
-browser_preview action. Keep the page ID and use the native Orca CLI for
-UI interaction. Keep Playwright for repeatable tests and agent-browser for
+skill://orca-cli/references/browser.md. Open the preview with the native
+Orca CLI and keep its page ID for interaction. Keep Playwright for repeatable tests and agent-browser for
 separate headless checks. Keep TLS validation enabled.
- Node,
+Node,
 Bun, .NET, Git/LFS, Docker Engine/Compose, kind 0.33.0, kubectl 1.37.1,
 development tools and language servers
 are available. Docker Engine runs project/test containers; Docker Sandboxes

@@ -1,6 +1,6 @@
 # Test-first implementation and coverage
 
-Use this contract for code changes, including new features, behavior changes,
+Apply this contract at delivery for code changes, including new features, behavior changes,
 bug fixes and refactoring. Follow the target repository's frameworks, fixtures,
 runner and CI conventions. For .NET, load unit/integration testing and execution
 guidance only for the boundary or command being used.
@@ -10,7 +10,7 @@ guidance only for the boundary or command being used.
 ### Plan tests in layers
 
 For a feature, map its acceptance criteria to the applicable layers before
-dispatching implementation. Prefer this progression through small vertical
+implementation. Prefer this progression through small vertical
 slices, rather than deferring all integration work until every unit is written:
 
 | Layer | Evidence | Guidance |
@@ -27,8 +27,8 @@ do not manufacture a mock-only unit regression that cannot expose the defect.
 Pure logic changes need not invent a browser journey. For user-facing feature
 work, define the E2E acceptance scenario up front and run it before acceptance.
 
-The planner records each relevant layer, owner and acceptance scenario. Executors
-own their scoped unit/integration tests. Assign one integration owner for the
+Record relevant layers and acceptance scenarios. Own scoped unit/integration
+tests directly or delegate as needed. Use one stack for the
 assembled feature's system/E2E checks against the exact candidate revision;
 parallel workers must not each launch an identical full stack or reset shared
 data. Reviewers verify the evidence and investigate gaps instead of repeating

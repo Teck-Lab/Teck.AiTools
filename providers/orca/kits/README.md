@@ -12,7 +12,6 @@ OMP sessions reuse that sandbox through its saved SSH target.
 | `browser` | Chromium, Chrome and agent-browser |
 | `kubernetes` | KIND, kubectl and shared KIND/K3s device prerequisites |
 | `workflow` | OMP models, roles, skills, worktree policy and launch helpers |
-| `office` | Agent Office observer and optional MCP binding |
 | `litellm` | Proxy-managed model credential and network access |
 | `mcphub` | Proxy-managed MCPHub and Hindsight credentials and network access |
 

@@ -1,6 +1,6 @@
 {
   "name": "teck-orca",
-  "version": "0.10.5",
+  "version": "0.11.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -31,12 +31,12 @@
     "smoke:devtools": "node scripts/smoke-devtools.mjs",
     "smoke:dotnet-tests": "node scripts/smoke-dotnet-tests.mjs",
     "smoke:workflow-policy": "node scripts/smoke-workflow-policy.mjs",
+    "smoke:handoff": "node scripts/smoke-handoff.mjs",
     "smoke:orchestration": "node scripts/smoke-orchestration.mjs",
     "smoke:daemon": "node scripts/smoke-daemon.mjs",
     "smoke:panel-update": "node scripts/smoke-sandbox-update.mjs",
     "bundle:kubernetes": "node scripts/bundle-kubernetes.mjs",
     "vendor:yaml": "node scripts/vendor-yaml.mjs",
-    "bundle:office": "node scripts/bundle-agent-office.mjs",
     "deploy:local": "node scripts/deploy-local.mjs",
     "bundle:keycloak-skills": "node scripts/bundle-keycloak-skills.mjs"
   }

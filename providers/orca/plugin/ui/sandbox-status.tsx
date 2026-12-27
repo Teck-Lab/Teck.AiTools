@@ -19,11 +19,6 @@ async function update(project: Snapshot['projects'][number]) {
   try { await plugin.request('sandbox.update', { projectId: project.projectId, sandboxId: project.id }, { signal }); await refresh(); }
   catch { set(error, 'Could not start the update. Refresh and try again.'); }
 }
-async function openOffice(project: Snapshot['projects'][number]) {
-  set(error, '');
-  try { await plugin.request('sandbox.office', { projectId: project.projectId, sandboxId: project.id }, { signal, timeoutMs: 45000 }); }
-  catch { set(error, 'Pixel office is unavailable. The owned sandbox must be running and the local Agent Office service available.'); }
-}
 export function setup(ctx: PanelContext) {
   signal = ctx.signal;
   ctx.subscriptions.push(plugin.on('sandbox.changed', value => set(snapshot, value)));
@@ -82,7 +77,6 @@ export default function SandboxStatus() {
               ]} />
               <Storage name="Root disk" disk={runtime?.disk} description="Files, tools and OMP sessions" />
               <Storage name="Docker / KIND" disk={runtime?.dockerDisk} description="Images, containers and Kubernetes volumes" />
-              <Button icon="globe" variant="outline" disabled={project.state !== 'running'} onPress={() => openOffice(project)}>Open pixel office</Button>
               {project.error ? <Callout tone="warning">{project.error}</Callout> : null}
               {project.state === 'ownership-mismatch' ? <Callout tone="danger">The sandbox no longer matches its ownership record. No commands were run in it.</Callout> : null}
               <Collapsible title="Sandbox details"><Text size="xs" muted>{project.name}</Text></Collapsible>
@@ -130,7 +124,6 @@ export default function SandboxStatus() {
         <Select label="Refresh interval" value={String(data.settings.refreshSeconds)} options={[{ value: '15', label: '15 seconds' }, { value: '30', label: '30 seconds' }, { value: '60', label: '1 minute' }, { value: '120', label: '2 minutes' }]} onChange={value => configure('refreshSeconds', Number(value))} />
         <Switch label="Check storage, versions and KIND" checked={data.settings.runtimeDetails} onChange={value => configure('runtimeDetails', value)} />
         <Switch label="Show connection in status bar" checked={data.settings.showStatusBar} onChange={value => configure('showStatusBar', value)} />
-        <Switch label="Open pixel office on sandbox startup" checked={data.settings.autoOpenOffice !== false} onChange={value => configure('autoOpenOffice', value)} />
       </Stack></Collapsible>
       {data.checkedAt ? <Text muted size="xs">Checked <RelativeTime at={data.checkedAt} /></Text> : null}
     </> : null}
