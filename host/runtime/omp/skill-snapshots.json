@@ -1958,6 +1958,10 @@
       "sha256": "304b782a705f85e7e4d03ae6b0a9d4c16ab0c11bc90b028c305f5e6b27988401"
     },
     {
+      "name": "orca-feature-workflow/references/lifecycle.md",
+      "sha256": "0524a00f5560a98d18415649325f25d1912fd10439fe6320da03e5f842192fbc"
+    },
+    {
       "name": "orca-feature-workflow/references/review-gates.md",
       "sha256": "0df8f095c4d7d32975e3cc4ea5d171c38d0fb8d1712d79b62f20bbd7e32ab6ce"
     },
@@ -1971,7 +1975,7 @@
     },
     {
       "name": "orca-feature-workflow/SKILL.md",
-      "sha256": "9cc4fcda351eb676c955768a6c565fa79c70f9c9ae0c3b2c418b14d9cc425040"
+      "sha256": "6f64dfcec07e4367862e15f1f22d2d54c5ca56cbb01f8d8d108b92ed11b19872"
     },
     {
       "name": "orca-per-workspace-env/references/docker-ssh.md",
