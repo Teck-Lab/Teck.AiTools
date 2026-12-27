@@ -291,6 +291,8 @@ test('Multica kit routes LiteLLM through Docker-managed credentials and stages r
     assert.ok(manifest.provenance.some(row => row.destination === 'multica/skills/dotnet-best-practices/SKILL.md'));
     assert.ok(manifest.provenance.some(row => row.destination === 'multica/skills/multica-openspec/SKILL.md' &&
       row.source === 'provider/runtime/omp/skills/multica-openspec/SKILL.md'));
+    assert.ok(manifest.provenance.some(row =>
+      row.destination === 'multica/skills/multica-openspec/references/lifecycle.md'));
     assert.ok(manifest.provenance.some(row => row.destination === 'multica/skills/dotnet-integration-testing/SKILL.md' &&
       row.source === 'provider/runtime/omp/skills/dotnet-integration-testing/SKILL.md'));
     assert.ok(manifest.provenance.some(row => row.destination === 'multica/skills/omp-child-repo-delegation/SKILL.md' &&
@@ -423,10 +425,18 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.match(lifecycle.config.install[13].command, /teck-multica\/extensions\/lib\/teck-cloud-git\.mjs/);
     const openspecDockerfile = readFileSync(join(root, 'kits', 'multica', 'multica.dockerfile'), 'utf8');
     assert.match(openspecDockerfile, /@fission-ai\/openspec@2\.2\.0/);
+    assert.match(openspecDockerfile, /npm ls tar@8\.2\.1/);
     assert.match(openspecDockerfile, /COPY install-openspec\.sh/);
     const openspecInstall = readFileSync(join(root, 'kits', 'multica', 'install-openspec.sh'), 'utf8');
     assert.match(openspecInstall, /--scope global --tools claude,oh-my-pi/);
-    assert.match(openspecInstall, /\.omp\/agent\/skills\/openspec-propose\/SKILL\.md/);
+    assert.match(openspecInstall, /openspec config set profile custom/);
+    const workflows = JSON.parse(openspecInstall.match(/config set workflows '([^']+)'/)[1]);
+    assert.deepEqual(workflows.slice().sort(), [
+      'apply', 'archive', 'bulk-archive', 'continue', 'explore', 'ff', 'new',
+      'onboard', 'propose', 'sync', 'update', 'verify',
+    ]);
+    assert.match(openspecInstall, /\.agents\/skills \.claude\/skills \.omp\/agent\/skills/);
+    assert.match(openspecInstall, /openspec-verify-change/);
     const ompDockerfile = readFileSync(join(root, 'kits', 'omp', 'omp.dockerfile'), 'utf8');
     assert.match(ompDockerfile, /^FROM docker\.io\/library\/node:24\.18\.0-bookworm-slim@sha256:[a-f0-9]{64} AS build$/m);
     assert.match(ompDockerfile, /^COPY --from=build \/usr\/local\/bin\/node \/usr\/local\/bin\/node$/m);

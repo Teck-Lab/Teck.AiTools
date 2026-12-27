@@ -5,6 +5,10 @@ description: Use OpenSpec for Multica planning, review, implementation, and huma
 
 # OpenSpec in Multica work
 
+Follow the shared [OpenSpec lifecycle](references/lifecycle.md). Keep UI
+iteration inside the approved feature. Reopen only the affected material
+decision. An implementation defect returns to the author in In Progress.
+
 Use this skill when a Multica issue benefits from a durable behavior specification or a plan with several contracts, stages, or repositories. Read the issue's live workflow instructions first. The committed OpenSpec change is the authoritative technical plan. The Multica parent records its path, exact commit, decisions, approval, and child coordination; GitHub issues remain concise product records. OpenSpec does not replace Multica status, independent review, or Platform's human Plan Approval.
 
 ## Planning
@@ -42,4 +46,4 @@ Treat local Lefthook failures like CI failures. For Gitleaks, inspect redacted r
 
 Record meaningful implementation deviations in the existing tasks.md and validate the change. Keep the approved plan revision for routine fixes. Route inherited blockers to Coordination for one shared repair.
 
-Implement only after the workflow's review and approval gates. Keep OpenSpec tasks aligned with actual work and validate the change again before final review. When the implementation is accepted, sync or archive the change on its feature or parent integration branch so `openspec/specs/` describes the shipped behavior in the same PR that merges the implementation. Validate archived tasks when archiving. Do not archive a rejected or incomplete change. GitHub publication and exact-head CI still follow the live Multica workflow.
+Implement only after the workflow's review and approval gates. The final integration owner verifies the assembled change, syncs accepted behavior and archives the completed change in the same PR before final review. Validate archived tasks. Do not archive a rejected or incomplete change. GitHub publication and exact-head CI still follow the live Multica workflow.

@@ -13,6 +13,12 @@ Headroom through LiteLLM, OpenSpec, ovnfs and repository check tools. The
 workflow-only updater preserves user profiles and cannot migrate old model
 credentials or install image binaries. Select the new kit for this setup.
 
+The kit installs all twelve OpenSpec workflows plus the router for OMP and
+Claude. UI refinements stay in the same feature and preview. The final
+executor verifies and archives completed changes in the delivery PR.
+The build copies the [shared lifecycle](../multica/runtime/omp/skills/multica-openspec/references/lifecycle.md)
+into the feature workflow skill.
+
 Orca owns the initial environment through its checks and worktree creation.
 The plugin leaves that route in place when registering the persistent SSH target.
 Retry checks the recorded provider identity and reuses the same VM. For a fresh
