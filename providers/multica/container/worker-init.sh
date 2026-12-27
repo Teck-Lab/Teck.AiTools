@@ -1,6 +1,11 @@
 #!/bin/sh
 set -eu
 
+if [ -n "${MULTICA_PREVIEW_TUNNEL_TOKEN+x}${TUNNEL_TOKEN+x}" ]; then
+    echo 'Only the preview connector may receive its token. Use Raw Compose.' >&2
+    exit 1
+fi
+
 # Managed Coolify Compose injects the application's .env into every service.
 if [ -n "${MULTICA_WORKER_PAT+x}${MULTICA_WORKER_LITELLM_API_KEY+x}${MULTICA_WORKER_HINDSIGHT_API_TOKEN+x}${MULTICA_WORKER_DHI_USERNAME+x}${MULTICA_WORKER_DHI_TOKEN+x}" ]; then
     echo 'Use Raw Compose on the separate Multica Worker application. Credentials belong only in the proxy.' >&2

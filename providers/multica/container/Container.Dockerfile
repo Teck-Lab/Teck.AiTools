@@ -9,6 +9,7 @@ ENTRYPOINT ["tini", "--", "chromium"]
 CMD ["--headless=new", "--no-sandbox", "--no-first-run", "--remote-debugging-port=9222", "--user-data-dir=/tmp/multica-chromium", "about:blank"]
 
 FROM docker.io/library/docker:29.10.1-cli AS docker-cli
+FROM docker.io/library/caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0 AS preview-caddy
 FROM teck-base AS worker
 USER root
 COPY --from=teck-omp / /
@@ -17,6 +18,9 @@ COPY --from=teck-kubernetes /usr/local/bin/ /usr/local/bin/
 COPY --from=teck-multica / /
 COPY --from=teck-browser /usr/local/bin/agent-browser /usr/local/lib/teck-multica/agent-browser
 COPY --from=teck-browser /opt/paseo-browser/browsers/ /opt/paseo-browser/browsers/
+# Install a plain binary. Preview listeners need no file capabilities.
+RUN --mount=type=bind,from=preview-caddy,source=/usr/bin/caddy,target=/tmp/caddy \
+    install -m 0755 /tmp/caddy /usr/local/bin/caddy
 COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker
 COPY --from=docker-cli /usr/local/libexec/docker/cli-plugins/ /usr/local/libexec/docker/cli-plugins/
 COPY worker-init.sh worker.sh /usr/local/lib/teck-multica/
@@ -49,6 +53,7 @@ RUN set -eux; \
     claude plugin marketplace add /opt/teck-claude-marketplace; \
     claude plugin install teck-code-tools@teck-sandbox --scope user; \
     rtk init --agent omp --global --no-patch; \
+    caddy version | grep -q '^v2\.11\.9 '; \
     multica version; gitleaks version; actionlint -version; CHECKPOINT_DISABLE=1 terraform version; \
     omp --version; agent-browser --version; docker compose version; docker buildx version
 
