@@ -21,7 +21,9 @@ Different tasks can share Steel for UI checks. Pinning prevents accidental navig
 
 The full Docker worker includes Caddy for Teck.Cloud's native Aspire environment. Deploy the corresponding Teck.Coolify socket mount, DNS aliases and isolated tunnel connector first. The worker and leader reject the connector credential. Only the full worker runs the stack.
 
-In the existing issue checkout, use `multica env list` and reuse its running preview. Otherwise use `multica env start aspire` with the repository's declaration. Share the **Aspire Dashboard** sidebar entry. Stop it with `multica env stop aspire` after review. Two issue checkouts can reserve separate slots on one worker. Leave occupied slots alone. The following local connector instructions apply only to older, separate preview profiles.
+In the existing issue checkout, use `multica env list` and reuse its running preview. On a Steel-enabled worker, `multica env start steel` opens **Live Preview**. Use `node tools/steel-preview.mjs snapshot -i` from that checkout to interact with the same browser as the reviewer. Each running checkout gets a disposable profile on the shared worker network. Reserve this for trusted development. The daemon-wide Steel switch above is independent.
+
+For **Aspire Dashboard** alone, run `multica env start aspire`. Use one mode per checkout. Two checkouts can reserve separate slots on one worker. Stop the selected environment in the sidebar after review. The following local connector instructions apply only to older, separate preview profiles.
 
 ## Private UI previews
 
