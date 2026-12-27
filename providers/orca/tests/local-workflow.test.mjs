@@ -28,6 +28,18 @@ test('the managed profile keeps direct work, native workers and optional deliver
   }
 });
 
+test('Orca handoff uses the existing Docker placeholder only for the CLI process', () => {
+  const skill = read('runtime/omp/skills/orca-multica-handoff/SKILL.md');
+  const prefix = 'MULTICA_TOKEN="${MULTICA_BOOTSTRAP_PAT:?Missing Docker Multica binding}" MULTICA_SERVER_URL=https://multica.tecklab.dk multica ';
+  const check = prefix + 'workspace list --output json';
+  assert.ok(skill.includes(check));
+  assert.ok(skill.includes(prefix + 'issue create '));
+  assert.doesNotMatch(skill, /export MULTICA_TOKEN|multica login/);
+  const guide = read('README.md').split('### Multica handoff setup')[1].split('### ')[0];
+  assert.ok(guide.includes(check));
+  assert.doesNotMatch(guide, /sbx secret set|Read-Host|export MULTICA_TOKEN/);
+});
+
 test('the supplementary MCP is opt-in without replacing private settings or explicit choices', () => {
   const url = 'https://mcp.tecklab.dk/mcp/github-projects';
   const github = { type: 'http', url: 'https://mcp.tecklab.dk/mcp/github' };
