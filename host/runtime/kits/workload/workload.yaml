@@ -91,6 +91,12 @@ capabilities:
         - command: install -d -o agent -g agent -m 700 /home/agent/.local/share/teck-orca/memory /home/agent/.omp/run
           user: "0"
           description: Initialize workflow state without creating sessions or worktrees.
+        - command: chown agent:agent /opt/teck-aspire /opt/teck-aspire/bin
+          user: "0"
+          description: Allow the normal user to extract the Aspire CLI bundle.
+        - command: timeout -k 5s 90s aspire setup --non-interactive
+          user: agent
+          description: Prepare the Aspire dashboard and DCP before the first AppHost build.
         - command: /bin/sh /usr/local/lib/teck-orca/install-openspec.sh
           user: agent
           description: Install OpenSpec skills for OMP and Claude.

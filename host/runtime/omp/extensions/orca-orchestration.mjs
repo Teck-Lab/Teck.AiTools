@@ -5,6 +5,7 @@ import { lstatSync, readFileSync, readlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { assignment, coordinationAction, coordinationActions, messageTypes, permittedTool, resolveRole, workerRoles, isPlanningWrite, isPlanningTool, implementationTool, dispatchPlacement, verifyExecutorReuse, dispatchLabels, canRenameWorkerTab, isOfficeTool } from './lib/orca-policy.mjs';
 import { createPlanningScope } from './lib/github-plan-scope.mjs';
+import { localOperator, normalizeDispatch } from './lib/orca-policy.mjs';
 import { issueWorktree, executionKey, projectTargets } from './lib/issue-worktree.mjs';
 
 const execute = promisify(execFile);
@@ -24,7 +25,7 @@ Never inspect source, implement, integrate code, run tests or publish code as co
 Workers are not coordinators: implement only their assigned scope using their role's allowed tools.
 Use orca_dispatch(role=planner,issue=<authorized parent issue URL>) to delegate canonical GitHub planning writes on the existing slow model role. One plan writer at a time: the coordinator pauses its plan edits while the planner owns the assignment. Planners create/reuse children, record acceptance/test expectations and real dependencies, and return exact issue IDs and read-back evidence. Researchers and native technical-planner research helpers remain read-only. The coordinator checks the returned graph before dispatching execution.
 If an executor finds a missed blocker, diagnose the failing layer and report evidence, the affected acceptance criterion, prerequisite/decision and proposed next action. Keep its goal incomplete. The coordinator sends only the affected question to planner/researcher, revises real dependency edges and runs ready prerequisite work while unrelated work continues. Resume the existing assignment when viable; do not rebuild the whole plan or turn every failed command into an issue.
-For runtime-only requests (start Aspire, check services, verify local sign-ins or preview an app), use orca_dispatch(role=operator,worktree=current) in the project sandbox. Keep the existing checkout and check for a healthy running instance before launching. No implementation worker, code edits, GitHub issues or publication. Operators use Bash directly after the assigned goal is active. If a code change becomes necessary, report it separately.
+For local runtime-only requests like starting Aspire, use one orca_dispatch(role=operator,worktree=current) in the project sandbox. No native goal is needed unless an explicit budget requires it. The operator uses Bash directly. Reuse an existing stack, report live URLs, and only test login on explicit request. No implementation worker, code edits, issues or publication. Stop on deterministic rejection. Never repeat a rejected dispatch by rewording its objective.
 Implementation and review roles may use native OMP task/wait subagents. Unrestricted eval is executor-only.
 An Orca executor is the assignment owner: after creating its exact native goal, delegate implementation using task. Use implementation-worker (DeepSeek Max) by default, implementer (Sol High) for complex changes and senior-implementer (Astra High) for exceptional complexity. Start OMP in the verified Git root. Give each writing helper isolated: true, the starting HEAD and disjoint files. The parent inspects and integrates the patches. Report an isolation failure without falling back to shared writes. For a small change use one focused helper; for independent work use a bounded parallel wave with file ownership and dependencies. The parent integrates, verifies acceptance/TDD evidence and handles Orca messages. Do not create a ceremonial helper or duplicate its implementation.
 Use native wait and agent:// reads/messages to follow actual progress. A task receipt is not proof of execution. Helpers may delegate further within their inherited role boundaries; they do not recursively need another implementation-worker.
@@ -38,7 +39,7 @@ Use native wait and agent:// reads/messages for helper results and follow-ups. S
 Use existing OMP roles; never invent model aliases.
 Use a native OMP goal for the authorized delivery scope, matching the GitHub milestone when supplied.
 Use native todo phases for your next coordination actions; Orca owns parallel worker state.
-Create the native goal with goal(op=create) in its own turn and wait for confirmation before dispatch or work. Never supply token_budget. Only explicit session or assigned limits apply. Keep collecting existing results even when a goal is paused or budget-limited.
+For delivery work, create the native goal with goal(op=create) in its own turn and wait for confirmation before dispatch or work. Never supply token_budget. Only explicit session or assigned limits apply. Keep collecting existing results even when a goal is paused or budget-limited.
 Keep issues and tests together; do not manufacture sub-issues merely to delegate.
 Workers follow skill://orca-workers and their live Task/Dispatch. Research is conditional.
 One final independent review per deliverable/PR by default; correction rounds review the changed delta.
@@ -123,6 +124,10 @@ export default function activate(pi, dependencies = {}) {
   const matchingGoal = () => authority && currentAssignment && goal && assignmentGoal &&
     assignmentGoal.dispatchId === authority.dispatchId && assignmentGoal.id === goal.id &&
     assignmentGoal.objective === currentAssignment.objective && goal.objective === currentAssignment.objective;
+  const directOperator = () => role === 'operator' && authority && localOperator(currentAssignment) &&
+    !currentAssignment.token_budget && !assignmentGoal;
+  const runtimeDispatch = input => role === 'coordinator' && !dependencies.remoteModels &&
+    localOperator(normalizeDispatch(input)) && !explicitLimit(environment.TECK_ORCA_GOAL_TOKEN_BUDGET);
   const delegatedImplementation = () => delegation?.dispatchId === authority?.dispatchId && delegation?.goalId === goal?.id && !!delegation?.helperId;
   const families=new Map();
   function ownFamily(ctx) {
@@ -275,7 +280,7 @@ export default function activate(pi, dependencies = {}) {
     await tools(ctx);
     ownFamily(ctx);
     return { systemPrompt: [...event.systemPrompt, instructions, ...officeContext(),
-      `Current fixed role: ${role}. ${currentAssignment ? `Assigned native goal: ${JSON.stringify(currentAssignment.objective)}. Acceptance: ${JSON.stringify(currentAssignment.acceptance)}.` :
+      `Current fixed role: ${role}. ${currentAssignment ? `${directOperator() ? 'Local operator, use Bash and report directly without a native goal' : 'Assigned native goal'}: ${JSON.stringify(currentAssignment.objective)}. Acceptance: ${JSON.stringify(currentAssignment.acceptance)}.` :
         'Before substantial delivery work create the authorized native goal. Do not invent or select a different GitHub milestone.'}`,
       ...(authority?[`Verified Orca Run ${authority.runId}, Task ${authority.taskId}, Dispatch ${authority.dispatchId}, handle ${authority.handle}. Structured orca report/check/ask calls supply their own lifecycle IDs; omit those fields instead of guessing.`]:[])] };
   });
@@ -369,14 +374,15 @@ export default function activate(pi, dependencies = {}) {
         return { block: true, reason: 'Opening a worker preview requires an active executor Dispatch.' };
       let args;
       try { args = coordinationAction(withAuthority(input), role); } catch (error) { return { block: true, reason: error.message }; }
-      if (input.action === 'report' && !matchingGoal()) return { block: true, reason: 'The report is NOT delivered: it requires the exact native goal created for this Dispatch. An unrelated completed/resumed goal is not acceptance.' };
+      if (input.action === 'report' && !directOperator() && !matchingGoal()) return { block: true, reason: 'The report is NOT delivered: it requires the exact native goal created for this Dispatch. An unrelated completed/resumed goal is not acceptance.' };
     }
     if (name === 'orca_dispatch') {
       try { dispatchPlacement(input); } catch (error) { return { block: true, reason: error.message }; }
     }
     if (role !== 'coordinator' && name === 'goal' && ['complete', 'drop', 'resume'].includes(input.op) && !matchingGoal())
       return { block: true, reason: 'This native goal is not bound to the current Dispatch; preserve it and report the mismatch. Do not complete or discard unrelated goals.' };
-    if (!['goal', 'todo', 'read', 'orca', 'ask', 'wait'].includes(name) &&
+    if (!['goal', 'todo', 'read', 'orca', 'ask', 'wait'].includes(name) && !directOperator() &&
+        !(name === 'orca_dispatch' && runtimeDispatch(input)) &&
         (goal?.status !== 'active' || role !== 'coordinator' && !matchingGoal()))
       return { block: true, reason: 'Create/resume the native goal before work. A completed, paused or budget-limited goal does not authorize further work.' };
     if(role==='executor'&&!delegatedImplementation()&&(implementationTool(name,input)||name==='goal'&&input.op==='complete'))
@@ -402,10 +408,11 @@ export default function activate(pi, dependencies = {}) {
   }
   async function flushReport(signal) {
     if (!pendingReport) return lastReport?.receipt ?? { staged: false };
-    if (!matchingGoal() || pendingReport.dispatchId !== authority.dispatchId || pendingReport.goalId !== goal.id)
+    const direct = directOperator() && pendingReport.goalId === undefined;
+    if (!authority || pendingReport.dispatchId !== authority.dispatchId || (!direct && (!matchingGoal() || pendingReport.goalId !== goal.id)))
       throw Error('Pending report no longer matches this Dispatch/native goal');
     const status = pendingReport.input.outcome === 'succeeded' ? 'complete' : 'dropped';
-    if (goal.status !== status) return { staged: true, next: status === 'complete' ? 'Complete the exact native goal now; its staged report is sent automatically afterward.' :
+    if (!direct && goal.status !== status) return { staged: true, next: status === 'complete' ? 'Complete the exact native goal now; its staged report is sent automatically afterward.' :
       'Record blockers and drop the assigned native goal without completing it; its staged failed report is sent automatically afterward.' };
     const args = coordinationAction(withAuthority(pendingReport.input), role);
     args.push('--retry-request', pendingReport.requestId);
@@ -431,9 +438,9 @@ export default function activate(pi, dependencies = {}) {
       if (input.action === 'report') {
         withAuthority(input);
         if (lastReport?.dispatchId === authority?.dispatchId) return reply(lastReport.receipt);
-        if (!matchingGoal()) throw Error('A report requires this Dispatch\'s exact native goal');
+        if (!directOperator() && !matchingGoal()) throw Error('A report requires this Dispatch\'s exact native goal');
         if (pendingReport && pendingReport.input.outcome !== input.outcome) throw Error('A report with a different outcome is already staged; reconcile the original report instead of changing its outcome.');
-        if (!pendingReport) pendingReport = { input: withAuthority(input), goalId: goal.id, dispatchId: authority.dispatchId, requestId: randomUUID() };
+        if (!pendingReport) pendingReport = { input: withAuthority(input), goalId: directOperator() ? undefined : goal.id, dispatchId: authority.dispatchId, requestId: randomUUID() };
         save();
         return reply(await flushReport(signal));
       }
@@ -493,7 +500,7 @@ export default function activate(pi, dependencies = {}) {
       naming.warning = 'Some labels unavailable; preserve this Dispatch. Do not launch a replacement to fix its label.';
     return { ...result, naming };
   }
-  pi.registerTool({ name: 'orca_dispatch', label: 'Dispatch Orca goal', approval: 'write', strict: true,
+  pi.registerTool({ name: 'orca_dispatch', label: 'Dispatch Orca worker', approval: 'write', strict: true,
     description: 'For runtime-only work use operator in the current workspace. For implementation use executor with a stable task key. Active or uncertain ownership blocks duplicate checkout creation.',
     parameters: z.object({ role: z.enum(Object.keys(workerRoles)), objective: z.string().describe('Observable deliverable only. Keep lifecycle/reporting instructions in constraints, not the native goal objective.'),
       issue: z.string().optional(), acceptance: z.array(z.string()).min(1), constraints: z.string(),
@@ -508,8 +515,8 @@ export default function activate(pi, dependencies = {}) {
       terminal: z.string().optional(), retry_request: z.string().optional() }),
     async execute(_id, input, signal, _update, ctx) {
       requireParent(ctx);
-      if (role !== 'coordinator' || goal?.status !== 'active') throw Error('An active coordinator goal is required');
-      input = {...input};
+      input = normalizeDispatch(input);
+      if (role !== 'coordinator' || (goal?.status !== 'active' && !runtimeDispatch(input))) throw Error('An active coordinator goal is required');
       delete input.token_budget;
       const limit = explicitLimit(environment.TECK_ORCA_WORKER_TOKEN_BUDGET);
       if (limit) input.token_budget = limit;

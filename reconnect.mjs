@@ -3,8 +3,8 @@ import {verifyBundledRuntime,ensureNativeRuntime} from './portable-bootstrap.mjs
 let implementation;
 export default async function activate(orca){
   const root=fileURLToPath(new URL('./host/',import.meta.url));
-  verifyBundledRuntime(root,'f0861342d6eff08ed658fa798bdafb931d1d347ad794437cf9d47ab30189eb8f');
-  ensureNativeRuntime(fileURLToPath(new URL('./native-runtime.json.gz',import.meta.url)),'69b6c4556e45f454a4d97888a10ccfb8c033e4759a5c07b26f2867dc9e6ffeae','86f0c3f003940fe2f4f03e3b30dfd6437cd696a67a94a270aebe6ae705738c3f');
+  verifyBundledRuntime(root,'05354bfbe9cb75cfdf0432972c93fc3436adb19bc3c5f04cb1cbfd7d73bcefb9');
+  ensureNativeRuntime(fileURLToPath(new URL('./native-runtime.json.gz',import.meta.url)),'5b4c0e8ee50788b6eae3ce49d263f42df5a6999bbbbc7f2eedc6233de8b1bf58','7ddc4019991ac731d780b2b9a572317f4b7ef1569ed5b1effd22a6f2a3416e25');
   implementation=await import(new URL('./host/runtime/plugin-entry.mjs',import.meta.url).href);
   return implementation.default(orca);
 }
