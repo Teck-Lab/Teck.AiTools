@@ -62,7 +62,7 @@ export async function ensureKitBuilder({ run = command, lockRoot = join(homedir(
 
 // Only the host can opt a project into personal GitHub access. Docker resolves
 // the command on the host. Neither the recipe nor the guest handles the token.
-export async function provisionGitHub({ project, stateRoot, run }) {
+export async function provisionGitHub({ project, stateRoot, run, sandboxId, log = () => {} }) {
   const file = join(stateRoot, 'github.json');
   if (!existsSync(file)) return;
   const repositories = readJson(file);
@@ -75,23 +75,46 @@ export async function provisionGitHub({ project, stateRoot, run }) {
   if (url !== expected && url !== expected + '.git')
     throw Error('GitHub project and clone URL disagree. Refusing to attach a GitHub credential.');
   const name = sandboxName(project.id);
-  const current = await run('sbx', ['secret', 'ls', '--sandbox', name, '--service', 'github', '--quiet']);
-  if (current.trim() === 'github') return;
-  if (current.trim()) throw Error('Unexpected GitHub credential listing. Existing credentials were left untouched.');
-  try {
-    await run('sbx', ['secret', 'set', 'github', '--sandbox', name, '--command', 'gh auth token --hostname github.com', '--no-input']);
-  } catch {
-    throw Error('Docker could not configure GitHub for ' + name + '. Check host gh auth status --hostname github.com and retry the recipe.');
+  log('Checking the project VM’s GitHub credential');
+  const listing = async () => (await run('sbx', ['secret', 'ls', '--sandbox', name, '--service', 'github', '--quiet'])).trim();
+  const current = await listing();
+  if (current && current !== 'github') throw Error('Unexpected GitHub credential listing. Existing credentials were left untouched.');
+  const bind = async () => {
+    try {
+      await run('sbx', ['secret', 'set', 'github', '--sandbox', name, '--command', 'gh auth token --hostname github.com', '--no-input']);
+    } catch {
+      throw Error('Docker could not configure GitHub for ' + name + '. Check host gh auth status --hostname github.com and retry the recipe.');
+    }
+  };
+  // A public clone succeeds anonymously. Check Git's write-side service discovery
+  // without creating a ref, sending a pack or exposing headers to the recipe.
+  const probe = async () => (await run('sbx', ['exec', '-u', 'agent', name, 'curl', '-q', '--silent', '--show-error',
+    '--max-time', '20', '--output', '/dev/null', '--write-out', '%{http_code}',
+    'https://github.com/' + repo + '.git/info/refs?service=git-receive-pack'])).trim();
+  if (!current) await bind();
+  let status = await probe();
+  // docker/sbx-releases#872: a reused name can retain a revocation. Only
+  // replace our own just-created binding, once, on the same live VM.
+  if (!current && status === '401') {
+    if (!sandboxId || (await inventory(run)).find(row => row.name === name)?.id !== sandboxId || await listing() !== 'github')
+      throw Error('VM or GitHub binding changed during setup. Stopping before credential recovery.');
+    log('GitHub returned 401. Refreshing the new VM’s scoped binding once');
+    await run('sbx', ['secret', 'rm', 'github', '--sandbox', name, '--force']);
+    await bind();
+    status = await probe();
   }
+  if (status !== '200') throw Error('GitHub Git access check failed (HTTP ' + (/^\d{3}$/.test(status) ? status : 'unknown') +
+    '). Check host gh auth status and repository permissions. The VM was retained.');
 }
 
 export async function prepareProject({ project, assetRoot, stateRoot = stateDirectory(), run = command,
-  configure = configureSandbox, ensureBuilder = ensureKitBuilder, resolveKits = selectKitRelease, sourceDevelopment = false,
+  configure = configureSandbox, ensureBuilder = ensureKitBuilder, resolveKits = selectKitRelease, sourceDevelopment = false, dockerOutput,
   syncName = ensureNamingHook, syncPolicy = ensureWorkflowPolicy, prepareKubernetesHost=ensureKubernetesPrerequisites, startCluster=configureKubernetes, log = () => {}, recreateMissing = true, expectedSandboxId }) {
   validateProject(project);
   if (!assetRoot) throw Error('Plugin assets are required');
   const name = sandboxName(project.id), folder = join(stateRoot, name), path = join(folder, 'state.json');
   return withLock(stateRoot, name, async () => {
+    log('Checking Docker SSH and sandbox ownership');
     await run('sbx', ['setup', 'ssh']); // Idempotent; never pass --auto-create.
     const config = await run('ssh', ['-G', `${name}.sbx`]);
     if (!/^user _default_user_\r?$/m.test(config) || !/^proxycommand .*\bssh\s+proxy\b/m.test(config)) throw Error('Docker-managed .sbx SSH configuration is unavailable');
@@ -112,50 +135,65 @@ export async function prepareProject({ project, assetRoot, stateRoot = stateDire
       if (!recreateMissing) throw Error('The original project sandbox is missing; create a new workspace to start fresh');
       const kit = resolveKits(assetRoot, { sourceDevelopment });
       if (kit.kind === 'published') {
+        log('Verifying the signed sandbox image');
         const localCosign = join(homedir(), '.local', 'bin', process.platform === 'win32' ? 'cosign.exe' : 'cosign');
         const verifier = kit.verifier === 'cosign' ? (existsSync(localCosign) ? localCosign : 'cosign') : 'sbx';
         await run(verifier, kit.verifyArgs);
       }
-      else if (kit.kind === 'source-development') await ensureBuilder({ run });
+      else if (kit.kind === 'source-development') {
+        log('Preparing the local kit builder');
+        await ensureBuilder({ run });
+      }
       else throw Error('Unknown sandbox kit selection');
       state = { version: 1, projectId: project.id, displayName: project.name, cloneUrl: project.cloneUrl,
         sandboxName: name, projectRoot, cpus: project.cpus, memory: project.memory, phase: 'creating', sandboxId: null,
         ...(kit.kind === 'published' ? { kitRelease: { version: kit.version, reference: kit.reference, digest: kit.digest } } : {}) };
       writeJson(path, state);
       const env = Object.entries(nativeEnvironment(project)).flatMap(([key, value]) => ['--env', `${key}=${value}`]);
-      await run('sbx', ['create', '--no-progress', '--name', name, '--cpus', String(project.cpus), '--memory', project.memory,
-        '--skills', 'off', ...env, ...(kit.kind === 'published' ? [kit.reference] : kit.args)],project.kubernetes==='workspace'?{env:{DOCKER_SANDBOXES_DOCKER_SIZE:'60g',DOCKER_SANDBOXES_ROOT_SIZE:'30g'}}:{});
+      log('Creating the VM (Docker image download and extraction)');
+      await run('sbx', ['create', '--name', name, '--cpus', String(project.cpus), '--memory', project.memory,
+        '--skills', 'off', ...env, ...(kit.kind === 'published' ? [kit.reference] : kit.args)], {
+        log: dockerOutput,
+        env: project.kubernetes === 'workspace' ? { DOCKER_SANDBOXES_DOCKER_SIZE: '60g', DOCKER_SANDBOXES_ROOT_SIZE: '30g' } : {}
+      });
       const created = (await inventory(run)).find(row => row.name === name);
       if (!created) throw Error('Cannot verify the created sandbox; retained state for inspection');
       state = { ...state, sandboxId: created.id, phase: 'provisioning' };
       writeJson(path, state);
     }
     // No custom Orca process, pairing, desktop DB write, listener or port mapping.
+    log(current ? 'Connecting to the existing VM' : 'Starting the new VM');
     await run('sbx', ['run', '--detach', '--name', name]);
     // Retry an interrupted setup, but respect revocation on an existing VM.
-    if (state.phase === 'provisioning') await provisionGitHub({ project, stateRoot, run });
+    if (state.phase === 'provisioning') await provisionGitHub({ project, stateRoot, run, sandboxId: state.sandboxId, log });
+    log('Preparing workspace prerequisites');
     await prepareKubernetesHost({name,assetRoot,run});
     if (state.phase === 'ready') {
       await syncName({ name, project: { ...project, name: state.displayName }, assetRoot, run });
       await syncPolicy({ name, assetRoot, run });
     }
     if (state.phase === 'provisioning') {
+      log('Configuring OMP and Git');
       await configure({ name, project, assetRoot, run });
       state = { ...state, phase: 'configured' }; writeJson(path, state);
     }
     if (state.phase === 'configured') {
+      log('Preparing the project checkout');
       const clone = 'set -eu; if test -e "$2"; then test "$(git -C "$2" remote get-url origin)" = "$1"; git -C "$2" rev-parse --verify HEAD >/dev/null; else git clone -- "$1" "$2"; fi';
       await run('sbx', ['exec', '-u', 'agent', name, 'sh', '-c', clone, 'clone', project.cloneUrl, projectRoot]);
       state = { ...state, phase: 'cloned' }; writeJson(path, state);
     }
     if (!['cloned', 'ready'].includes(state.phase)) throw Error('Sandbox creation was interrupted before its identity was verified; inspect it before retrying');
+    log('Checking SSH, checkout and OMP availability');
     await run('ssh', ['-T', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=30', `${name}.sbx`,
       `set -eu; . /etc/teck-orca/environment.sh; test -d ${quote(projectRoot + '/.git')} && test -x /usr/local/bin/omp && printf 'Teck SSH preview ready\\n'`]);
     if(project.kubernetes==='workspace'){
+      log('Starting the workspace Kubernetes cluster');
       try{await startCluster({name,project,assetRoot,sandboxId:state.sandboxId,run});}
       catch(error){log('Teck Kubernetes startup needs attention: '+error.message+'; inspect teck-kube status.');}
     }
     state = { ...state, phase: 'ready' }; writeJson(path, state);
+    log('VM ready for Orca environment checks');
     return state;
   });
 }

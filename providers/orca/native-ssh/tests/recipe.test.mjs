@@ -5,6 +5,21 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { sandboxName } from '../src/provider.mjs';
+import { withProgress } from '../src/progress.mjs';
+
+test('quiet Docker emits elapsed time without made-up progress and stops on failure', async t => {
+  t.mock.timers.enable({ apis: ['Date', 'setInterval'], now: 0 });
+  const log = [];
+  await assert.rejects(withProgress(line => log.push(line), async stage => {
+    stage('Creating the VM');
+    t.mock.timers.tick(15000);
+    assert.equal(log.at(-1), '[15s] Still waiting · Creating the VM\n');
+    throw Error('docker failed');
+  }), /docker failed/);
+  assert.equal(log.at(-1), '[15s] Failed during Creating the VM\n');
+  t.mock.timers.tick(30000);
+  assert.equal(log.length, 3);
+});
 
 const project = { id: 'github:example/project', name: 'Project', cloneUrl: 'https://github.com/example/project.git', cpus: 8, memory: '16g' };
 const env = { ORCA_PROJECT_ID: project.id, ORCA_VM_INSTANCE_ID: 'workspace-1' };

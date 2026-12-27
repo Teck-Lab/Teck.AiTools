@@ -7,6 +7,7 @@ import { kitNames } from '../../scripts/kit-source.mjs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { prepareProject, sandboxName, sshInstructions } from '../src/provider.mjs';
+import { createLifecycle } from '../src/recipe.mjs';
 import { nativeEnvironment, installationScript } from '../src/configuration.mjs';
 
 function fixture(t) {
@@ -19,6 +20,7 @@ function fixture(t) {
     calls.push({ program, args,options });
     if (program === 'ssh' && args[0] === '-G') return 'user _default_user_\nproxycommand sbx ssh proxy %n\n';
     if (program === 'sbx' && args[0] === 'ls') return JSON.stringify([...rows.values()]);
+    if (args.includes('curl')) return '200';
     if (program === 'sbx' && args[0] === 'create') {
       const requested = args[args.indexOf('--name') + 1];
       rows.set(requested, { name: requested, id: `vm-${++generation}` });
@@ -28,6 +30,34 @@ function fixture(t) {
   const options = { project, stateRoot, assetRoot: stateRoot, run, resolveKits: () => ({kind:'source-development',args:['fixture-workload','--kit','fixture-credentials']}), configure: async () => calls.push({ program: 'configure', args: [] }), ensureBuilder: async () => {}, syncName: async () => {}, syncPolicy: async () => {}, prepareOffice: async () => calls.push({ program: 'prepare-office', args: [] }), prepareKubernetesHost: async () => calls.push({ program: 'prepare-kubernetes-host', args: [] }) };
   return { project, name, rows, calls, options, stateRoot, run };
 }
+
+test('recipe streams safe stages and Docker progress without forwarding the CLI transcript', async t => {
+  t.mock.timers.enable({ apis: ['Date', 'setInterval'], now: 0 });
+  const f = fixture(t), lines = [];
+  const lifecycle = createLifecycle({
+    env: { ORCA_PROJECT_ID: f.project.id, ORCA_VM_INSTANCE_ID: 'new' },
+    projects: [f.project], stateRoot: f.stateRoot, log: line => lines.push(line),
+    provision: opts => prepareProject({ ...opts, ...f.options, run: async (program, args, options) => {
+      if (args[0] === 'create') {
+        assert.ok(!args.includes('--no-progress'));
+        options.log('registry private-data\n\x1b[32mDownloa');
+        options.log('ding 32% 32 MiB / 100 MiB 4 MiB/s\x1b[0m\r');
+        assert.match(lines.at(-1), /Image download · 32% · 32 MiB \/ 100 MiB · 4 MiB\/s/);
+        const count = lines.length;
+        options.log('Extracting 23%\rDownloading 40%\r'.repeat(100));
+        assert.equal(lines.length, count);
+        t.mock.timers.tick(5000);
+        options.log('Extracting 44% private-data\n');
+      }
+      return f.run(program, args, options);
+    } })
+  });
+  const result = await lifecycle('create');
+  assert.equal(result.connection.type, 'ssh');
+  assert.match(lines.join(''), /Image extraction · 44%[\s\S]+Starting the new VM[\s\S]+project checkout[\s\S]+Checking SSH[\s\S]+VM ready/);
+  assert.doesNotMatch(lines.join(''), /private-data|proxycommand|\x1b/);
+  assert.ok(lines.every(line => /^\[\d+s\] .*\n$/.test(line)));
+});
 
 test('one sandbox per project ID, even when two projects have the same display name', async t => {
   const f = fixture(t);
@@ -137,6 +167,64 @@ test('host opt-in binds GitHub before clone on each new VM, never on a ready VM'
   assert.deepEqual(events.map(c=>c.args.includes('clone')?'clone':c.args[1]),['ls','set','clone','ls','set','clone']);
   for (const c of events.filter(c=>c.args[1]==='set')) {
     assert.deepEqual(c.args,['secret','set','github','--sandbox',f.name,'--command','gh auth token --hostname github.com','--no-input']);
+  }
+});
+
+test('a stale revocation on a new binding is repaired once before cloning', async t => {
+  const f = fixture(t);
+  writeFileSync(join(f.stateRoot, 'github.json'), '["example/project"]');
+  let bound = false;
+  const responses = ['401', '200'];
+  await prepareProject({ ...f.options, run: async (program, args, options) => {
+    const result = await f.run(program, args, options);
+    if (args.includes('curl')) {
+      assert.equal(args.at(-1), 'https://github.com/example/project.git/info/refs?service=git-receive-pack');
+      return responses.shift();
+    }
+    if (args[0] === 'secret' && args[1] === 'ls') return bound ? 'github' : '';
+    if (args[0] === 'secret') bound = args[1] === 'set';
+    return result;
+  } });
+  const events = f.calls.map(c => c.args).filter(a => a[0] === 'secret' || a.includes('curl') || a.includes('clone'));
+  assert.deepEqual(events.map(a => a[0] === 'secret' ? a[1] : a[4]), ['ls','set','curl','ls','rm','set','curl','sh']);
+  assert.deepEqual(events[4], ['secret','rm','github','--sandbox',f.name,'--force']);
+});
+
+test('never reset existing credentials, retry other failures or loop on 401', async t => {
+  for (const [existing, response, resets] of [[true, '401', 0], [false, '403', 0], [false, '401', 1]]) {
+    const f = fixture(t);
+    writeFileSync(join(f.stateRoot, 'github.json'), '["example/project"]');
+    let bound = existing;
+    await assert.rejects(prepareProject({ ...f.options, run: async (program, args, options) => {
+      const result = await f.run(program, args, options);
+      if (args.includes('curl')) return response;
+      if (args[0] === 'secret' && args[1] === 'ls') return bound ? 'github' : '';
+      if (args[0] === 'secret') bound = args[1] === 'set';
+      return result;
+    } }), new RegExp('HTTP ' + response));
+    assert.equal(f.calls.filter(c => c.args[1] === 'rm').length, resets);
+    assert.equal(f.calls.filter(c => c.args.includes('curl')).length, resets + 1);
+    assert.ok(!f.calls.some(c => c.args.includes('clone')));
+  }
+});
+
+test('a replaced VM or removed binding cancels credential recovery', async t => {
+  for (const change of ['vm', 'binding']) {
+    const f = fixture(t);
+    writeFileSync(join(f.stateRoot, 'github.json'), '["example/project"]');
+    let bound = false;
+    await assert.rejects(prepareProject({ ...f.options, run: async (program, args, options) => {
+      const result = await f.run(program, args, options);
+      if (args[0] === 'secret' && args[1] === 'set') bound = true;
+      if (args[0] === 'secret' && args[1] === 'ls') return bound ? 'github' : '';
+      if (args.includes('curl')) {
+        if (change === 'vm') f.rows.get(f.name).id = 'replacement';
+        else bound = false;
+        return '401';
+      }
+      return result;
+    } }), /changed during setup/);
+    assert.ok(!f.calls.some(c => c.args[1] === 'rm'));
   }
 });
 
