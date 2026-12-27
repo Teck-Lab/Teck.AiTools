@@ -14,3 +14,13 @@ KIND uses the Docker daemon inside this project VM. Create clusters on demand
 with unique names and explicit kubeconfigs; remove only your own test cluster.
 K3s Testcontainers supplies its own K3s image. The Kubernetes kit provides the
 device prerequisites for both harnesses, not a permanently running K3s service.
+
+## Stripe development
+
+Use the bundled stripe-best-practices and stripe-docs skills for Stripe tasks.
+Use the pinned CLI and public docs. Never run login, switch accounts, create a
+sandbox, print tokens or run live-mode commands. Leave simulated checkout as
+the default. Use only the development sandbox for explicit provider tests.
+On the remote worker add `--api-base "$TECK_STRIPE_API_BASE"` to API and
+listen commands when set. The leader delegates payment tests to the worker.
+Keep webhook signing secrets out of logs and handoffs.

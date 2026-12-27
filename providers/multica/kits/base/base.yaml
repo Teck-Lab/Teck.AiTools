@@ -15,6 +15,16 @@ capabilities:
           - github.com:443
           - api.github.com:443
           - registry.npmjs.org:443
+          - api.stripe.com:443
+          - docs.stripe.com:443
+          - stripecli-ws-nw.stripe.com:443
+          - stripe-cli.stripe.com:443
+          - checkout.stripe.com:443
+          - js.stripe.com:443
+          - hooks.stripe.com:443
+          - m.stripe.network:443
+          - q.stripe.com:443
+          - b.stripecdn.com:443
           - api.nuget.org:443
           - data.nuget.org:443
           - globalcdn.nuget.org:443

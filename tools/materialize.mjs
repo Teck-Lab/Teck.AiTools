@@ -80,7 +80,7 @@ if (provider === 'orca') {
       'FROM scratch\nCOPY --from=full-build / /\n' + copies.split('COPY --chown=')[0])
     .replace('ca-certificates curl libnss3-tools', 'ca-certificates curl fuse3 libnss3-tools'));
   update('runtime/kits/workload/workload.yaml', text => text
-    .replace('          - api.nuget.org:443', '          - multica.tecklab.dk:443\n          - api.nuget.org:443')
+    .replace('          - api.nuget.org:443', read('kits/base/base.yaml').match(/^          - (?:multica\.tecklab\.dk|[^\s]+\.stripe\.(?:com|network)|b\.stripecdn\.com):443$/gm).join('\n') + '\n          - api.nuget.org:443')
     .replace('      startup:\n', install + '      startup:\n'));
 }
 console.log(`Built ${provider}: ${commonFiles.length} shared + ${overlayFiles.length} provider files in ${target}`);
