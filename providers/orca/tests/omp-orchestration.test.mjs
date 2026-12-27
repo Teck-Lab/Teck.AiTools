@@ -325,6 +325,38 @@ test('a coordinator discovers connected Git projects and sends work to the selec
   assert.ok(!s.calls.some(c=>c.args?.[0]==='terminal'));
 });
 
+test('pencilfish strict tool payload launches one local operator, runs Bash and reports with no goal',async()=>{
+  const s=session();
+  await s.handlers.get('session_start')({},s.ctx);
+  const input={role:'operator',objective:'Start or reuse this workspace’s local Aspire stack and return its verified live URLs.',
+    acceptance:['Check for a healthy running instance first.','Report reachable dashboard and service URLs, or the exact runtime blocker.'],
+    constraints:'Runtime only in this workspace. No login tests.',issue:'',target_environment:'',target_project:'',
+    worktree:'current',workspace_key:'',parallel_key:'',parallel_reason:'',title:'Start local Aspire',name:'',
+    run:'run_b92e4f468a2a',deps:[],terminal:'',retry_request:''};
+  assert.equal(s.guard('orca_dispatch',input),undefined);
+  assert.equal(s.guard('write',{path:'xd://orca_dispatch',content:JSON.stringify(input)}),undefined);
+  assert.ok(s.guard('orca_dispatch',{...input,role:'executor'}).block);
+  for (const patch of [{target_environment:'remote'},{target_project:'github:example/repo'}])
+    assert.throws(()=>dispatchPlacement({...input,...patch}),/Use both/);
+  await s.tools.get('orca_dispatch').execute('start',input,undefined,undefined,s.ctx);
+  const starts=s.calls.filter(c=>c.args?.includes('worker-start'));
+  assert.equal(starts.length,1);
+  const args=starts[0].args;
+  assert.equal(args[args.indexOf('--worktree')+1],'current');
+  assert.equal(args[args.indexOf('--run')+1],input.run);
+  assert.ok(!args.includes('--environment'));
+  const spec=args[args.indexOf('--spec')+1];
+  assert.doesNotMatch(spec,/target_project|target_environment|retry_request/);
+  const worker=session('doer');
+  worker.setAssignment(JSON.parse(spec.split('\n')[0].slice('TECK_ORCA_ASSIGNMENT '.length)));
+  await worker.handlers.get('session_start')({},worker.ctx);
+  assert.equal(worker.guard('bash',{command:'bun run dev'}),undefined);
+  const report={action:'report',outcome:'succeeded',subject:'Started',body:'Verified dashboard'};
+  assert.equal(worker.guard('orca',report),undefined);
+  for (let i=0;i<2;i++) await worker.tools.get('orca').execute('result',report,undefined,undefined,worker.ctx);
+  assert.equal(worker.calls.filter(c=>c.args?.includes('worker_done')).length,1);
+});
+
 test('runtime-only work starts in the current checkout without guessed budgets or implementation helpers',async()=>{
   const s=session();
   await s.handlers.get('session_start')({},s.ctx);
@@ -347,11 +379,8 @@ test('runtime-only work starts in the current checkout without guessed budgets o
   await worker.handlers.get('session_start')({},worker.ctx);
   assert.ok(worker.pi.getActiveTools().includes('bash'));
   assert.ok(!worker.pi.getActiveTools().includes('task'));
-  assert.ok(worker.guard('bash',{}).block);
-  createdGoal(worker,input.objective);
   assert.equal(worker.guard('bash',{command:'bun run dev'}),undefined);
   assert.equal(worker.guard('orca',{action:'browser_preview',url:'http://127.0.0.1:24373'}),undefined);
-  assert.equal(worker.guard('goal',{op:'complete'}),undefined);
   for(const tool of ['edit','task','eval','orca_dispatch','github__push_files'])assert.ok(worker.guard(tool,{}).block,tool);
 });
 
@@ -366,6 +395,12 @@ test('only explicit launch settings set new coordinator and worker limits',async
   await s.tools.get('orca_dispatch').execute('start',{role:'operator',objective:'Start Aspire',acceptance:['Healthy'],constraints:'Leave running'},undefined,undefined,s.ctx);
   const args=s.calls.find(c=>c.args?.includes('worker-start')).args;
   assert.match(args[args.indexOf('--spec')+1], /"token_budget":54321/);
+  const worker=session('doer');
+  worker.setAssignment({role:'operator',objective:'Start Aspire',acceptance:['Healthy'],token_budget:54321});
+  await worker.handlers.get('session_start')({},worker.ctx);
+  assert.ok(worker.guard('bash',{}).block);
+  createdGoal(worker,'Start Aspire');
+  assert.equal(worker.guard('bash',{}),undefined);
 });
 
 test('spent budgets allow collecting existing results without authorizing new work',async()=>{

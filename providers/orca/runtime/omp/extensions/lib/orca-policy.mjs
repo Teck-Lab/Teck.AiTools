@@ -239,7 +239,23 @@ export function canRenameWorkerTab(list, handle, worktreeId) {
   return !!tab && genericWorkerName(tab.title ?? '') && tab.panes?.type === 'terminal' && tab.panes.handle === handle;
 }
 
+// Strict tool providers can fill every optional string with "". Treat those
+// placeholders like omitted arguments before both validation and execution.
+export function normalizeDispatch(input) {
+  const result = { ...input };
+  for (const key of ['target_environment','target_project','issue','workspace_key','parallel_key','parallel_reason','worktree','title','name','run','terminal','retry_request']) {
+    if (typeof result[key] === 'string' && !result[key].trim()) delete result[key];
+  }
+  return result;
+}
+
+export function localOperator(input) {
+  return input?.role === 'operator' && !input.target_environment && !input.target_project &&
+    !input.terminal && (!input.worktree || input.worktree === 'current');
+}
+
 export function dispatchPlacement(input) {
+  input = normalizeDispatch(input);
   if (input.target_environment !== undefined || input.target_project !== undefined) {
     if (!input.target_project?.trim() || !input.target_environment?.trim())
       throw Error('Use both target_project and target_environment from project_targets.');
@@ -294,10 +310,11 @@ export function assignment(input) {
   if (input.role === 'planner' && !/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/issues\/[1-9][0-9]*$/.test(input.issue ?? ''))
     throw Error('A planner requires its authorized parent GitHub issue URL');
   if (input.role === 'operator') return `TECK_ORCA_ASSIGNMENT ${JSON.stringify(input)}\n\n` +
-    'Create your assigned native goal first and wait for confirmation before Bash. Handle runtime operations directly in this checkout. ' +
+    (localOperator(input) && !input.token_budget ? 'Use Bash immediately under this live Dispatch without a native goal. ' :
+      'Create your assigned native goal first and wait for confirmation before Bash. ') +
     'Check for an existing healthy service before starting anything. Follow the repository launcher, report verified URLs promptly and keep secrets out of output. ' +
     'No implementation helpers, source edits, issue creation or publication. Escalate actual code fixes to the coordinator. ' +
-    'Complete the goal with evidence, then send worker_done and idle. On terminal failure drop the goal and report failed.';
+    'Only test login when explicitly requested. Send worker_done with evidence and idle. Report terminal failures promptly.';
   return `TECK_ORCA_ASSIGNMENT ${JSON.stringify(input)}\n\n` +
     'Use the native OMP goal tool to create this assignment objective before work. Keep its acceptance criteria in native todos. ' +
     'Follow the live Orca Task/Dispatch preamble. Own this assignment; native OMP helpers use no separate Orca Dispatches. Do not create a competing PR. ' +

@@ -21,6 +21,11 @@ test('isolated staging is deterministic and preserves canonical runtime assets',
   assert.deepEqual(first.provenance, second.provenance);
   assert.deepEqual(first.components.map(value => value.name), kitNames);
   for (const component of first.components) assert.ok(existsSync(component.descriptor));
+  const workflow = parse(readFileSync(first.components.find(c=>c.name==='workflow').descriptor, 'utf8'));
+  const steps = workflow.capabilities.find(c=>c.type.includes('/lifecycle@')).config.install;
+  const owner = steps.findIndex(s=>s.user==='0' && s.command==='chown agent:agent /opt/teck-aspire /opt/teck-aspire/bin');
+  assert.ok(owner >= 0);
+  assert.ok(steps.findIndex(s=>s.user==='agent' && s.command.includes('aspire setup --non-interactive')) > owner);
   const canonical = readFileSync(join(source, 'runtime/kits/workload/install-devtools.mjs'), 'utf8');
   assert.match(canonical, /installKubernetesTools\(\{ lock \}\);/);
   const isolated = readFileSync(join(dir, 'one/devtools/assets/install-devtools.mjs'), 'utf8');

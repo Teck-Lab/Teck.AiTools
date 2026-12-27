@@ -36,11 +36,16 @@ reassessed only for its affected scope; preserve the incomplete goal and checkou
 ## Coordinator: dispatch
 
 For runtime-only work in a project sandbox, use one `operator` dispatch with
-`worktree=current`. This includes starting Aspire, checking readiness and
-verifying local sign-ins. Keep the existing checkout. Check for an already
+`worktree=current`. Leave both remote targets empty. No native goal is needed
+for either side unless it has an explicit budget. Only verify local sign-ins
+when explicitly requested. Keep the existing checkout. Check for an already
 running stack before using the repository's documented launcher. Report the
 verified URLs as soon as available. An operator runs Bash directly, leaves
-source untouched and hands any code fixes back to the coordinator.
+source untouched and hands any code fixes back to the coordinator. Report
+the outcome directly and idle. Stop on a deterministic rejection. Rewording
+the objective does not fix a routing error.
+
+### Delivery work
 
 Create the assigned goal and wait for confirmation before starting work.
 Omit token budgets. If paused or limited, collect pending results with
@@ -138,7 +143,7 @@ the exact feature selector before claiming successful dispatch.
 Coordinate concurrent edits per file. Delivery roles may use native OMP task/wait
 helpers for its scoped work; unrestricted eval is executor-only. OMP owns their
 lifecycle; helpers return results to the parent rather than claiming its Orca
-Dispatch. Each Orca worker creates the exact native OMP assignment goal before
+Dispatch. Each delivery worker creates the exact native OMP assignment goal before
 work and completes it only with evidence,
 then reports through the live worker_done contract and idles.
 The structured report action stages a report submitted before native goal
