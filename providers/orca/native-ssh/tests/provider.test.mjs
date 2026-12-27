@@ -126,6 +126,54 @@ test('explicit preparation after manual deletion archives ownership and creates 
   assert.match(sshInstructions(a), /Run on/);
 });
 
+test('host opt-in binds GitHub before clone on each new VM, never on a ready VM', async t => {
+  const f = fixture(t);
+  writeFileSync(join(f.stateRoot, 'github.json'), '["Example/Project"]');
+  await prepareProject(f.options);
+  await prepareProject(f.options);
+  f.rows.clear();
+  await prepareProject(f.options);
+  const events = f.calls.filter(c=>c.args[0]==='secret'||c.args.includes('clone'));
+  assert.deepEqual(events.map(c=>c.args.includes('clone')?'clone':c.args[1]),['ls','set','clone','ls','set','clone']);
+  for (const c of events.filter(c=>c.args[1]==='set')) {
+    assert.deepEqual(c.args,['secret','set','github','--sandbox',f.name,'--command','gh auth token --hostname github.com','--no-input']);
+  }
+});
+
+test('no automatic credentials outside trusted host projects or over an existing secret', async t => {
+  const f = fixture(t);
+  await prepareProject(f.options);
+  assert.ok(!f.calls.some(c=>c.args[0]==='secret'));
+  writeFileSync(join(f.stateRoot, 'github.json'), '["example/project"]');
+  await prepareProject(f.options);
+  assert.ok(!f.calls.some(c=>c.args[0]==='secret'), 'ready VMs are not rebound');
+  f.rows.clear();
+  await prepareProject({...f.options,run:async (...args)=>{
+    const result = await f.run(...args);
+    return args[1][0]==='secret' && args[1][1]==='ls' ? 'github\n' : result;
+  }});
+  assert.ok(f.calls.some(c=>c.args[0]==='secret' && c.args[1]==='ls'));
+  assert.ok(!f.calls.some(c=>c.args[1]==='set'));
+});
+
+test('a project ID cannot authorize a different GitHub origin', async t => {
+  const f = fixture(t);
+  writeFileSync(join(f.stateRoot, 'github.json'), '["example/project"]');
+  await assert.rejects(prepareProject({...f.options, project:{...f.project,cloneUrl:'https://github.com/other/project.git'}}),/disagree/);
+  assert.ok(!f.calls.some(c=>c.args[0]==='secret'||c.args.includes('clone')));
+});
+
+test('credential resolver failure stops before clone and retry keeps the original VM', async t => {
+  const f = fixture(t);
+  writeFileSync(join(f.stateRoot,'github.json'),'["example/project"]');
+  await assert.rejects(prepareProject({...f.options,run:async (...args)=>{
+    if(args[1][1]==='set') throw Error('private command diagnostics');
+    return f.run(...args);
+  }}),e=>/gh auth status/.test(e.message)&&!e.message.includes('private command diagnostics'));
+  assert.ok(!f.calls.some(c=>c.args.includes('clone')));
+  assert.equal((await prepareProject(f.options)).sandboxId,'vm-1');
+});
+
 test('interrupted initial setup can retry safely without deleting or duplicating the VM', async t => {
   const f = fixture(t);
   await assert.rejects(prepareProject({ ...f.options, configure: async () => { throw Error('Configuration failed'); } }), /Configuration failed/);

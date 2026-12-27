@@ -60,6 +60,31 @@ export async function ensureKitBuilder({ run = command, lockRoot = join(homedir(
   });
 }
 
+// Only the host can opt a project into personal GitHub access. Docker resolves
+// the command on the host. Neither the recipe nor the guest handles the token.
+export async function provisionGitHub({ project, stateRoot, run }) {
+  const file = join(stateRoot, 'github.json');
+  if (!existsSync(file)) return;
+  const repositories = readJson(file);
+  if (!Array.isArray(repositories) || repositories.some(repo => typeof repo !== 'string' || !/^[a-z0-9-]+\/[a-z0-9_.-]+$/i.test(repo)))
+    throw Error('Expected a list of owner/repository names in the host github.json');
+  const repo = repositories.find(repo => project.id === 'github:' + repo.toLowerCase());
+  if (!repo) return;
+  const url = project.cloneUrl.toLowerCase();
+  const expected = 'https://github.com/' + repo.toLowerCase();
+  if (url !== expected && url !== expected + '.git')
+    throw Error('GitHub project and clone URL disagree. Refusing to attach a GitHub credential.');
+  const name = sandboxName(project.id);
+  const current = await run('sbx', ['secret', 'ls', '--sandbox', name, '--service', 'github', '--quiet']);
+  if (current.trim() === 'github') return;
+  if (current.trim()) throw Error('Unexpected GitHub credential listing. Existing credentials were left untouched.');
+  try {
+    await run('sbx', ['secret', 'set', 'github', '--sandbox', name, '--command', 'gh auth token --hostname github.com', '--no-input']);
+  } catch {
+    throw Error('Docker could not configure GitHub for ' + name + '. Check host gh auth status --hostname github.com and retry the recipe.');
+  }
+}
+
 export async function prepareProject({ project, assetRoot, stateRoot = stateDirectory(), run = command,
   configure = configureSandbox, ensureBuilder = ensureKitBuilder, resolveKits = selectKitRelease, sourceDevelopment = false,
   syncName = ensureNamingHook, syncPolicy = ensureWorkflowPolicy, prepareKubernetesHost=ensureKubernetesPrerequisites, startCluster=configureKubernetes, log = () => {}, recreateMissing = true, expectedSandboxId }) {
@@ -107,6 +132,8 @@ export async function prepareProject({ project, assetRoot, stateRoot = stateDire
     }
     // No custom Orca process, pairing, desktop DB write, listener or port mapping.
     await run('sbx', ['run', '--detach', '--name', name]);
+    // Retry an interrupted setup, but respect revocation on an existing VM.
+    if (state.phase === 'provisioning') await provisionGitHub({ project, stateRoot, run });
     await prepareKubernetesHost({name,assetRoot,run});
     if (state.phase === 'ready') {
       await syncName({ name, project: { ...project, name: state.displayName }, assetRoot, run });

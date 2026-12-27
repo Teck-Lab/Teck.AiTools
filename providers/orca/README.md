@@ -38,11 +38,16 @@ leaves the shared VM running.
    checkout in the same VM. On the host, `sbx ls` should show one VM for this
    project. Keep the VM if a check fails.
 
-Orca tests direct HTTPS Git push separately from GitHub App MCP publication.
-An unauthenticated dry run can fail for a public clone even when the App works.
-Test the App separately with a read-only repository lookup. Avoid adding global
-personal credentials. Claude login and a repository setup script are optional
-for this OMP smoke test.
+Orca checks HTTPS push access with a dry run to a probe branch. A public
+clone can succeed without that access. To use the host GitHub CLI login in
+trusted new project VMs, save a JSON array such as `["Teck-Lab/Teck.Cloud"]`
+in `~/.teck-orca-native-ssh/github.json` on the host. This is opt-in. The
+recipe matches both project ID and HTTPS origin and preserves an existing
+VM-scoped GitHub credential. Docker resolves `gh auth token --hostname github.com`
+on the host before clone and on refresh. The list selects VMs, **not** token
+permissions. Every workspace in a selected VM can use the account's GitHub
+access through Docker. Remove the entry and the VM's scoped secret to revoke
+access. GitHub App MCP publication remains separate.
 
 ### Run a local stack
 
@@ -52,7 +57,9 @@ operator checks for a running stack and handles startup and verification directl
 It can run Bash, so the no-edit instruction relies on agent compliance.
 Implementation still requires the regular executor.
 
-Goal mode stays enabled. For explicit per-session token caps set
+Local operator startup and reporting skip native goals by default. Login
+checks require an explicit request. Delivery work keeps native goals.
+For explicit per-session token caps set
 `TECK_ORCA_GOAL_TOKEN_BUDGET` for the coordinator and/or
 `TECK_ORCA_WORKER_TOKEN_BUDGET` for each new worker before starting the
 coordinator. Both are optional positive integers. Omit them to leave new goals
