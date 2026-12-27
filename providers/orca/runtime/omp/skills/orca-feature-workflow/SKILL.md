@@ -9,6 +9,14 @@ For a runtime-only request, skip the feature workflow. Use the
 [operator path](../orca-workers/SKILL.md) in the current project workspace.
 Leave application changes to separately authorized implementation work.
 
+For substantive features in OpenSpec repositories, follow the shared
+[OpenSpec lifecycle](references/lifecycle.md) through planning, implementation
+and final integration. Keep the technical plan in OpenSpec and link it from
+GitHub. Iterate on UI within the feature using the same executor, worktree and
+preview. Reopen only a materially changed decision. The final executor verifies,
+syncs and archives the completed change before independent review of the final
+head. Preserve explicit local-only, review and publication boundaries.
+
 One project shares one persistent sandbox and Orca daemon across its features.
 Each feature keeps one executor child per canonical issue or stable task key.
 Follow-ups and retries reuse that checkout, including after its old terminal was

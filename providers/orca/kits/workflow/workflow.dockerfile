@@ -69,10 +69,14 @@ RUN set -eu; \
     /out/usr/local/bin/ovnfs version | grep -F "${OVNFS_VERSION}"
 
 FROM docker.io/library/node:24.18.0-bookworm-slim@sha256:6f7b03f7c2c8e2e784dcf9295400527b9b1270fd37b7e9a7285cf83b6951452d AS openspec
-RUN npm install --global --prefix /opt/teck-openspec --no-audit --no-fund @fission-ai/openspec@2.2.0 \
-    && test "$(/opt/teck-openspec/bin/openspec --version)" = 2.2.0 \
+WORKDIR /opt/teck-openspec
+# A local install honors the tar override for OpenSpec's transitive skills package.
+RUN printf '%s\n' '{"private":true,"overrides":{"skills":{"tar":"8.2.1"}}}' > package.json \
+    && npm install --ignore-scripts --no-audit --no-fund @fission-ai/openspec@2.2.0 \
+    && test "$(node_modules/.bin/openspec --version)" = 2.2.0 \
+    && npm ls tar@8.2.1 \
     && mkdir -p /out/usr/local/bin \
-    && ln -s /opt/teck-openspec/bin/openspec /out/usr/local/bin/openspec
+    && ln -s /opt/teck-openspec/node_modules/.bin/openspec /out/usr/local/bin/openspec
 
 FROM scratch
 COPY --from=checks /out/ /
