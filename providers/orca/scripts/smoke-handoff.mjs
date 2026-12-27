@@ -9,7 +9,9 @@ import { readFileSync } from 'node:fs';
 
 const cli = process.argv[2] || 'multica';
 const skill = readFileSync(new URL('../runtime/omp/skills/orca-multica-handoff/SKILL.md', import.meta.url), 'utf8');
-const command = skill.match(/^multica (issue create .*?) < "\$brief"$/m)?.[1];
+const prefix = 'MULTICA_TOKEN="${MULTICA_BOOTSTRAP_PAT:?Missing Docker Multica binding}" MULTICA_SERVER_URL=https://multica.tecklab.dk multica ';
+const create = skill.split(/\r?\n/).find(line => line.startsWith(prefix + 'issue create '));
+const command = create?.slice(prefix.length).match(/^(issue create .*?) < "\$brief"$/)?.[1];
 assert.ok(command);
 const version = spawnSync(cli, ['version'], { encoding: 'utf8' });
 assert.match(version.stdout + version.stderr, /0\.17\.4/);

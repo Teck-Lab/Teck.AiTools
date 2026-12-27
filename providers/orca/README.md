@@ -231,33 +231,29 @@ The plugin leaves custom MCP endpoints and explicit choices alone.
 
 ### Multica handoff setup
 
-New Orca images include the checksum-pinned Multica 0.17.4 CLI. The existing
-Coolify server owns scheduling and remote workers. No local Multica runtime
-or daemon is registered. Only projects that will hand off need a credential.
-Use a dedicated Multica API token with the minimum required access. All
-workspaces in that VM can exercise the permissions of this token. Keep the
-daemon bootstrap token separate. Run this once on the Windows host, using
-the exact sandbox name from `sbx ls`. Never paste a token into chat or a command.
+Orca uses the bundled Multica 0.17.4 CLI as a client. The existing Coolify
+server schedules work on the remote squad. No local daemon or login is needed.
 
-```powershell
-$vm = Read-Host 'Orca sandbox name'
-if ([string]::IsNullOrWhiteSpace($vm)) { throw 'A sandbox name is required' }
-$pat = Read-Host 'Multica API token' -AsSecureString
-try {
-    [System.Net.NetworkCredential]::new('', $pat).Password |
-        sbx secret set-custom --sandbox $vm --host multica.tecklab.dk --env MULTICA_TOKEN --placeholder 'mul_{rand}' --value-stdin
-} finally {
-    $pat.Dispose()
-}
-```
+Docker Sandbox already supplies the `MULTICA_BOOTSTRAP_PAT` placeholder from
+the [shared host binding](../multica/README.md). If you have configured that
+binding, skip secret setup. The CLI needs the same placeholder under the name
+`MULTICA_TOKEN` only for each handoff command. Docker substitutes the real PAT
+in the outgoing Authorization header for `multica.tecklab.dk`.
 
-In a new Orca terminal, verify the proxy with a read-only request before
-asking for a transfer. If the placeholder is absent after binding, reopen
-the VM when idle and repeat the check. Never set the real token in the guest.
+Every workspace with this binding and network access to Multica can exercise
+the same PAT permissions. Only enable this access for trusted workspaces.
+Never print the placeholder, paste a token into Orca, or export the alias
+in a shell profile. Multica workers keep their task-scoped tokens.
+
+Verify access from the Orca terminal with this read-only command.
 
 ```sh
-test -n "${MULTICA_TOKEN:-}" && multica --server-url https://multica.tecklab.dk workspace list --output json
+MULTICA_TOKEN="${MULTICA_BOOTSTRAP_PAT:?Missing Docker Multica binding}" MULTICA_SERVER_URL=https://multica.tecklab.dk multica workspace list --output json
 ```
+
+If the binding is missing, verify the existing host binding and start a fresh
+VM session when idle. If access is denied, check that the kit allows
+`multica.tecklab.dk:443`. Keep work local until the read succeeds.
 
 The [handoff skill](runtime/omp/skills/orca-multica-handoff/SKILL.md) resolves
 project and squad IDs, checks for existing work, records the remote SHA,

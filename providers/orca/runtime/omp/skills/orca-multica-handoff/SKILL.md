@@ -11,13 +11,18 @@ The commands below show arguments. Substitute actual verified IDs and values.
 
 ## Resolve the destination before any writes
 
-Use the Docker-proxied MULTICA_TOKEN without reading or printing it. In this
-shell set `export MULTICA_SERVER_URL=https://multica.tecklab.dk`. Check
-`test -n "${MULTICA_TOKEN:-}"` and `multica workspace list --output json`.
-If the binding is missing or denied, report the setup step in the Orca README
-and keep the prototype local. Never substitute a worker or daemon credential.
-Export MULTICA_WORKSPACE_ID with the confirmed workspace UUID. Keep both
-variables in scope on every command, including after a shell change.
+Use the existing Docker placeholder. Prefix every Multica command below,
+including reads and updates, with the same two command-local assignments
+shown here. Never print either variable, enable shell tracing, persist a
+token, or use another login. Start with this read-only check.
+
+```sh
+MULTICA_TOKEN="${MULTICA_BOOTSTRAP_PAT:?Missing Docker Multica binding}" MULTICA_SERVER_URL=https://multica.tecklab.dk multica workspace list --output json
+```
+
+If the binding is missing or denied, stop and keep the prototype local.
+Report the setup step in the Orca README. Export MULTICA_WORKSPACE_ID with
+the confirmed workspace UUID for subsequent commands in each shell.
 
 Use `multica project list --output json` and `multica squad list --output json`
 to confirm the project and its remote coordination squad by UUID. Use the
@@ -46,7 +51,7 @@ ownership before reusing one. Do not duplicate or reopen completed work.
 For a new parent, pass the UTF-8 brief on stdin. For a requested start use
 
 ```sh
-multica issue create --project "$project_id" --assignee-id "$squad_id" --title "$title" --description-stdin --status todo --output json < "$brief"
+MULTICA_TOKEN="${MULTICA_BOOTSTRAP_PAT:?Missing Docker Multica binding}" MULTICA_SERVER_URL=https://multica.tecklab.dk multica issue create --project "$project_id" --assignee-id "$squad_id" --title "$title" --description-stdin --status todo --output json < "$brief"
 ```
 
 Append repeatable `--property 'Name=Value'` only for confirmed fields. Omit
