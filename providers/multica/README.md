@@ -17,6 +17,12 @@ The sandbox and container launchers give each Multica task a pinned `agent-brows
 
 Different tasks can share Steel for UI checks. Pinning prevents accidental navigation across tabs. It provides no security boundary. Cookies and origin storage are shared, so use separate browser contexts or instances for independent sign-ins and different trust levels.
 
+## Remote Commerce previews
+
+The full Docker worker includes Caddy for Teck.Cloud's native Aspire environment. Deploy the corresponding Teck.Coolify socket mount, DNS aliases and isolated tunnel connector first. The worker and leader reject the connector credential. Only the full worker runs the stack.
+
+In the existing issue checkout, use `multica env list` and reuse its running preview. Otherwise use `multica env start aspire` with the repository's declaration. Share the **Aspire Dashboard** sidebar entry. Stop it with `multica env stop aspire` after review. Two issue checkouts can reserve separate slots on one worker. Leave occupied slots alone. The following local connector instructions apply only to older, separate preview profiles.
+
 ## Private UI previews
 
 Use [Multica Environments](https://multica.ai/docs/environments) to supervise a real application after its issue run ends. [The example](examples/live-preview/) uses stock Compose, Node and Caddy on a trusted local Linux Docker Sandbox. Copy the three configuration files to `~/.local/share/teck/previews/<repository>/` on that worker. Set the hostname, port, app directory and readiness path in the TOML for each app. Keep the port unique on the host. For other runtimes use the application's existing foreground command and keep the same Multica lifecycle.

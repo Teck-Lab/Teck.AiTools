@@ -5,6 +5,18 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
+test('the worker rejects a leaked preview connector credential before setup', { skip: process.platform !== 'linux' }, () => {
+  const script = readFileSync(new URL('../container/worker-init.sh', import.meta.url), 'utf8');
+  for (const name of ['TUNNEL_TOKEN', 'MULTICA_PREVIEW_TUNNEL_TOKEN']) {
+    const result = spawnSync('/bin/sh', ['-s'], {
+      input: script, encoding: 'utf8', env: { PATH: '/nonexistent', [name]: 'test' },
+    });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Only the preview connector/);
+    assert.doesNotMatch(result.stderr, /test/);
+  }
+});
+
 test('worker startup waits for sidecars only on the full worker', { skip: process.platform !== 'linux' }, t => {
   const home = mkdtempSync(join(tmpdir(), 'multica-worker-'));
   t.after(() => rmSync(home, { recursive: true, force: true }));
