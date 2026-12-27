@@ -68,6 +68,21 @@ test('Hindsight maps the Docker secret placeholder to OMP without changing other
   assert.deepEqual(result.stdout.trim().split(/\r?\n/), ['sbx-cs-test-placeholder', 'sbx-cs-test-placeholder', 'proxy-managed']);
 });
 
+test('noninteractive Bash preserves Aspire certificate paths and defaults to the sandbox CA', { skip: !existsSync(bash) }, t => {
+  const root = mkdtempSync(join(tmpdir(), 'teck-bash-env-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const startup = join(root, 'environment.sh');
+  writeFileSync(startup, environmentScript({ id: 'test' }));
+  for (const certificate of [undefined, '', '/tmp/teck commerce/keycloak/server.crt']) {
+    const env = { ...process.env, BASH_ENV: startup.replaceAll('\\', '/') };
+    if (certificate === undefined) delete env.NODE_EXTRA_CA_CERTS;
+    else env.NODE_EXTRA_CA_CERTS = certificate;
+    const result = spawnSync(bash, ['--noprofile', '--norc', '-c', 'printf "%s" "$NODE_EXTRA_CA_CERTS"'], { env, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, certificate || '/etc/ssl/certs/ca-certificates.crt');
+  }
+});
+
 test('guest scripts parse in a real shell and preserve an Orca terminal routing environment', { skip: !existsSync(bash) }, () => {
   const project = { id: "github:example/o'reilly" };
   const syntax = spawnSync(bash, ['-n'], { input: installationScript('/tmp/teck-native-ssh-check', project), encoding: 'utf8' });

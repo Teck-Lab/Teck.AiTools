@@ -21,6 +21,9 @@ export function nativeEnvironment(project) {
 
 export const environmentScript = project => Object.entries(nativeEnvironment(project))
   .map(([key, value]) => key === 'HINDSIGHT_API_KEY' ? 'export HINDSIGHT_API_KEY="${HINDSIGHT_API_KEY:-proxy-managed}"' :
+    // Bun runs package scripts through Bash. BASH_ENV sources this file again
+    // after Aspire has passed the development certificate to each frontend.
+    key === 'NODE_EXTRA_CA_CERTS' ? `export NODE_EXTRA_CA_CERTS="\${NODE_EXTRA_CA_CERTS:-${value}}"` :
     key === 'TECK_KIND_MODE' ? 'export TECK_KIND_MODE="${TECK_KIND_MODE:-sandbox}"' :
     key === 'HINDSIGHT_API_TOKEN' ? 'export HINDSIGHT_API_TOKEN="$HINDSIGHT_API_KEY"' : `export ${key}=${quote(value)}`).join('\n') + '\n';
 
