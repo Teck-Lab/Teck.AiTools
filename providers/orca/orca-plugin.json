@@ -31,8 +31,7 @@
     "settings": [
       { "key": "refreshSeconds", "title": "Sandbox refresh interval (seconds)", "type": "integer", "default": 30, "minimum": 15, "maximum": 300 },
       { "key": "runtimeDetails", "title": "Check versions and KIND in running sandboxes", "type": "boolean", "default": true },
-      { "key": "showStatusBar", "title": "Show sandbox status in status bar", "type": "boolean", "default": true },
-      { "key": "autoOpenOffice", "title": "Open Agent Office when a project sandbox starts", "type": "boolean", "default": true }
+      { "key": "showStatusBar", "title": "Show sandbox status in status bar", "type": "boolean", "default": true }
     ],
     "vmRecipes": [
       {

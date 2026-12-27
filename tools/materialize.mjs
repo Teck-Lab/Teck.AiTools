@@ -24,8 +24,14 @@ function walk(root, prefix = '') {
 const shared = path.join(repo, 'shared');
 const overlay = path.join(repo, 'providers', provider);
 if (!existsSync(shared) || !existsSync(overlay)) throw new Error('Run npm run import first');
-const commonFiles = walk(shared).filter(file => provider !== 'orca' ||
-  !/^(?:kits\/omniroute\/|runtime\/omp\/(?:compression-combos\.json|orchestration\.yml|models\.yml|agents\/(?:implementation-worker|technical-planner)\.md)$)/.test(file.split(path.sep).join('/')));
+const commonFiles = walk(shared).filter(file => {
+  if (provider !== 'orca') return true;
+  const relative = file.split(path.sep).join('/');
+  if (relative.startsWith('kits/office/') || relative.startsWith('kits/omniroute/')) return false;
+  if (relative.startsWith('runtime/omp/skills/agent-office/')) return false;
+  if (/^runtime\/omp\/extensions\/(?:agent-office\.|lib\/(?:office-|agent-office\.LICENSE))/.test(relative)) return false;
+  return !/^runtime\/omp\/(?:compression-combos\.json|orchestration\.yml|models\.yml|agents\/(?:implementation-worker|technical-planner)\.md)$/.test(relative);
+});
 const overlayFiles = walk(overlay);
 const commonSet = new Set(commonFiles.map((file) => file.toLowerCase()));
 for (const file of overlayFiles) {
@@ -55,6 +61,7 @@ if (provider === 'orca') {
   update('runtime/omp/config.yml', text => renderOmpConfig(text).replace('  eager: preferred', '  eager: default'));
   update('runtime/omp/mcp.json', text => {
     const config = JSON.parse(text);
+    delete config.mcpServers.agentoffice;
     config.mcpServers['github-projects'].enabled = false;
     return JSON.stringify(config, null, 2) + '\n';
   });

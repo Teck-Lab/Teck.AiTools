@@ -27,7 +27,7 @@ function fixture(t) {
     }
     return '';
   };
-  const options = { project, stateRoot, assetRoot: stateRoot, run, resolveKits: () => ({kind:'source-development',args:['fixture-workload','--kit','fixture-credentials']}), configure: async () => calls.push({ program: 'configure', args: [] }), ensureBuilder: async () => {}, syncName: async () => {}, syncPolicy: async () => {}, prepareOffice: async () => calls.push({ program: 'prepare-office', args: [] }), prepareKubernetesHost: async () => calls.push({ program: 'prepare-kubernetes-host', args: [] }) };
+  const options = { project, stateRoot, assetRoot: stateRoot, run, resolveKits: () => ({kind:'source-development',args:['fixture-workload','--kit','fixture-credentials']}), configure: async () => calls.push({ program: 'configure', args: [] }), ensureBuilder: async () => {}, syncName: async () => {}, syncPolicy: async () => {}, prepareKubernetesHost: async () => calls.push({ program: 'prepare-kubernetes-host', args: [] }) };
   return { project, name, rows, calls, options, stateRoot, run };
 }
 

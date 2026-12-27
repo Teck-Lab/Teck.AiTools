@@ -3,11 +3,10 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileS
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const kitNames = Object.freeze(['base', 'omp', 'devtools', 'browser', 'kubernetes', 'workflow', 'office', 'litellm', 'mcphub']);
+export const kitNames = Object.freeze(['base', 'omp', 'devtools', 'browser', 'kubernetes', 'workflow', 'litellm', 'mcphub']);
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const slash = value => value.replaceAll('\\', '/');
 const digest = value => createHash('sha256').update(value).digest('hex');
-const officePath = path => path.startsWith('skills/agent-office/') || /^(?:extensions\/agent-office\.(?:ts|mjs)|extensions\/lib\/(?:office-(?:usage|plan|mcp|mcp-server)\.mjs|agent-office\.LICENSE))$/.test(path);
 
 export function stageKitSources({ source = repository, destination } = {}) {
   if (!destination) throw Error('A fresh output directory is required');
@@ -54,14 +53,8 @@ export function stageKitSources({ source = repository, destination } = {}) {
   // Only repository-controlled static assets are eligible. Host profiles,
   // credentials, sessions and local settings are never copied into a context.
   const ompFiles = ['config.yml', 'lsp.json', 'mcp.json', 'models.yml', 'orca-guides.json', 'reviewer.yml', 'RULES.md', 'skill-snapshots.json', 'WATCHDOG.yml'];
-  const profile = (input, path) => copy(input, `${officePath(path) ? 'office' : 'workflow'}/assets/omp/${path}`);
-  for (const file of ompFiles) {
-    if (file === 'mcp.json') copy(`runtime/omp/${file}`, `workflow/assets/omp/${file}`, text => {
-      const value = JSON.parse(text); delete value.mcpServers.agentoffice;
-      return JSON.stringify(value, null, 2) + '\n';
-    });
-    else profile(`runtime/omp/${file}`, file);
-  }
+  const profile = (input, path) => copy(input, 'workflow/assets/omp/' + path);
+  for (const file of ompFiles) profile('runtime/omp/' + file, file);
   for (const directory of ['agents', 'extensions', 'scripts', 'skills']) walk(`runtime/omp/${directory}`, (input, path) => profile(input, `${directory}/${path}`));
   for (const file of ['omp-launch.mjs', 'omp-launch-policy.mjs', 'omp-session.mjs', 'omp-session-extension.ts']) copy(`runtime/${file}`, `workflow/assets/launch/${file}`);
   copy('runtime/project-name.mjs', 'workflow/assets/launch/project-name.mjs');

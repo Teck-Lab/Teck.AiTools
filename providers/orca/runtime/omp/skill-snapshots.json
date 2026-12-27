@@ -2,10 +2,6 @@
   "source": "Teck.Paseo import with Orca lifecycle skills",
   "files": [
     {
-      "name": "agent-office/SKILL.md",
-      "sha256": "bee58db8d609194b21e5e9ec9383579b4b9bc6e26081330df5b765d54ee3ae85"
-    },
-    {
       "name": "aspire-deployment/references/aws.md",
       "sha256": "7892c04f1b3b7cffcb070c9334dbfe294d346efcaabdc0bb5402d742f443b50e"
     },

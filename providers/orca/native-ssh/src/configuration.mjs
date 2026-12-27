@@ -2,7 +2,7 @@ import { cpSync, mkdtempSync, rmSync, mkdirSync, readFileSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { quote } from './system.mjs';
-import { workflowFiles, workflowDigest, upgradeMcp } from '../workflow-assets.mjs';
+import { workflowFiles, workflowDigest, upgradeMcp, retiredEntrypoints } from '../workflow-assets.mjs';
 
 // Orca owns every ORCA_* value and the CLI's PATH precedence in its terminals.
 export function nativeEnvironment(project) {
@@ -121,8 +121,9 @@ export async function ensureWorkflowPolicy({ name, assetRoot, run }) {
     const merge = `const fs=require('node:fs');const p='/home/agent/.omp/agent/mcp.json';const c=(${upgradeMcp.toString()})(JSON.parse(fs.readFileSync(p)));fs.writeFileSync(p,JSON.stringify(c,null,2)+'\\n');`;
     await run('sbx', ['exec', '-i', '-u', 'root', name, 'sh', '-s'], { input: [
       'set -eu', ...copy,
-      'legacy=/home/agent/.omp/agent/extensions/orca-orchestration.mjs',
-      'if test -f "$legacy"; then mv -fT -- "$legacy" "$legacy.disabled"; fi', `node -e ${quote(merge)}`, 'chown agent:agent /home/agent/.omp/agent/mcp.json',
+      'for legacy in ' + retiredEntrypoints.map(path => quote('/home/agent/.omp/agent/' + path)).join(' ') + '; do',
+      '  if test -f "$legacy"; then mv -fT -- "$legacy" "$legacy.disabled"; fi',
+      'done', `node -e ${quote(merge)}`, 'chown agent:agent /home/agent/.omp/agent/mcp.json',
       `printf '%s' ${quote(digest)} > /home/agent/.omp/agent/teck-workflow.sha256`,
       'chown agent:agent /home/agent/.omp/agent/teck-workflow.sha256', `rm -rf -- ${quote(remote)}`,
     ].join('\n') + '\n' });

@@ -37,7 +37,6 @@
     "smoke:panel-update": "node scripts/smoke-sandbox-update.mjs",
     "bundle:kubernetes": "node scripts/bundle-kubernetes.mjs",
     "vendor:yaml": "node scripts/vendor-yaml.mjs",
-    "bundle:office": "node scripts/bundle-agent-office.mjs",
     "deploy:local": "node scripts/deploy-local.mjs",
     "bundle:keycloak-skills": "node scripts/bundle-keycloak-skills.mjs"
   }

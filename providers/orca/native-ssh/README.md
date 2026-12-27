@@ -28,15 +28,7 @@ Use Docker build -> kind load docker-image -> kubectl apply -k deployment/local.
 
 ## Development and validation
 
-The pixel office runs on the host through the Teck-Lab Agent Office fork. Orca starts one shared browser/server service, with agent controls disabled, and a loopback-only reverse SSH tunnel per owned running Docker Sandbox. The OMP extension emits lifecycle/tool/approval metadata and native helper relationships; prompts, arguments and tool outputs are excluded. The office shows Docker Sandboxes in its cloud wing. A disconnected office never blocks OMP.
-
-The plugin bundles the compiled fork so teammates need no adjacent Agent Office checkout. Maintainers refresh it with the bundle:office task after building the fork. For a watched dev plugin, deploy:local installs both immutable runtimes before publishing the new plugin entry; publishing a build before installation can otherwise reference a missing release.
-
-The office transport runs in a small owner-monitored Node helper. On Windows it probes the system OpenSSH client, falling back to Git for Windows' OpenSSH if the system client cannot launch from the plugin worker. Closing or reloading the plugin closes its tunnels; it never starts a stopped sandbox for the office.
-
-Each connection uses a fresh guest loopback port recorded in `/etc/teck-orca/office.json`. This prevents an older SSH session's cleanup from colliding with the replacement listener. On Windows, cleanup closes the owned SSH process tree, including its Docker proxy.
-
-OMP discovers the observer through `extensions/agent-office.ts`, which imports its ESM implementation. Existing sessions must be reopened/resumed to load it; `/reload-plugins` in OMP 18.16.0 does not reload extension code. Existing Pixtuoid binaries, service and observer files are retired when an owned running sandbox connects. Older immutable kits retain a no-op at their former startup path so they still boot. New images contain no Pixtuoid or ttyd.
+For a watched dev plugin, deploy:local installs both immutable runtimes before publishing the new plugin entry.
 
 ## Aspire KIND mode
 

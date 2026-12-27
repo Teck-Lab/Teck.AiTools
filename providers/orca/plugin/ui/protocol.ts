@@ -4,7 +4,7 @@ export type Snapshot = {
   target?: { orca: string; omp: string };
   managedTarget?: string;
   updates?: Record<string, { state: string; message: string; at: number }>;
-  settings: { refreshSeconds: number; runtimeDetails: boolean; showStatusBar: boolean; autoOpenOffice?: boolean };
+  settings: { refreshSeconds: number; runtimeDetails: boolean; showStatusBar: boolean };
   activityError?: string | null;
   activity: { id: string; parentId?: string; kind: string; workspace: string; sandbox: string;
     terminalId: string | null; title: string | null; agent: string | null; state: string; stateStartedAt: number | null;
@@ -27,7 +27,6 @@ declare module 'orca' {
   interface PluginRequests {
     'sandbox.status': { input: undefined; output: Snapshot };
     'sandbox.update': { input: { projectId: string; sandboxId: string }; output: { accepted: boolean } };
-    'sandbox.office': { input: { projectId: string; sandboxId: string }; output: { opened: boolean } };
   }
   interface PluginPanelEvents { 'sandbox.changed': Snapshot }
 }

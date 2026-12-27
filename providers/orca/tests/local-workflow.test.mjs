@@ -44,6 +44,13 @@ test('the supplementary MCP is opt-in without replacing private settings or expl
   }
 });
 
+test('remove only the bundled Office binding on upgrade', () => {
+  const bundled = { type: 'stdio', command: 'node', args: ['/home/agent/.omp/agent/extensions/lib/office-mcp.mjs'] };
+  const custom = { type: 'http', url: 'https://example.test/office' };
+  assert.equal(upgradeMcp({mcpServers:{agentoffice:bundled}}).mcpServers.agentoffice, undefined);
+  assert.equal(upgradeMcp({mcpServers:{agentoffice:custom}}).mcpServers.agentoffice, custom);
+});
+
 test('both image paths ship the client and network route without a daemon or token', () => {
   for (const base of ['kits/workflow/workflow', 'runtime/kits/workload/workload']) {
     const dockerfile = read(base + '.dockerfile');

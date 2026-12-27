@@ -77,20 +77,6 @@ Teck.Cloud and Teck.GitOps work to their respective project sandboxes. Resolve
 placement with the live CLI, give each checkout one writer and return results
 through native messages. No custom dispatch extension or Claude login is needed.
 
-The plugin installs Agent Office's bundled stdio MCP server in OMP automatically,
-preserving any existing Office MCP connection and other server settings. All roles
-can use its five tools under the shared `agent-office` skill: meaningful status
-changes, peer checks before shared edits, milestone shouts, verified-win
-celebrations and a rare optional table flip. Native handlers retain text scrubbing
-and cooldowns. Only their intentional public structured signals are relayed by the
-observer; peer snapshots use the authenticated project tunnel. No extra server URL
-or token is needed. Office availability is never a work or acceptance gate.
-
-OMP token counts use cumulative own-assistant usage, including normalized cache
-usage, with separate parent/helper ledgers and replay-safe office totals. They
-exclude helper aggregates and inherited fork history. The OMP icon uses the
-official pi mark on monitor/TV screens and the top-right agent legend.
-
 ## Setup and GUI workflow
 
 Requires Orca 1.4.248+, host Node 22+, Docker Sandboxes 0.51+, OpenSSH, a Docker login and configured Docker-managed LiteLLM/MCPHub/Hindsight service credentials. Private HTTPS clones and direct Git writes also require Git credentials for the project sandbox. Tokens stay in Docker's credential store.
@@ -142,21 +128,9 @@ Older bundled-daemon project/feature sandboxes retain their data and **Teck: Rec
 
 ## Sandbox status in Orca
 
-**Agent Office:** the plugin starts our bundled [Agent Office fork](https://github.com/Teck-Lab/agent-office)
-locally and opens its browser view when an owned sandbox starts, reusing a live
-viewer. Use **Open pixel office** in Overview to reopen it, or turn off automatic
-opening in Panel settings. Orca sessions and their native OMP helpers appear in the office.
-Historical role metadata may be available on resumed sessions. New sessions
-use native identities and may appear in the cloud area.
-Orca retains workspace, terminal and sandbox ownership. The office runs with agent
-control and transcript/cloud discovery disabled. Authenticated events travel through
-a guest loopback relay through Docker's host-service proxy; no LAN listener or
-firewall change is required. The plugin scopes network access to that sandbox,
-the Office host port, GET /healthz and POST /api/ingest. Fresh connections are
-checked on refresh so an alive helper cannot conceal a broken listener.
-Existing OMP sessions must be reopened/resumed to load the observer. Pixtuoid is removed
-from new images and cleaned up in owned running sandboxes when the plugin connects.
-See [native runtime details](native-ssh/README.md).
+The panel lists owned VMs present in Docker, including stopped VMs. It keeps
+ownership warnings for replaced VMs. Records for deleted VMs are retained for
+recovery without adding a stale sidebar entry.
 
 The plugin requires Orca 1.4.248 or newer. Open **Teck sandbox** in the right sidebar,
 use **Teck: Sandbox status** in the command palette, or click the Teck status-bar
@@ -377,15 +351,3 @@ The vendored YAML 2.9.1 package includes reproducible linear-time scalar patches
 for the four CodeQL ReDoS findings. `npm run check` verifies all vendor hashes
 offline; `npm run vendor:yaml` is explicit dependency maintenance. See the
 [security validation](docs/validation-yaml-security-2026-10-30.md).
-## OMP goal/task whiteboard
-
-Agent Office has a pixel whiteboard to the left of the elevator, aligned with
-the TV. Click it, use **Whiteboard**, or press **B** to see available native goals and todo progress. Creating a goal is optional.
-
-This read-only view sends sanitized, bounded goal/task titles and blocker
-notes through the existing authenticated observer connection. It does not
-transmit prompts or tool contents. New OMP sessions use the updated observer;
-already running sessions adopt it on their normal reload. Large plans show an
-explicit preview notice. See
-[validation](docs/validation-office-whiteboard-2026-11-09.md).
-

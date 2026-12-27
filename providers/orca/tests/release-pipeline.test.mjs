@@ -25,7 +25,7 @@ test('set uses every actual digest and rejects missing, duplicate, foreign and m
   const rows=receipts();
   const descriptor=YAML.parse(setDescriptor(rows));
   assert.equal(descriptor.kind,'set');
-  assert.equal(descriptor.kits.length,9);
+  assert.equal(descriptor.kits.length,components.length);
   assert.deepEqual(descriptor.kits,rows.map(({ref,digest})=>({ref,digest})));
   assert.equal(descriptor.build,undefined);
   for(const invalid of [rows.slice(1),[rows[0],...rows.slice(0,-1)],rows.map((r,i)=>i? r:{...r,version:'1.2.4'}),
