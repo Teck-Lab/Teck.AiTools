@@ -26,6 +26,9 @@ COPY --from=docker-cli /usr/local/libexec/docker/cli-plugins/ /usr/local/libexec
 COPY worker-init.sh worker.sh /usr/local/lib/teck-multica/
 COPY configure-omp.mjs /usr/local/lib/teck-multica/configure-omp.mjs
 COPY --chmod=0755 agent-browser.sh /usr/local/bin/agent-browser
+# Create the destination before a downstream COPY --chmod=0444 adds the
+# Steel recipe. An implicit parent can inherit the file mode and block agent.
+RUN install -d -o root -g root -m 0755 /etc/teck
 # OMP advertises ovnfs when it is on PATH, even with a different isolation backend.
 RUN rm /usr/local/bin/ovnfs \
     && groupadd --gid 2375 teck-docker \
@@ -39,6 +42,8 @@ ENV DOCKER_HOST=unix:///run/multica-docker/docker.sock \
 
 USER agent
 RUN set -eux; \
+    test -x /etc/teck; \
+    test ! -w /etc/teck; \
     umask 077; \
     install -d -m 700 ~/.cache; \
     mkdir -p ~/.multica ~/multica_workspaces ~/.omp/agent/sessions \
