@@ -60,7 +60,7 @@ task:
   agentModelOverrides:
     reviewer: litellm/gpt-6.2-sol
     security-reviewer: litellm/gpt-6.2-sol
-  eager: preferred
+  eager: default
   isolation:
     enabled: true
 github:

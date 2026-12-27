@@ -84,15 +84,18 @@ export async function readSandboxStatus({ root, run = statusCommand, runtimeDeta
   const results = [];
   for (const project of projects) {
     const row = rows.find(item => item.name === project.name);
-    const result = { ...project, state: !row ? 'missing' : row.id !== project.id ? 'ownership-mismatch' : row.status,
+    // Ownership records outlive deleted VMs. Keep them for recovery, not display.
+    if (!row) continue;
+    const result = { ...project, state: row.id !== project.id ? 'ownership-mismatch' : row.status,
       cpus: row?.id === project.id ? row.cpus ?? null : null,
       memory: row?.id === project.id ? row.memory ?? null : null, runtime: null, error: null };
     if (result.state === 'running' && runtimeDetails) {
       try {
         // Re-check immediately before exec: sbx exec can wake a stopped VM.
         const current = inventory(await run('sbx', ['ls', '--json'])).find(item => item.name === project.name);
-        if (current?.id !== project.id || current.status !== 'running') {
-          result.state = current?.id !== project.id ? 'ownership-mismatch' : current.status;
+        if (!current) continue;
+        if (current.id !== project.id || current.status !== 'running') {
+          result.state = current.id !== project.id ? 'ownership-mismatch' : current.status;
         } else {
           const raw = JSON.parse(await run('sbx', ['exec', '-u', 'agent', project.name, 'node', '-e', guestStatusProbe]));
           // Discard unknown guest output fields; never relay arbitrary JSON.

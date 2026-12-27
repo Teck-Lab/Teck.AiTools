@@ -1,12 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/can1357/oh-my-pi/main/packages/coding-agent/src/config/mcp-schema.json",
   "mcpServers": {
-    "agentoffice": {
-      "type": "stdio",
-      "command": "node",
-      "args": ["/home/agent/.omp/agent/extensions/lib/office-mcp.mjs"],
-      "timeout": 5000
-    },
     "github": {
       "type": "http",
       "url": "https://mcp.tecklab.dk/mcp/github",
@@ -18,13 +12,18 @@
     "github-projects": {
       "type": "http",
       "url": "https://mcp.tecklab.dk/mcp/github-projects",
-      "headers": { "Authorization": "Bearer ${MCPHUB_API_KEY}" },
-      "timeout": 120000
+      "headers": {
+        "Authorization": "Bearer ${MCPHUB_API_KEY}"
+      },
+      "timeout": 120000,
+      "enabled": false
     },
     "firecrawl": {
       "type": "http",
       "url": "https://mcp.tecklab.dk/mcp/firecrawl",
-      "headers": { "Authorization": "Bearer ${MCPHUB_API_KEY}" },
+      "headers": {
+        "Authorization": "Bearer ${MCPHUB_API_KEY}"
+      },
       "timeout": 120000
     },
     "searxng": {
@@ -37,5 +36,3 @@
     }
   }
 }
-
-

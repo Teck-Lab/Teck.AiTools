@@ -3,13 +3,11 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 export function workflowFiles(ompRoot, launchRoot) {
-  const roots = ['extensions/agent-office.ts', 'extensions/agent-office.mjs', 'extensions/orca-orchestration.mjs', 'extensions/lib/orca-policy.mjs', 'extensions/lib/github-plan-scope.mjs', 'extensions/lib/issue-worktree.mjs',
-    'extensions/lib/office-tools.mjs', 'extensions/lib/office-usage.mjs', 'extensions/lib/office-plan.mjs', 'extensions/lib/office-mcp.mjs', 'extensions/lib/office-mcp-server.mjs', 'extensions/lib/agent-office.LICENSE',
-    'extensions/protect-credentials.js', 'extensions/hide-secret-scanning-values.js',
+  const roots = ['extensions/protect-credentials.js', 'extensions/hide-secret-scanning-values.js',
     'extensions/omniroute-research.ts', 'extensions/lib/mcphub-client.mjs', 'extensions/lib/mcphub-search.mjs', 'extensions/lib/mcphub-firecrawl.mjs',
-    'orchestration.yml', 'RULES.md', 'WATCHDOG.yml', 'agents/technical-planner.md',
+    'RULES.md', 'WATCHDOG.yml', 'agents/technical-planner.md',
     'agents/implementation-worker.md', 'agents/implementer.md', 'agents/senior-implementer.md', 'agents/correctness-reviewer.md', 'agents/security-auditor.md',
-    'skills/agent-office', 'skills/orca-feature-workflow', 'skills/orca-workers', 'skills/github-execution-planning', 'skills/github-publication',
+    'skills/orca-feature-workflow', 'skills/orca-workers', 'skills/orca-prototype', 'skills/orca-deliver', 'skills/orca-multica-handoff', 'skills/github-execution-planning', 'skills/github-publication',
     'skills/orca-cli', 'skills/orchestration', 'skills/orca-per-workspace-env', 'orca-guides.json',
     'skills/dotnet-unit-testing', 'skills/dotnet-integration-testing', 'skills/dotnet-test-execution', 'skills/dotnet-test-quality',
     'skills/browser-end-to-end-testing', 'skills/nx-run-tasks', 'skills/nx-workspace', 'skills/aspire', 'skills/aspire-init', 'skills/aspireify',
@@ -32,3 +30,23 @@ export function workflowFiles(ompRoot, launchRoot) {
   return files;
 }
 export const workflowDigest = files => createHash('sha256').update(Buffer.concat(files.flatMap(([path, bytes]) => [Buffer.from(path), bytes]))).digest('hex');
+
+export const retiredEntrypoints = [
+  'extensions/orca-orchestration.mjs', 'extensions/agent-office.ts',
+  'extensions/agent-office.mjs', 'skills/agent-office/SKILL.md',
+];
+
+// Used by both the native SSH recipe and the panel updater. Only migrate
+// the old Teck default. Preserve user-defined servers and explicit choices.
+export function upgradeMcp(config) {
+  const servers = config.mcpServers ??= {};
+  const office = servers.agentoffice;
+  if (office?.type === 'stdio' && office.command === 'node' && office.args?.length === 1 &&
+      office.args[0] === '/home/agent/.omp/agent/extensions/lib/office-mcp.mjs') delete servers.agentoffice;
+  const legacy = servers['github-projects'];
+  if (legacy?.url === 'https://mcp.tecklab.dk/mcp/github-projects' && legacy.enabled === undefined)
+    legacy.enabled = false;
+  servers.firecrawl ??= { type: 'http', url: 'https://mcp.tecklab.dk/mcp/firecrawl',
+    headers: { Authorization: 'Bearer ${MCPHUB_API_KEY}' }, timeout: 120000 };
+  return config;
+}
