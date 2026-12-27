@@ -43,6 +43,15 @@ test('sandbox and worker run the same bounded first-use checks as agent', () => 
   assert.match(script, /terraform init -backend=false/);
 });
 
+test('the worker prepares a root-owned Steel recipe directory before dropping privileges', () => {
+  const dockerfile = readFileSync(new URL('../container/Container.Dockerfile', import.meta.url), 'utf8');
+  const [install, runtime] = dockerfile.split('FROM teck-base AS worker')[1].split('USER agent');
+  assert.match(install, /install -d -o root -g root -m 0755 \/etc\/teck\b/);
+  const checks = runtime.split('USER root')[0];
+  assert.match(checks, /test -x \/etc\/teck;/);
+  assert.match(checks, /test ! -w \/etc\/teck;/);
+});
+
 test('documentation checks stay bounded from planning through implementation', () => {
   for (const file of ['workflow-product-plan.md', 'workflow-product-plan-review.md', 'kits/multica/workspaces-AGENTS.md']) {
     const text = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
