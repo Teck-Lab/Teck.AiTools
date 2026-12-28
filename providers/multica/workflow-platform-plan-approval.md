@@ -1,1 +1,3 @@
 The project lead reviews Hopper's verdict and the exact committed OpenSpec revision or concise internal plan linked from the Multica parent. Approval records the accepted revision and moves to In Progress; a requested change returns to Plan for correction and renewed review. No implementation subissues or rollout start before approval. Preserve explicit deployment authorization where the platform change needs it; plan approval alone does not grant permission to apply production infrastructure.
+
+During implementation, Coordination reconciles changed sub-issues once per native delivery wakeup. Preserve existing review, project lead approval and rollout gates. Advance only after stage closure and acceptance.
