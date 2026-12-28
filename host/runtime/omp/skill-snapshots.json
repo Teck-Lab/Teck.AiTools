@@ -2246,6 +2246,50 @@
       "sha256": "43294244fa5d6bf2c7c36483ee09d1f49c150c7867c1d113cea085be1a727051"
     },
     {
+      "name": "stripe-best-practices/LICENSE",
+      "sha256": "04460ff88cf26c5801e062b9b2847bfebd3f08c1432f97dc0124edfbbb6d671b"
+    },
+    {
+      "name": "stripe-best-practices/references/atlas.md",
+      "sha256": "eea5aeb9c7e958dfd54241bc36aa316974592cffe915362fe811459b9e745722"
+    },
+    {
+      "name": "stripe-best-practices/references/billing.md",
+      "sha256": "f70be3bd4b29cce746d8cfcb037d722efd7ba29f6513f28979da6316766ad7e9"
+    },
+    {
+      "name": "stripe-best-practices/references/connect.md",
+      "sha256": "205f9304e75825239ed08e362e252a6ee34854e54118010647fb7eb08c90aa6f"
+    },
+    {
+      "name": "stripe-best-practices/references/payments.md",
+      "sha256": "5797b68695e6a542b17f92efd086dda970d64336ad910100c811e8415ef21586"
+    },
+    {
+      "name": "stripe-best-practices/references/security.md",
+      "sha256": "c460390214fa8288829b57bafec4460d96c1f6cbe4357b9b4345e796086e4e02"
+    },
+    {
+      "name": "stripe-best-practices/references/tax.md",
+      "sha256": "79bf48e86b57f19b591792296a9d76384839b4b193768d5787b1a4a3ece9b1ac"
+    },
+    {
+      "name": "stripe-best-practices/references/treasury.md",
+      "sha256": "ccd38ef29a654b2c59bde4d56e5537af6a89f10a7297ed0b87c3b9e9f2bb8ffa"
+    },
+    {
+      "name": "stripe-best-practices/SKILL.md",
+      "sha256": "0b73cc40793e150c6500b79a5f531eff47222d6710f512a1cc2827624d6b59f1"
+    },
+    {
+      "name": "stripe-docs/LICENSE",
+      "sha256": "04460ff88cf26c5801e062b9b2847bfebd3f08c1432f97dc0124edfbbb6d671b"
+    },
+    {
+      "name": "stripe-docs/SKILL.md",
+      "sha256": "af38e784edcdb2f1b273825705c749c1fb3a2614a25875d0705abde02eaa603f"
+    },
+    {
       "name": "ui-sdk/LICENSE",
       "sha256": "435087d9b0747b2f9869dc1bf83ad9706390f30ced27e9b10289e5031c0bad21"
     },
