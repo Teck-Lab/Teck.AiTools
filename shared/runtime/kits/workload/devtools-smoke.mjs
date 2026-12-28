@@ -63,6 +63,7 @@ async function initialize(command, args) {
 try {
   assert.notEqual(process.getuid(), 0, 'Run toolkit verification as the agent user');
   assert.equal(run('dotnet', ['--version']), lock.dotnet.version);
+  assert.equal(run('dotnet', ['ef', '--version']).split('\n').at(-1), lock.dotnetEf.version);
   assert.ok(run('aspire', ['--version']).startsWith(lock.aspire.version));
   assert.equal(run('tsc', ['--version']), `Version ${lock.npm.typescript}`);
   const cs = join(root, 'csharp');

@@ -43,6 +43,14 @@ for (const sdk of [lock.dotnet10, lock.dotnet]) {
 }
 link('/usr/share/dotnet/dotnet', '/usr/local/bin/dotnet');
 if (execFileSync('dotnet', ['--version'], { encoding: 'utf8' }).trim() !== lock.dotnet.version) throw Error('Unexpected default .NET SDK');
+const ef = lock.dotnetEf;
+const feed = '/tmp/teck-ef-feed';
+mkdirSync(feed);
+const pkg = 'dotnet-ef.' + ef.version + '.nupkg';
+download('https://api.nuget.org/v3-flatcontainer/dotnet-ef/' + ef.version + '/' + pkg, feed + '/' + pkg, ef.sha256);
+run('dotnet', ['tool', 'install', 'dotnet-ef', '--version', ef.version, '--source', feed, '--tool-path', '/opt/teck-ef']);
+rmSync(feed, { recursive: true });
+link('/opt/teck-ef/dotnet-ef', '/usr/local/bin/dotnet-ef');
 const aspire = lock.aspire;
 mkdirSync('/opt/teck-aspire/bin', { recursive: true });
 download(`https://github.com/microsoft/aspire/releases/download/v${aspire.version}/aspire-cli-linux-${arch}-${aspire.version}.tar.gz`, '/tmp/teck-aspire.tar.gz', aspire.sha256[arch]);
@@ -73,10 +81,10 @@ if (process.argv.includes('--pack')) {
   // Keep the final kit layer below Docker's path-component inventory limit.
   // The lifecycle expands the complete toolchain into each new feature VM.
   run('tar', ['-C', '/', '-czf', '/tmp/teck-devtools-runtime.tar.gz',
-    'usr/share/dotnet', 'opt/teck-aspire', 'opt/teck-devtools', 'opt/teck-debuggers', 'usr/local/lib/omnisharp',
+    'usr/share/dotnet', 'opt/teck-aspire', 'opt/teck-ef', 'opt/teck-devtools', 'opt/teck-debuggers', 'usr/local/lib/omnisharp',
     'home/agent/.local/opt/js-debug', 'usr/local/bin/netcoredbg',
     ...readdirSync('/opt/teck-devtools/bin').map(name => 'usr/local/bin/' + name),
-    ...['dotnet', 'aspire', 'omnisharp', 'marksman', 'terraform-ls', 'helm_ls', 'kind', 'kubectl', 'helm', 'stripe'].map(name => 'usr/local/bin/' + name)]);
+    ...['dotnet', 'dotnet-ef', 'aspire', 'omnisharp', 'marksman', 'terraform-ls', 'helm_ls', 'kind', 'kubectl', 'helm', 'stripe'].map(name => 'usr/local/bin/' + name)]);
 }
 
 }

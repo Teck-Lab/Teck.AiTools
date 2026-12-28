@@ -28,6 +28,7 @@ test('sandbox and worker run the same bounded first-use checks as agent', () => 
   const script = read('kits/multica/verify-tools.sh');
   const tools = JSON.parse(read('../../shared/runtime/kits/workload/devtools.json'));
   assert.ok(script.includes(`test "$(dotnet --version)" = "${tools.dotnet.version}"`));
+  assert.ok(script.includes(`dotnet ef --version | grep -Fx ${tools.dotnetEf.version}`));
   assert.ok(script.includes(`--framework net${tools.dotnet.version.split('.').slice(0, 2).join('.')}`));
   assert.ok(script.includes(tools.dotnet10.version.replaceAll('.', '\\.')));
   assert.ok(script.includes(tools.aspire.version.replaceAll('.', '\\.')));
@@ -271,7 +272,10 @@ test('Multica kit routes LiteLLM through Docker-managed credentials and stages r
     for (const host of ['api.stripe.com', 'docs.stripe.com', 'stripecli-ws-nw.stripe.com', 'checkout.stripe.com']) {
       assert.ok(hosts.includes(host + ':443'), host);
     }
-    assert.ok(readStaged('devtools/assets/export-devtools.mjs').includes("'stripe'"));
+    const exports = readStaged('devtools/assets/export-devtools.mjs');
+    assert.ok(exports.includes("'/opt/teck-ef'") && exports.includes("'dotnet-ef'"));
+    assert.ok(readStaged('devtools/assets/install-devtools.mjs').includes('ef.sha256'));
+    assert.ok(exports.includes("'stripe'"));
     assert.ok(readStaged('devtools/assets/install-devtools.mjs').includes('stripe.sha256[arch]'));
     assert.match(readStaged('multica/skills/stripe-best-practices/references/billing.md'), /[Bb]illing/);
     assert.match(readStaged('multica/skills/stripe-docs/SKILL.md'), /stripe docs/);
