@@ -31,6 +31,7 @@ echo 'Checking .NET restore and build without external feeds'
 # Keep first-run sentinels and any development certificate out of the image.
 export DOTNET_CLI_HOME="$scratch" DOTNET_GENERATE_ASPNET_CERTIFICATE=false DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true
 test "$(dotnet --version)" = "11.0.101"
+dotnet ef --version | grep -Fx 11.0.1
 dotnet --list-sdks | grep -q '^10\.0\.405 '
 dotnet new console --framework net11.0 --no-restore --output app
 mkdir feed

@@ -6,6 +6,10 @@
       "arm64": "cb8d2352cd729ecfdbf77df0f4fcd35304913bf4a6ad446c07a83b88190a51ec95a643372deca51e5d5ae24a7e539f347daefb7f8b3a20daf7c84d7d6847de7e"
     }
   },
+  "dotnetEf": {
+    "version": "11.0.1",
+    "sha256": "22de88a91374ea664482c11f5eaec7ad73fc91a61854bb198b6e3dd8debba920"
+  },
   "dotnet10": {
     "version": "10.0.405",
     "sha512": {
