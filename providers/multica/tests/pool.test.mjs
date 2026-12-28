@@ -136,7 +136,7 @@ test('staged shared kits are complete and provider overlay is separate', () => w
     assert.deepEqual(document.errors, [], `${name} YAML is invalid`);
     assert.equal(document.toJS().kind, name === 'base' ? 'workload' : 'mixin');
   }
-  assert.match(readFileSync(join(destination, 'omp/omp.dockerfile'), 'utf8'), /@oh-my-pi\/pi-coding-agent@19\.8\.14/);
+  assert.match(readFileSync(join(destination, 'omp/omp.dockerfile'), 'utf8'), /@oh-my-pi\/pi-coding-agent@19\.8\.15/);
   const version = '0.18.0';
   const provider = JSON.parse(readFileSync(join(here, '../provider.json'), 'utf8'));
   const multica = YAML.parse(readFileSync(join(destination, 'multica/multica.yaml'), 'utf8'));

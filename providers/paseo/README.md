@@ -13,7 +13,7 @@ Paseo Desktop / CLI on Windows
 Project Docker Sandbox
     ├─ Paseo daemon 0.15.4 (loopback port 6767)
     ├─ official OMP plugin 5.6.3
-    ├─ OMP 18.20.0 and project worktrees
+    ├─ OMP 19.8.15 and project worktrees
     └─ .NET, Node, Bun, browsers, Kubernetes tools, Docker Engine
 ```
 
