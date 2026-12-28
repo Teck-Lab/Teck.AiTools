@@ -28,7 +28,8 @@ test('sandbox and worker run the same bounded first-use checks as agent', () => 
   const script = read('kits/multica/verify-tools.sh');
   const tools = JSON.parse(read('../../shared/runtime/kits/workload/devtools.json'));
   assert.ok(script.includes(`test "$(dotnet --version)" = "${tools.dotnet.version}"`));
-  assert.ok(script.includes(`dotnet ef --version | grep -Fx ${tools.dotnetEf.version}`));
+  assert.ok(script.includes("ef_version=$(dotnet ef --version 2>&1)"));
+  assert.ok(script.includes(`"$ef_version" | tr -d '\\r' | grep -Fx ${tools.dotnetEf.version}`));
   assert.ok(script.includes(`--framework net${tools.dotnet.version.split('.').slice(0, 2).join('.')}`));
   assert.ok(script.includes(tools.dotnet10.version.replaceAll('.', '\\.')));
   assert.ok(script.includes(tools.aspire.version.replaceAll('.', '\\.')));
