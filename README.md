@@ -39,6 +39,36 @@ The Multica server deployment belongs in `Teck.Coolify/src/multica`. The [Multic
 
 Orca and Multica use the same LiteLLM model catalogue, local RTK and server-side Headroom. Orca uses its native SSH plugin, worktree orchestration and desktop browser. Multica provides its own daemon and managed Git credentials. The [OmniRoute compression profiles](docs/omniroute-compression.md) apply to the legacy routing used by Paseo.
 
+## Try the .NET build cache
+
+The shared devtools kit includes the [ChilliCream build cache CLI](https://github.com/ChilliCream/build-cache/blob/main/docs/developers.md). MSBuild server reuse stays enabled. The image does not register the plugin, enable graph builds or share outputs across worktrees.
+
+For a trial, start at the root of a **trusted, disposable Git clone** in a sandbox. Use a separate clone because linked worktrees share cache settings. The following Bash subshell isolates MSBuild registration from other agents. Pick an SDK project and set `project` to its relative path.
+
+```bash
+project=src/services/commerce/orders/Orders.Host/Orders.Host.csproj
+(
+  set -eu
+  profile=$(mktemp -d)
+  trap 'rm -rf -- "$profile"' EXIT
+  export HOME="$profile" DOTNET_CLI_HOME="$profile"
+  export XDG_CONFIG_HOME="$profile/.config" XDG_DATA_HOME="$profile/.local/share" XDG_CACHE_HOME="$profile/.cache"
+  dotnet build-cache install
+  dotnet build-cache enable
+  dotnet build-cache status "$project"
+  dotnet restore "$project"
+  dotnet build "$project" -c Release --no-restore -v:n
+  dotnet clean "$project" -c Release
+  dotnet build "$project" -c Release --no-restore -v:n
+  dotnet clean "$project" -c Release
+  dotnet build "$project" -c Release --no-restore -v:n -p:ChilliCreamBuildCacheMode=Verify
+)
+```
+
+Check that status shows an enabled plugin, the second build reports hits, and Verify compares all expected projects with zero differences. Verify can exit successfully even when outputs differ. Discard the trial clone afterwards. Enabling the cache writes a Git-excluded `Directory.Build.rsp` and keeps data under `.git/chillicream-build-cache` even after uninstall.
+
+Use ordinary builds for release evidence. Teck.Cloud Debug builds generated different Hot Reload keys and static web assets during verification. Experimental worktree sharing also changed output paths and yielded no hits on the second checkout.
+
 ## Published Docker Sandbox kits
 
 For private image and Helm pulls from inside a sandbox, see [Docker Hardened Images](#docker-hardened-images).

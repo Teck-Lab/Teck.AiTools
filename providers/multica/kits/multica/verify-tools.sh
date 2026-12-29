@@ -33,6 +33,8 @@ export DOTNET_CLI_HOME="$scratch" DOTNET_GENERATE_ASPNET_CERTIFICATE=false DOTNE
 test "$(dotnet --version)" = "11.0.101"
 ef_version=$(dotnet ef --version 2>&1)
 printf '%s\n' "$ef_version" | tr -d '\r' | grep -Fx 11.0.1
+dotnet tool list --tool-path /opt/teck-build-cache | awk '$1 == "chillicream.build.cache.tool" && $2 == "0.1.2" && $3 == "dotnet-build-cache" { ok=1 } END { exit !ok }'
+dotnet build-cache status | grep -Fx 'User-level install: no'
 dotnet --list-sdks | grep -q '^10\.0\.405 '
 dotnet new console --framework net11.0 --no-restore --output app
 mkdir feed

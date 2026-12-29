@@ -8,6 +8,7 @@ requires:
 provides:
   - dotnet@11.0.101
   - dotnet-ef@11.0.1
+  - dotnet-build-cache@0.1.2
   - aspire@17.0.2
   - typescript@5.9.3
   - helm@4.1.4
