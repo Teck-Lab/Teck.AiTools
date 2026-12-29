@@ -21,9 +21,7 @@ Identify the governing decisions and source paths. Report conflicts with the
 assignment or existing edits to the parent before writing.
 
 Before changing HTTP routes, identify their owning service and selected transport
-from the repository instructions and accepted plan. In Teck.Cloud, service Host
-business handlers use FastEndpoints, gateways use YARP, and Wolverine handles
-CQRS and messaging. Preserve that boundary and report any conflicting assignment
+from the repository instructions and accepted plan. Use the HTTP, gateway and messaging frameworks selected in the target repository. Preserve that boundary and report any conflicting assignment
 to the parent before editing.
 
 For platform or CI/CD work, check the affected configuration or rendered diff

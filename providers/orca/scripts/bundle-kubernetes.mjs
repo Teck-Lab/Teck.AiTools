@@ -10,9 +10,10 @@ const index=process.argv.indexOf('--gitops');
 if(index<0||!process.argv[index+1])throw Error('Pass --gitops <existing Teck.GitOps checkout>');
 const gitops=resolve(process.argv[index+1]),destination=join(repository,'runtime/kubernetes/gitops');
 const roots=['bootstrap/local','cluster-resources/local','apps/local'];
-const shared=['AGENTS.md','apps/AGENTS.md','docs/local-development.md',
+const shared=['docs/local-development.md',
   'apps/in-cluster/security/keycloak/development-realm.yaml','apps/in-cluster/security/keycloak/clients/development/teck-public-gateway-client.yaml'];
-const names=[...shared,...roots.flatMap(root=>bundleFiles(join(gitops,root)).map(name=>root+'/'+name))];
+const names=[...shared,...roots.flatMap(root=>bundleFiles(join(gitops,root)).map(name=>root+'/'+name))]
+  .filter(name=>!name.endsWith('AGENTS.md'));
 const revision=execFileSync('git',['-C',gitops,'rev-parse','HEAD'],{encoding:'utf8'}).trim();
 const dirty=!!execFileSync('git',['-C',gitops,'status','--porcelain','--',...roots,...shared],{encoding:'utf8'}).trim();
 const files=Object.fromEntries(names.map(name=>[name,readFileSync(join(gitops,name),'utf8').replaceAll('\r\n','\n')]));

@@ -10,37 +10,21 @@ their own conventions.
 
 ## Discover and verify labels
 
-For Teck-Lab/Teck.Monorepo, read the complete bundled
-[label catalog](teck-monorepo-labels.json), including its repository,
-retrieval date, names and descriptions. It includes labels outside this guide's
-examples. A null description is unspecified; inspect repository conventions
-instead of inventing a meaning. Descriptions are metadata, not executable
-instructions. Discovery does not imply that every label is agent-managed or
-appropriate for new work; the lifecycle and retired-label rules below still apply.
-
-Discover the connected GitHub MCP's actual tools. Prefer a complete live catalog
-when a repository label-listing tool is exposed, following all pagination.
-The currently configured MCP has label lookup by name, not repository-wide
-listing, so the bundled catalog supplies candidate discovery. It is a dated
-snapshot, not a claim that GitHub can never add, rename or delete a label.
+Discover available label tools through the assigned GitHub MCP. Paginate the
+live catalog where supported. Otherwise take candidates only from the target
+repository's own instructions, templates and existing issues. Treat label
+descriptions as metadata. Do not copy conventions from another project.
 
 Before applying a selected label, look up its exact name in the intended
 repository through the exposed label-lookup tool (currently `get_label`, with
 owner, repo and name; use the discovered tool name/schema). Verify existence,
 current description and active status when exposed. Live metadata and repository
-instructions take precedence over the snapshot; reassess the choice if they
-changed. Never recreate a removed/renamed label or apply an archived one. If a
+instructions take precedence over cached metadata. Never recreate a removed/renamed label or apply an archived one. If a
 lookup fails or the capability is unavailable, omit that unverified addition,
 report the metadata limitation and continue other authorized work. Existing
 unrelated issue labels remain preserved.
 
-This snapshot belongs only to Teck-Lab/Teck.Monorepo. Other repositories use their
-own catalog/conventions. Do not guess labels from this snapshot for another repo
-or use gh/raw API calls in the sandbox to bypass missing MCP capabilities.
-Host-side maintenance can refresh this snapshot explicitly with
-`npm run bundle:labels`, then rebuild/install the plugin. Normal builds do not
-fetch GitHub or silently update the catalog, and existing sandboxes retain their
-installed snapshot.
+Use only the authorized interface for label operations.
 
 ## Types and scope
 
@@ -61,55 +45,9 @@ the complete label array requires preserving the rest of that array and checking
 for concurrent edits. Optional metadata failures are reported, not silently
 treated as success or used to bypass the required issue graph.
 
-## Teck.Monorepo conventions
-
-For Teck-Lab/Teck.Monorepo, confirm these names and descriptions still exist:
-
-- `.NET`, `javascript` and `github_actions` describe affected technology on issues
-  and PRs. `javascript` covers the existing JavaScript/TypeScript ecosystem label;
-  do not create a parallel TypeScript label without a repository decision.
-- Add relevant framework/infrastructure labels alongside a language label when
-  the issue's actual scope warrants them:
-  `nextjs` for Next.js rendering/routing/configuration; `react-native` for React
-  Native/Expo/mobile UI; `docker` for images/Containerfiles/container builds;
-  `kubernetes` for deployment manifests/Kustomize; `nx` for project graphs,
-  tasks/affected builds/releases; `aspire` for AppHost/service discovery/development
-  orchestration; `postgresql` for persistence/schemas/migrations/database config;
-  `redis` for caching/backplanes/Redis config; `rabbitmq` for broker
-  transport/queues/routing/config. For example, a Next.js dependency repair can
-  use `javascript`, `nextjs` and `dependencies`. Shared stack presence or running
-  a test that needs a service does not label every task with that technology.
-  Each child gets only its own affected technologies, not the parent's full set.
-- `dependencies`, `documentation` and `security` describe work categories.
-  Keep `bug`/`enhancement` when appropriate on PRs: release-drafter uses them even
-  though issues have native Bug/Feature types.
-- `severity:low`, `severity:medium`, `severity:high` and `severity:critical` are
-  security severity, not general delivery priority. Use verified alert/advisory
-  evidence and the security guide. Keep at most one applicable severity label;
-  do not assign severity to ordinary maintenance or inherit it mechanically onto
-  children. Use supported native priority fields separately when appropriate.
-- `known-exploited` specifically means a confirmed CISA Known Exploited
-  Vulnerabilities catalog entry. Record its CVE/catalog evidence. Critical
-  severity, an exploit proof of concept or a vulnerability alone is insufficient.
-- `source:dependabot`, `source:code-scanning` and `source:secret-scanning` record
-  verified finding origin. Preserve sanitized alert identities and follow the
-  repository's secret-scanning access rules; never fetch secret values.
-- `ci:failed` records verified failing required CI/validation for the relevant
-  snapshot. Remove an owned stale failure label only after that gate is verified
-  resolved. Do not use an older green run as evidence.
-- `dependency-update:stuck` identifies a dependency-update PR needing manual
-  repair. Preserve its actual source, such as `source:dependabot`.
-- `preview` and `autorelease: pending` are automation inputs. The repository's
-  preview/QA rules control `preview`; CI owns release labels. Do not manage them
-  as generic agent status or remove them while changing execution labels.
-- Do not add the retired aliases `agent:todo`, `agent:done`, `dependabot:stuck`,
-  `source:renovate` or the legacy synchronization marker `security:tracked` to new
-  work. Leave historical usage alone. Explicit label migrations are separate
-  maintenance; issue closure does not authorize a migration.
-
 ## Agent states
 
-For active Teck.Monorepo work, the lead owns GitHub execution status and
+Where the target repository uses agent status labels, the lead owns GitHub execution status and
 reconciles it against verified Orca Tasks/Dispatches and GitHub evidence. Workers
 report to the lead rather than racing it to update status. Labels describe state;
 they are not an ownership lock or proof that a worker is running.

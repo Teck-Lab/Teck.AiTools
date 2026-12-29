@@ -29,4 +29,4 @@ When /etc/teck-orca/kubernetes.json exists, one persistent KIND cluster starts f
 
 Use teck-kube kubectl for direct commands with the dedicated kubeconfig; do not change the default context. Run real connectivity/migration/test Jobs and inspect failures, rather than treating apply success as test success. teck-kube cleanup deletes only the recorded worktree namespace with UID checks and keeps the shared cluster/operators.
 
-Application manifests belong in deployment/; platform definitions remain apps/local/ and bootstrap/local/ in Teck.GitOps. The workspace uses kindnet without Istio/Cilium; it does not validate production mesh, HA or GitOps delivery. Never silently replace an owned cluster after topology/pin changes. Existing draft delivery clusters require explicit migration.
+Application manifests belong in deployment/; platform definitions remain apps/local/ and bootstrap/local/ in the linked GitOps checkout. The workspace uses kindnet without Istio/Cilium; it does not validate production mesh, HA or GitOps delivery. Never silently replace an owned cluster after topology/pin changes. Existing draft delivery clusters require explicit migration.
