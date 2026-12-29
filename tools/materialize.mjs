@@ -73,14 +73,16 @@ if (provider === 'orca') {
   // mixins. Give it the same build stages and installation commands.
   const workflow = read('kits/workflow/workflow.dockerfile');
   const [stages, copies] = workflow.split('FROM scratch\n');
-  const install = read('kits/workflow/workflow.yaml').split('      install:\n')[1];
-  if (!copies?.includes('COPY --chown=') || !install?.includes('rtk init')) throw Error('Review Orca workload composition');
+  const [install, startup] = read('kits/workflow/workflow.yaml').split('      install:\n')[1].split('      startup:\n');
+  if (!copies?.includes('COPY --chown=') || !install.includes('rtk init') || !startup?.includes('swap.sh')) throw Error('Review Orca workload composition');
+  copyFileSync(path.join(target, 'kits/workflow/swap.sh'), path.join(target, 'runtime/kits/workload/swap.sh'));
   update('runtime/kits/workload/workload.dockerfile', text => text
     .replace('FROM scratch\nCOPY --from=full-build / /', stages.slice(stages.indexOf('FROM ')) +
       'FROM scratch\nCOPY --from=full-build / /\n' + copies.split('COPY --chown=')[0])
     .replace('ca-certificates curl libnss3-tools', 'ca-certificates curl fuse3 libnss3-tools'));
   update('runtime/kits/workload/workload.yaml', text => text
     .replace('          - api.nuget.org:443', read('kits/base/base.yaml').match(/^          - (?:multica\.tecklab\.dk|[^\s]+\.stripe\.(?:com|network)|b\.stripecdn\.com):443$/gm).join('\n') + '\n          - api.nuget.org:443')
-    .replace('      startup:\n', install + '      startup:\n'));
+    .replace('      startup:\n', install + '      startup:\n')
+    .replace('\n\n  - type: com.docker.sandbox/agent-context@1', '\n' + startup + '\n  - type: com.docker.sandbox/agent-context@1'));
 }
 console.log(`Built ${provider}: ${commonFiles.length} shared + ${overlayFiles.length} provider files in ${target}`);

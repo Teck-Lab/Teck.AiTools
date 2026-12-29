@@ -75,6 +75,8 @@ test('resume preserves the original project name even when its working directory
   const initial = { ...env, ORCA_REPO_URL: project.cloneUrl, ORCA_REPO_PATH: '/repos/Teck.Monorepo', ORCA_PROJECT_NAME: 'Teck.Monorepo' };
   const created = await make(initial)('create');
   assert.equal(created.userData.projectName, 'Teck.Monorepo');
+  assert.equal(options.project.cpus, 8);
+  assert.equal(options.project.memory, '20g');
   await make({ ...env, ORCA_REPO_PATH: '/home/agent/project' })('resume', { recipeResult: created });
   assert.equal(options.project.name, 'Teck.Monorepo');
 });

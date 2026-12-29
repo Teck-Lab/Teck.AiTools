@@ -147,6 +147,7 @@ export async function prepareProject({ project, assetRoot, stateRoot = stateDire
       else throw Error('Unknown sandbox kit selection');
       state = { version: 1, projectId: project.id, displayName: project.name, cloneUrl: project.cloneUrl,
         sandboxName: name, projectRoot, cpus: project.cpus, memory: project.memory, phase: 'creating', sandboxId: null,
+        compressedSwap: project.kubernetes !== 'workspace',
         ...(kit.kind === 'published' ? { kitRelease: { version: kit.version, reference: kit.reference, digest: kit.digest } } : {}) };
       writeJson(path, state);
       const env = Object.entries(nativeEnvironment(project)).flatMap(([key, value]) => ['--env', `${key}=${value}`]);
@@ -164,6 +165,11 @@ export async function prepareProject({ project, assetRoot, stateRoot = stateDire
     // No custom Orca process, pairing, desktop DB write, listener or port mapping.
     log(current ? 'Connecting to the existing VM' : 'Starting the new VM');
     await run('sbx', ['run', '--detach', '--name', name]);
+    // Older ownership records stay unchanged. Managed KIND nodes require swap off.
+    if (state.compressedSwap && state.phase === 'provisioning') {
+      log('Enabling 4 GiB swap with Zswap compression');
+      await run('sbx', ['exec', '-u', 'root', name, '/bin/sh', '/usr/local/lib/teck-orca/swap.sh', '--enable']);
+    }
     // Retry an interrupted setup, but respect revocation on an existing VM.
     if (state.phase === 'provisioning') await provisionGitHub({ project, stateRoot, run, sandboxId: state.sandboxId, log });
     log('Preparing workspace prerequisites');

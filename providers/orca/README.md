@@ -181,7 +181,9 @@ this action never performs. It does not stop KIND or remove Docker data.
 
 Native VMs are named teck-orca-ssh-<project-hash>. Creation is serialized and pinned to verified ownership/provider identity. Suspend and worktree deletion retain the shared VM. Resume never substitutes a missing/replaced VM; a new workspace create can explicitly replace a manually deleted VM and archive its old metadata. Archived records do not recover deleted files or conversations.
 
-Defaults are 8 CPU / 16g memory; native-ssh/projects.json configures projects. Existing VM sizes remain unchanged. The repository is cloned at /home/agent/project; local uncommitted changes and local-only commits are not copied. OMP startup restores recorded project/worktree/pane sessions at an idle prompt; stopped processes and interrupted tool turns are not replayed.
+New native project VMs default to 8 CPUs and 20 GiB RAM. Projects can override these settings in native-ssh/projects.json. The plugin enables [4 GiB swap with Zswap compression](native-ssh/README.md#memory) on new native VMs without managed KIND. Existing VM sizes and swap settings remain unchanged.
+
+The repository is cloned at /home/agent/project. Local uncommitted changes and local-only commits are not copied. OMP startup restores recorded project/worktree/pane sessions at an idle prompt. Stopped processes and interrupted tool turns are not replayed.
 
 The workload permits HTTPS to quay.io and *.quay.io, plus the existing SDK/browser download hosts and Docker default allowlist. Proxy-managed service credentials are used; host personal credential helpers are not copied. See [native runtime details](native-ssh/README.md).
 

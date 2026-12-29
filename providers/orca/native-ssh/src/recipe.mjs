@@ -27,7 +27,7 @@ export function createLifecycle({ env = process.env, assetRoot = root, stateRoot
     const cloneUrl = env.ORCA_REPO_URL?.trim() || previous?.cloneUrl || configured?.cloneUrl ||
       (await run('git', ['-C', env.ORCA_REPO_PATH || process.cwd(), 'remote', 'get-url', 'origin'])).trim();
     const project = { id, name: configured?.name || previous?.projectName || env.ORCA_PROJECT_NAME?.trim() || env.ORCA_REPO_NAME?.trim() || basename(env.ORCA_REPO_PATH || process.cwd()), cloneUrl,
-      cpus: configured?.cpus ?? 8, memory: configured?.memory ?? '16g',kubernetes:configured?.kubernetes??false };
+      cpus: configured?.cpus ?? 8, memory: configured?.memory ?? '20g', kubernetes: configured?.kubernetes ?? false };
     // Retry can arrive after the host was registered but before Orca created a
     // worktree. Pin it to the owned VM, just like resume.
     let expectedSandboxId = mode === 'resume' ? previous.sandboxId : undefined;

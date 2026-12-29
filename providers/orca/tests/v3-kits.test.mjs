@@ -32,6 +32,17 @@ test('isolated staging is deterministic and preserves canonical runtime assets',
   assert.doesNotMatch(isolated, /installKubernetesTools\(\{ lock \}\);/);
   assert.match(isolated, /installDebugTools\(\{ lock \}\);/);
   assert.ok(existsSync(join(dir, 'one/kubernetes/assets/kubernetes-prerequisites.sh')));
+  const boot = workflow.capabilities.find(c => c.type.includes('/lifecycle@')).config.startup;
+  const swap = { command: '/bin/sh /usr/local/lib/teck-orca/swap.sh', user: '0' };
+  const workloadDir = join(source, 'runtime/kits/workload');
+  const workload = parse(readFileSync(join(workloadDir, 'workload.yaml'), 'utf8'));
+  for (const hooks of [boot, workload.capabilities.find(c => c.type.includes('/lifecycle@')).config.startup]) {
+    assert.equal(hooks.filter(hook => hook.command === swap.command && hook.user === swap.user).length, 1);
+  }
+  assert.deepEqual(readFileSync(join(dir, 'one/workflow/swap.sh')), readFileSync(join(workloadDir, 'swap.sh')));
+  for (const dockerfile of [join(dir, 'one/workflow/workflow.dockerfile'), join(workloadDir, 'workload.dockerfile')]) {
+    assert.match(readFileSync(dockerfile, 'utf8'), /COPY --chmod=0555 swap.sh \/usr\/local\/lib\/teck-orca\//);
+  }
 }));
 
 test('Orca ships the LiteLLM profile and isolated helpers without Multica daemon permissions', () => temporary(dir => {
