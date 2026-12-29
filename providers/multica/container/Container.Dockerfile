@@ -24,6 +24,7 @@ RUN --mount=type=bind,from=preview-caddy,source=/usr/bin/caddy,target=/tmp/caddy
 COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker
 COPY --from=docker-cli /usr/local/libexec/docker/cli-plugins/ /usr/local/libexec/docker/cli-plugins/
 COPY worker-init.sh worker.sh /usr/local/lib/teck-multica/
+COPY --chmod=0555 worker-resources.sh /usr/local/lib/teck-multica/
 COPY configure-omp.mjs /usr/local/lib/teck-multica/configure-omp.mjs
 COPY --chmod=0755 agent-browser.sh /usr/local/bin/agent-browser
 # Create the destination before a downstream COPY --chmod=0444 adds the
@@ -62,6 +63,7 @@ RUN set -eux; \
     omp --version; agent-browser --version; docker compose version; docker buildx version
 
 RUN --network=none timeout -k 5s 180s /bin/sh /usr/local/lib/teck-multica/verify-tools.sh
+RUN command -v flock && test -x /usr/local/lib/teck-multica/build-tools/dotnet && test -x /usr/share/dotnet/dotnet
 
 USER root
 WORKDIR /home/agent

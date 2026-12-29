@@ -19,6 +19,11 @@ case "${MULTICA_WORKER_MODE:-worker}" in
             fi
             sleep 2
         done
+        export MULTICA_DAEMON_MAX_CONCURRENT_TASKS="${MULTICA_DAEMON_MAX_CONCURRENT_TASKS:-3}"
+        export NX_PARALLEL=2
+        export TECK_HEAVY_TEST_LOCK="$HOME/.local/state/teck-multica/heavy-tests.lock"
+        install -d -m 700 "$(dirname "$TECK_HEAVY_TEST_LOCK")"
+        export PATH="/usr/local/lib/teck-multica/build-tools:$PATH"
         set -- --runtime-name "OMP Docker"
         ;;
     leader)
@@ -46,6 +51,9 @@ export HINDSIGHT_API_TOKEN=proxy-managed
 
 if [ -r "${AGENT_OFFICE_CONFIG:-/home/agent/.config/agent-office/producer.json}" ]; then
     node /home/agent/.local/share/agent-office/omp/resources.mjs &
+fi
+if [ "${MULTICA_WORKER_MODE:-worker}" = worker ]; then
+    /usr/local/lib/teck-multica/worker-resources.sh &
 fi
 exec multica daemon start --foreground --no-auto-update \
     --device-name "${MULTICA_DAEMON_DEVICE_NAME:-Multica Docker worker}" \
