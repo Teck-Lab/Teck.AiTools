@@ -141,6 +141,29 @@ test('planning and publication distinguish the reviewed PR head from queue CI', 
   }
 });
 
+test('Product ancestry recovery keeps one completing PR without requiring one local commit', () => {
+  const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+  for (const path of [
+    'agents/coordinator.md', 'squad-instructions.md', 'workflow-product-review.md',
+    'workflow-product-implementation.md', 'kits/multica/workspaces-AGENTS.md',
+    'runtime/omp/skills/multica-openspec/SKILL.md',
+  ]) {
+    const text = read(path);
+    assert.ok(text.includes('docs/delivery/ci.md#final-pr-recovery'), path);
+    assert.doesNotMatch(text, /only its final integration PR|exactly one integration PR/i, path);
+  }
+  for (const path of ['agents/coordinator.md', 'squad-instructions.md', 'workflow-product-review.md']) {
+    const text = read(path);
+    assert.match(text, /before unlinking and closing the obsolete PR/, path);
+    assert.match(text, /fresh independent review, CI.*normal queue/, path);
+  }
+  for (const path of ['workflow-product-implementation.md', 'kits/multica/workspaces-AGENTS.md']) {
+    const text = read(path);
+    assert.match(text, /create_branch, push_files and delete_file/, path);
+    assert.match(text, /Multiple commits.*base ancestry and exact tested tree/, path);
+  }
+});
+
 test('Teck.Cloud final delivery binds one independent verdict to each reviewed head', () => {
   const guidance = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
   for (const path of ['agents/coordinator.md', 'squad-instructions.md', 'workflow-product-review.md', 'kits/multica/workspaces-AGENTS.md']) {

@@ -23,7 +23,9 @@ For Teck.Cloud, map criteria to existing tests, missing assertions and the small
 
 Plan each required check once. Check the reviewed head, target, acceptance and required CI before merge. Keep assembled acceptance and final parent CI on the parent PR.
 
-For final Teck.Cloud PRs from `integration/*` into `main`, treat the planning base as context. A newer main tip alone does not require syncing, replanning or reapproval. GitHub tests the combined result in `merge_group`. Keep review bound to the PR head and target branch. Renew review and checks if either changes. Resolve real conflicts and preserve explicit pins and holds.
+For final Teck.Cloud PRs from `integration/*` or `delivery/*` into `main`, treat the planning base as context. A newer main tip alone does not require syncing, replanning or reapproval. GitHub tests the combined result in `merge_group`. Keep review bound to the PR head and target branch. Renew review and checks if either changes. Resolve real conflicts and preserve explicit pins and holds.
+
+An equivalent Teck.Cloud Product replacement on delivery/<issue>-<slug> for a proven ancestry conflict stays in In Progress under docs/delivery/ci.md#final-pr-recovery. Retain the approved plan and archive. Revisit only material scope or constraint changes. Require fresh review and CI on the replacement.
 
 Before approval, name the owner, environment, dependencies and available fixtures for each live check. Put acceptance that requires multiple children on the assembled parent before its final merge. Keep child-local checks and required CI on each PR. Preserve explicit child and direct-to-main gates unless the project lead approves a change.
 
