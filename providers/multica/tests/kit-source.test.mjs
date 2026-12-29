@@ -51,7 +51,9 @@ test('workspace guidance delivers reviewed UI screenshots on the assigned issue'
   assert.match(guide, /multica issue comment add <issue> .*--attachment <screenshot\.png>/);
   assert.match(guide, /Verify the files appear in Deliverables/);
   assert.match(guide, /exclude credentials, MFA codes, tokens/);
-  assert.deepEqual([...guide.matchAll(/multica env start (\S+?)`/g)].map(match => match[1]), ['aspire']);
+  assert.deepEqual([...guide.matchAll(/multica env start (\S+?)`/g)].map(match => match[1]), ['<name>']);
+  assert.match(guide, /WARP/);
+  assert.match(guide, /smallest declared environment/);
 });
 
 test('documentation checks stay bounded from planning through implementation', () => {

@@ -14,7 +14,7 @@ Tabs in shared Chromium share cookies and origin storage. Use isolated browsers 
 
 The full Docker worker includes Caddy for the target repository's native Aspire environment. Deploy the corresponding Teck.Coolify socket mount, DNS aliases and isolated tunnel connector first. The worker and leader reject the connector credential. Only the full worker runs the stack.
 
-In the issue checkout, use `multica env list` and reuse any running Aspire instance. When needed, run `multica env start aspire` and open **Aspire Dashboard** through the protected sidebar link. Two checkouts can reserve separate slots on one worker. Stop your own environment after review. The following connector instructions apply only to separate local application profiles.
+In the issue checkout, use `multica env list` and reuse a running environment. Start the smallest declared surface requested for review with `multica env start <name>`. In checkouts that offer separate Admin and Storefront environments, each brings its own gateway and shares backend services. Backend opens the Aspire dashboard. Private links require an enrolled WARP client. Preserve screenshot deliverables and stop only environments you started. Older declarations may still offer one Aspire environment. The following connector instructions apply only to separate local application profiles.
 
 ## Private UI previews
 
