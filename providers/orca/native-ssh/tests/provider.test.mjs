@@ -78,6 +78,7 @@ test('concurrent preparation creates one separate project sandbox without custom
   assert.match(first.sandboxName, /^teck-orca-ssh-[a-f0-9]{12}$/);
   const creations = f.calls.filter(c => c.program === 'sbx' && c.args[0] === 'create');
   assert.equal(creations.length, 1);
+  assert.equal(f.calls.filter(c => c.args.includes('--enable') && c.args.includes('/usr/local/lib/teck-orca/swap.sh')).length, 1);
   assert.ok(creations[0].args.includes('16g'));
   assert.ok(creations[0].args.includes('8'));
   assert.ok(!creations[0].args.some(a => /orcad|ORCA_USER_DATA|--publish/.test(a)));
@@ -117,6 +118,18 @@ test('failed shared device preparation cannot report a new sandbox ready', async
   assert.ok(!f.calls.some(c => c.program === 'ssh' && c.args[0] === '-T'));
 });
 
+test('a failed swap activation is visible and retry uses the same VM', async t => {
+  const f = fixture(t);
+  await assert.rejects(prepareProject({ ...f.options, run: async (program, args, options) => {
+    if (args.includes('/usr/local/lib/teck-orca/swap.sh')) throw Error('swap unavailable');
+    return f.run(program, args, options);
+  } }), /swap unavailable/);
+  assert.equal(f.calls.some(c => c.args.includes('clone')), false);
+  const ready = await prepareProject(f.options);
+  assert.equal(ready.phase, 'ready');
+  assert.equal(f.calls.filter(c => c.args[0] === 'create').length, 1);
+});
+
 test('enabled project starts guest Kubernetes without blocking SSH on bootstrap failure',async t=>{
   const f=fixture(t);let starts=0;
   const options={...f.options,project:{...f.project,kubernetes:'workspace'},startCluster:async()=>{starts++;throw Error('Bootstrap fixture failure');}};
@@ -126,6 +139,7 @@ test('enabled project starts guest Kubernetes without blocking SSH on bootstrap 
   assert.equal(creation.options?.env?.DOCKER_SANDBOXES_DOCKER_SIZE,'60g');
   assert.equal(creation.options?.env?.DOCKER_SANDBOXES_ROOT_SIZE,'30g');
   await prepareProject(options);assert.equal(starts,2);
+  assert.equal(f.calls.some(c => c.args.includes('/usr/local/lib/teck-orca/swap.sh')), false);
   await assert.rejects(prepareProject({...options,project:{...f.project,kubernetes:'full'}}),/Kubernetes/);
 });
 
@@ -294,6 +308,8 @@ test('invalid project/credentials/resources fail before any provider changes', a
 
 test('OMP setup preserves Orca routing and exposes only proxy-managed credential placeholders', () => {
   const env = nativeEnvironment({ id: 'github:example/project' });
+  assert.equal(env.NX_PARALLEL, '2');
+  assert.equal(env.DOTNET_PROCESSOR_COUNT, undefined);
   assert.ok(!Object.keys(env).some(key => key.startsWith('ORCA_')));
   assert.equal(env.LITELLM_API_KEY, 'proxy-managed');
   assert.equal(env.TECK_ORCA_PROJECT_ID, 'github:example/project');

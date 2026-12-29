@@ -20,7 +20,7 @@ The provider emits schema version 1 and connection.type=ssh, allowing Orca to cr
 
 Requires Orca 1.4.248+, host Node 22+, Docker Sandboxes 0.48+, OpenSSH and Docker-managed service authentication. The desktop manages the guest Orca server, with 1.4.323 as the current target. OMP 19.8.15 and Bun 1.4.4, the existing model roles, planning/execution/review policy and all native helper capabilities remain available. See the [main workflow documentation](../README.md).
 
-Defaults are 8 CPU / 16g memory. Teck.Monorepo enables kubernetes=workspace in projects.json. New enabled VMs use the existing 60g Docker / 30g root settings; existing VMs are not resized. Bootstrap installs one persistent single-node KIND cluster with isolated worktree namespaces, dedicated kubeconfig and ownership/UID-safe cleanup. Base startup installs no Argo CD, Kargo, registry or Git server; CNPG, Rollouts and Gateway API/kgateway/TLS remain optional add-ons.
+Teck.Monorepo explicitly selects 8 CPUs, 16 GiB and kubernetes=workspace in projects.json. New enabled VMs use the existing 60g Docker / 30g root settings. Existing VMs are not resized. Bootstrap installs one persistent single-node KIND cluster with isolated worktree namespaces, dedicated kubeconfig and ownership/UID-safe cleanup. Base startup installs no Argo CD, Kargo, registry or Git server. CNPG, Rollouts and Gateway API/kgateway/TLS remain optional add-ons.
 
 Shared device preparation runs for every native sandbox independently of the managed KIND profile. The workload install/startup hooks and synchronous terminal hook prepare real character devices (1:11) at /dev/kmsg and /var/lib/teck-kubernetes/kmsg. Ordinary privileged K3s Testcontainers inherit /dev/kmsg without a custom bind mount. KIND retains its existing persistent read-only mount, avoiding volatile /dev sources on reboot. Recipe reuse installs the same helper/hooks in an existing owned sandbox without changing its checkouts, OMP profile, Docker configuration or cluster ownership. Invalid device paths are rejected instead of overwritten.
 
@@ -34,9 +34,27 @@ For a watched dev plugin, deploy:local installs both immutable runtimes before p
 
 The sandbox image and native provisioning environment set TECK_KIND_MODE=sandbox.
 The shared Kubernetes startup hook installs the same default into the OMP launch
-environment when an owned sandbox is reused; no cluster is recreated or changed.
-Teck.Cloud's Aspire KIND profile reads this marker: sandbox keeps kindnet and omits
-Cilium/Istio ambient, while full (the default outside the sandbox) installs both.
-Explicit process overrides are preserved. This does not select a container engine,
-change the plugin's managed workspace cluster, or add kernel capabilities.
+environment when an owned sandbox is reused. It leaves the cluster unchanged.
+Teck.Cloud's Aspire KIND profile uses kindnet in sandbox mode. Full mode
+installs Cilium and Istio ambient. Explicit process overrides are preserved.
 Existing running processes retain their environment until relaunched after upgrade.
+
+## Memory
+
+The native SSH recipe defaults to 8 CPUs and 20 GiB RAM per project VM. A new workspace on an existing VM shares its original allocation. A new VM is required for the new size. Managed KIND projects keep swap off.
+
+On first provisioning, the plugin reserves a 4 GiB root-only swap file on the guest's ext4 Docker data disk. It requires at least 8 GiB free before allocation. The file persists across restarts and may contain memory pages. Treat the VM disk as sensitive. The kit startup hook restores swap and [Zswap](https://docs.kernel.org/admin-guide/mm/zswap.html) after cold boots. Zswap caches compressed pages in RAM and can evict them to the file. Docker Sandboxes 0.57.0 on Windows denied block device access to ZRAM in testing.
+
+Check inside the VM with `swapon --show` and `cat /sys/module/zswap/parameters/enabled`. Expect one 4 GiB file and `Y`. The plugin verifies activation before cloning. A failed check can be retried on the same VM after resolving the reported cause.
+
+OMP retains OmniSharp for C#. OMP 19.8.15 enables shared language server reuse by default. Overlapping connections may still have separate processes. The recipe leaves the Orca daemon, SSH transport and process priorities under their respective owners' control.
+
+## Build and test concurrency
+
+New native VMs set `NX_PARALLEL=2` as the default per Nx invocation. Explicit Nx flags take precedence. The Orca kit installs an agent-local `dotnet` launcher under `~/.local/bin` and keeps the original SDK host at `/usr/share/dotnet/dotnet`.
+
+- Build, restore, publish, pack, clean and MSBuild commands use at most two nodes per invocation. A one-node request stays at one. Two simultaneous builds can each use two nodes.
+- For implicit builds in `dotnet run` and `dotnet test`, the launcher limits the SDK processor count and restores the caller's value for the application or test host. Unit tests retain their own parallelism.
+- Integration and E2E .NET processes share one file lock across project worktrees. The launcher recognizes the Nx test targets and Teck.Cloud's test paths, including coverage runs. A waiting process starts when the previous holder exits. Time spent waiting counts toward any caller timeout.
+
+These are launcher controls. Absolute SDK calls, independent Nx commands and non-.NET test runners can still run concurrently. Aspire dependencies have no additional memory caps.
