@@ -275,7 +275,16 @@ test('Multica kit routes LiteLLM through Docker-managed credentials and stages r
     }
     const exports = readStaged('devtools/assets/export-devtools.mjs');
     assert.ok(exports.includes("'/opt/teck-ef'") && exports.includes("'dotnet-ef'"));
-    assert.ok(readStaged('devtools/assets/install-devtools.mjs').includes('ef.sha256'));
+    const installer = readStaged('devtools/assets/install-devtools.mjs');
+    const cache = JSON.parse(readStaged('devtools/assets/devtools.json')).dotnetBuildCache;
+    assert.match(cache.sha256, /^[0-9a-f]{64}$/);
+    assert.ok(installer.includes("'/opt/teck-ef', lock.dotnetEf"));
+    assert.ok(installer.includes("'/opt/teck-build-cache', lock.dotnetBuildCache"));
+    assert.ok(installer.includes("feed + '/' + pkg, sha256)"));
+    assert.ok(exports.includes("'/opt/teck-build-cache'") && exports.includes("'dotnet-build-cache'"));
+    assert.ok(readStaged('devtools/devtools.yaml').includes('dotnet-build-cache@' + cache.version));
+    assert.ok(readStaged('multica/verify-tools.sh').includes('$2 == "' + cache.version + '"'));
+    assert.doesNotMatch(installer, /['"]build-cache['"],\s*['"](?:install|enable)['"]/);
     assert.ok(exports.includes("'stripe'"));
     assert.ok(readStaged('devtools/assets/install-devtools.mjs').includes('stripe.sha256[arch]'));
     assert.match(readStaged('multica/skills/stripe-best-practices/references/billing.md'), /[Bb]illing/);
