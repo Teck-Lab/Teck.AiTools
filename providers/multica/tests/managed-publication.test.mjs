@@ -79,7 +79,7 @@ test('nested Git checks the managed destination and clean checkout without cover
   assert.match(native(push).reason, /clean checkout/);
 });
 
-test('a local push denial explains standalone syntax without echoing the failed command', () => {
+test('push denials give repository-neutral guidance without echoing the failed command', () => {
   const messages = [];
   let end;
   managedPublication({
@@ -96,11 +96,13 @@ test('a local push denial explains standalone syntax without echoing the failed 
   end({ toolName: 'bash', isError: true, result: { content: [{ type: 'text', text: 'remote rejected: git push' }] } });
   assert.equal(messages.length, 0);
   for (const pattern of ['git push*', 'git -C * push*']) {
-    end(denied(pattern));
+    end(denied(pattern), { cwd: '/work/AnotherRepo' });
     const { message, options } = messages.at(-1);
-    assert.match(message.content, /git -C Teck\.Cloud push origin HEAD:refs\/heads\/agent\//);
+    assert.doesNotMatch(message.content, /Teck\.Cloud|AnotherRepo|TECK_KIND_MODE/i);
+    assert.match(message.content, /git -C <checkout> push origin HEAD:refs\/heads\/agent\//);
+    assert.match(message.content, /policy explicitly allows/);
     assert.match(message.content, /git push origin HEAD:refs\/heads\/agent\//);
-    assert.match(message.content, /NX_BASE/);
+    assert.match(message.content, /environment prefixes/);
     assert.equal(options.deliverAs, 'aside');
   }
   assert.equal(messages.length, 2);

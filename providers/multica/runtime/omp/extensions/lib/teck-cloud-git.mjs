@@ -20,9 +20,9 @@ export function assertTeckCloud(root) {
 export const pushGuidance = [
   'Local push policy blocked the command before GitHub. Only an authorized child may push.',
   'Verify the assigned ref, checkout, clean tree and preflight first. Use one standalone Bash call.',
-  'From the task workdir use git -C Teck.Cloud push origin HEAD:refs/heads/agent/<role>/<child-branch>.',
-  'From the checkout root use git push origin HEAD:refs/heads/agent/<role>/<child-branch>.',
-  'Use the actual assigned branch. Omit cd, &&, wrappers and environment prefixes such as NX_BASE and TECK_KIND_MODE.',
+  'From the checkout root use `git push origin HEAD:refs/heads/agent/<role>/<child-branch>`.',
+  'From the task workdir use `git -C <checkout> push origin HEAD:refs/heads/agent/<role>/<child-branch>` only if policy explicitly allows that checkout directory.',
+  'Replace placeholders with the verified checkout and assigned branch. Omit cd, &&, wrappers and environment prefixes.',
 ].join(' ');
 
 export function checkNestedPush(command, cwd) {
@@ -38,6 +38,6 @@ export function checkNestedPush(command, cwd) {
     if (!managed || git(root, ['remote', 'get-url', '--push', '--all', 'origin']) !== managed) return 'Wrong managed destination.';
     if (git(root, ['status', '--porcelain'])) return 'Publish only from a clean checkout.';
   } catch {
-    return 'Cannot verify the Teck.Cloud checkout and managed Git destination.';
+    return 'Cannot verify the assigned checkout and managed Git destination.';
   }
 }
