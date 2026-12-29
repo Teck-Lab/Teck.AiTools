@@ -78,9 +78,10 @@ if (provider === 'orca') {
   for (const file of ['swap.sh', 'dotnet.sh']) {
     copyFileSync(path.join(target, 'kits/workflow', file), path.join(target, 'runtime/kits/workload', file));
   }
+  copyFileSync(path.join(target, 'kits/devtools/agent.targets'), path.join(target, 'runtime/kits/workload/agent.targets'));
   update('runtime/kits/workload/workload.dockerfile', text => text
     .replace('FROM scratch\nCOPY --from=full-build / /', stages.slice(stages.indexOf('FROM ')) +
-      'FROM scratch\nCOPY --from=full-build / /\n' + copies.split('COPY --chown=')[0])
+      'FROM scratch\nCOPY --from=full-build / /\nCOPY agent.targets /opt/teck-build-cache/agent.targets\n' + copies.split('COPY --chown=')[0])
     .replace('ca-certificates curl libnss3-tools', 'ca-certificates curl fuse3 libnss3-tools'));
   update('runtime/kits/workload/workload.yaml', text => text
     .replace('          - api.nuget.org:443', read('kits/base/base.yaml').match(/^          - (?:multica\.tecklab\.dk|[^\s]+\.stripe\.(?:com|network)|b\.stripecdn\.com):443$/gm).join('\n') + '\n          - api.nuget.org:443')

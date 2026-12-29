@@ -39,35 +39,15 @@ The Multica server deployment belongs in `Teck.Coolify/src/multica`. The [Multic
 
 Orca and Multica use the same LiteLLM model catalogue, local RTK and server-side Headroom. Orca uses its native SSH plugin, worktree orchestration and desktop browser. Multica provides its own daemon and managed Git credentials. The [OmniRoute compression profiles](docs/omniroute-compression.md) apply to the legacy routing used by Paseo.
 
-## Try the .NET build cache
+## Automatic .NET build cache
 
-The shared devtools kit includes the [ChilliCream build cache CLI](https://github.com/ChilliCream/build-cache/blob/main/docs/developers.md). MSBuild server reuse stays enabled. The image does not register the plugin, enable graph builds or share outputs across worktrees.
+Orca and Multica agents use the [ChilliCream build cache](https://github.com/ChilliCream/build-cache/blob/main/docs/developers.md) automatically when running `dotnet build` inside a Git checkout. Run your usual build. No install or enable command is needed. The launcher passes the plugin and graph flag to that build only. MSBuild server reuse stays enabled. Builds retain revision metadata and their usual output layout.
 
-For a trial, start at the root of a **trusted, disposable Git clone** in a sandbox. Use a separate clone because linked worktrees share cache settings. The following Bash subshell isolates MSBuild registration from other agents. Pick an SDK project and set `project` to its relative path.
-
-```bash
-project=src/services/commerce/orders/Orders.Host/Orders.Host.csproj
-(
-  set -eu
-  profile=$(mktemp -d)
-  trap 'rm -rf -- "$profile"' EXIT
-  export HOME="$profile" DOTNET_CLI_HOME="$profile"
-  export XDG_CONFIG_HOME="$profile/.config" XDG_DATA_HOME="$profile/.local/share" XDG_CACHE_HOME="$profile/.cache"
-  dotnet build-cache install
-  dotnet build-cache enable
-  dotnet build-cache status "$project"
-  dotnet restore "$project"
-  dotnet build "$project" -c Release --no-restore -v:n
-  dotnet clean "$project" -c Release
-  dotnet build "$project" -c Release --no-restore -v:n
-  dotnet clean "$project" -c Release
-  dotnet build "$project" -c Release --no-restore -v:n -p:ChilliCreamBuildCacheMode=Verify
-)
-```
-
-Check that status shows an enabled plugin, the second build reports hits, and Verify compares all expected projects with zero differences. Verify can exit successfully even when outputs differ. Discard the trial clone afterwards. Enabling the cache writes a Git-excluded `Directory.Build.rsp` and keeps data under `.git/chillicream-build-cache` even after uninstall.
-
-Use ordinary builds for release evidence. Teck.Cloud Debug builds generated different Hot Reload keys and static web assets during verification. Experimental worktree sharing also changed output paths and yielded no hits on the second checkout.
+- Debug web hosts rebuild their own generated browser keys and static assets. Dependencies can still hit the cache. Release builds can reuse the host too.
+- The cache lives under Git's common directory. Expect hits in the same checkout. Experimental worktree sharing stays off.
+- Tests still execute normally. The cache skips `test`, `run`, `publish`, `pack`, CI builds, custom targets and explicit graph settings.
+- To inspect reuse, run `dotnet build -v:n` twice and look for the ChilliCream hit count. The CLI's `status` command only sees persistent configuration, so it can report no registration here.
+- For an ordinary uncached build, use `TECK_DOTNET_BUILD_CACHE=0 dotnet build`.
 
 ## Published Docker Sandbox kits
 

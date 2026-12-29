@@ -138,7 +138,6 @@ COPY install-claude-skills.sh /usr/local/lib/teck-multica/install-claude-skills.
 COPY rtk-config.toml /usr/local/share/teck-multica/rtk-config.toml
 COPY models.yml /usr/local/share/teck-multica/models.yml
 COPY config.yml /usr/local/share/teck-multica/config.yml
-COPY steel.yml /usr/local/share/teck-multica/steel.yml
 COPY agent-browser.sh /usr/local/share/teck-multica/agent-browser.sh
 COPY --chmod=0555 dotnet.sh /usr/local/lib/teck-multica/build-tools/dotnet
 COPY live-preview/ /usr/local/share/teck-multica/live-preview/

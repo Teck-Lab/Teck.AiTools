@@ -39,7 +39,16 @@ dotnet --list-sdks | grep -q '^10\.0\.405 '
 dotnet new console --framework net11.0 --no-restore --output app
 mkdir feed
 dotnet restore app --source "$scratch/feed" --disable-build-servers
-dotnet build app --no-restore --disable-build-servers
+(
+    export PATH="/usr/local/lib/teck-multica/build-tools:$PATH"
+    git init -q
+    printf 'bin/\nobj/\n' > .gitignore
+    dotnet build app --no-restore --disable-build-servers -v:n > first.log
+    dotnet clean app -v:q --disable-build-servers
+    dotnet build app --no-restore --disable-build-servers -v:n > second.log
+    grep -F 'ChilliCream.Build.Cache: 1 hit' second.log || { grep -F 'ChilliCream.Build.Cache:' second.log; exit 1; }
+    test ! -f Directory.Build.rsp
+)
 
 echo 'Checking offline package, compiler and formatter access'
 printf '%s\n' '{"name":"probe","private":true}' > package.json

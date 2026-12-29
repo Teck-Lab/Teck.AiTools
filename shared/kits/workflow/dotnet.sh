@@ -3,6 +3,24 @@
 set -eu
 sdk=/usr/share/dotnet/dotnet
 verb=${1:-}
+cache=/opt/teck-build-cache/agent.targets
+# Register per invocation. Leave the user's MSBuild profile and Git checkout alone.
+if [[ $verb == build && -r $cache && ${TECK_DOTNET_BUILD_CACHE:-1} != 0 &&
+      -z ${CustomAfterMicrosoftCommonTargets:-} && ${ChilliCreamBuildCacheEnabled:-} != false &&
+      ${CI:-} != true && ${GITHUB_ACTIONS:-} != true && ${TF_BUILD:-} != true &&
+      ${ContinuousIntegrationBuild:-} != true ]] &&
+   [[ $(git rev-parse --is-inside-work-tree 2>/dev/null) == true ]]; then
+    for arg in "$@"; do
+        case "${arg,,}" in
+            [-/]graph*|[-/]t:*|[-/]target:*|--no-incremental|*customaftermicrosoftcommontargets=*|*chillicreambuildcacheenabled=false*|*continuousintegrationbuild=true*) cache=; break ;;
+        esac
+    done
+    if [[ -n $cache ]]; then
+        export CustomAfterMicrosoftCommonTargets="$cache"
+        shift
+        set -- build -graph "$@"
+    fi
+fi
 case "$verb" in
     build|restore|publish|pack|clean|msbuild)
         shift
