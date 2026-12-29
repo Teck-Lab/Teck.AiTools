@@ -5,6 +5,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
+test('the worker image leaves KIND mode to the checkout or operator', () => {
+  const image = readFileSync(new URL('../container/Container.Dockerfile', import.meta.url), 'utf8');
+  assert.doesNotMatch(image, /\bTECK_KIND_MODE=/);
+});
+
 test('the worker rejects a leaked preview connector credential before setup', { skip: process.platform !== 'linux' }, () => {
   const script = readFileSync(new URL('../container/worker-init.sh', import.meta.url), 'utf8');
   for (const name of ['TUNNEL_TOKEN', 'MULTICA_PREVIEW_TUNNEL_TOKEN']) {
@@ -44,7 +49,7 @@ test('worker startup waits for sidecars only on the full worker', { skip: proces
       AGENT_OFFICE_CONFIG: join(home, 'no-producer.json'),
       MULTICA_APP_URL: 'https://app.example', MULTICA_SERVER_URL: 'http://worker-credentials:8080',
       MULTICA_DAEMON_DEVICE_NAME: 'Test runtime', DOCKER_HOST: 'socket', AGENT_BROWSER_CDP: '9222',
-      AGENT_BROWSER_PIN_TAB: '1', TECK_KIND_MODE: 'host',
+      AGENT_BROWSER_PIN_TAB: '1', TECK_KIND_MODE: 'sandbox',
     },
   });
   const leader = start('leader');
@@ -64,7 +69,7 @@ test('worker startup waits for sidecars only on the full worker', { skip: proces
   assert.equal(readFileSync(installed, 'utf8'), instructions);
   assert.match(worker.stdout, /daemon start .*--runtime-name OMP Docker$/m);
   assert.doesNotMatch(worker.stdout, /max-concurrent-tasks|render /);
-  assert.match(worker.stdout, /^sidecars=socket92221host$/m);
+  assert.match(worker.stdout, /^sidecars=socket92221sandbox$/m);
   const probes = readFileSync(join(home, 'probes'), 'utf8').trim().split('\n');
   assert.equal(probes.length, 2);
   assert.match(probes[0], /9222\/json\/version/);

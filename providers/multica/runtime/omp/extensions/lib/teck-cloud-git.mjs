@@ -17,10 +17,18 @@ export function assertTeckCloud(root) {
   return root;
 }
 
+export const pushGuidance = [
+  'Local push policy blocked the command before GitHub. Only an authorized child may push.',
+  'Verify the assigned ref, checkout, clean tree and preflight first. Use one standalone Bash call.',
+  'From the task workdir use git -C Teck.Cloud push origin HEAD:refs/heads/agent/<role>/<child-branch>.',
+  'From the checkout root use git push origin HEAD:refs/heads/agent/<role>/<child-branch>.',
+  'Use the actual assigned branch. Omit cd, &&, wrappers and environment prefixes such as NX_BASE and TECK_KIND_MODE.',
+].join(' ');
+
 export function checkNestedPush(command, cwd) {
   if (!/^git\s+-C\s+Teck\.Cloud\s+push\b/.test(command)) return;
   if (!cwd || !/^git -C Teck\.Cloud push (?:--porcelain )?origin HEAD:refs\/heads\/agent\/[\w.-]+\/[\w.-]+$/.test(command)) {
-    return 'Expected one standalone managed child push.';
+    return pushGuidance;
   }
   try {
     const root = join(cwd, 'Teck.Cloud');

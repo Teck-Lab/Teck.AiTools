@@ -37,8 +37,7 @@ RUN rm /usr/local/bin/ovnfs \
 
 ENV DOCKER_HOST=unix:///run/multica-docker/docker.sock \
     AGENT_BROWSER_CDP=9222 \
-    AGENT_BROWSER_PIN_TAB=1 \
-    TECK_KIND_MODE=host
+    AGENT_BROWSER_PIN_TAB=1
 
 USER agent
 RUN set -eux; \
