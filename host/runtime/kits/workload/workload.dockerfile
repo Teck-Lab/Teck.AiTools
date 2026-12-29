@@ -250,6 +250,7 @@ RUN printf '%s\n' '{"private":true,"overrides":{"skills":{"tar":"8.2.1"}}}' > pa
 
 FROM scratch
 COPY --from=full-build / /
+COPY agent.targets /opt/teck-build-cache/agent.targets
 COPY --from=checks /out/ /
 COPY --from=rtk /out/ /
 COPY --from=ovnfs /out/ /

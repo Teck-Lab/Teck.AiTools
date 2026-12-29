@@ -1,0 +1,10 @@
+<Project>
+  <!-- Keep commit metadata and independent output files. Debug web hosts
+       generate fresh browser keys, so only cache their dependencies. -->
+  <PropertyGroup>
+    <ChilliCreamBuildCacheKeepSourceRevision>true</ChilliCreamBuildCacheKeepSourceRevision>
+    <CreateHardLinksForCopyLocalIfPossible Condition="'$(CreateHardLinksForCopyLocalIfPossible)' == ''">false</CreateHardLinksForCopyLocalIfPossible>
+    <ChilliCreamBuildCacheEnabled Condition="'$(UsingMicrosoftNETSdkWeb)' == 'true' and '$(Configuration)' != 'Release'">false</ChilliCreamBuildCacheEnabled>
+  </PropertyGroup>
+  <Import Project="$(MSBuildThisFileDirectory)plugin/ChilliCream.Build.Cache.UserLevel.targets" />
+</Project>
