@@ -140,6 +140,7 @@ COPY models.yml /usr/local/share/teck-multica/models.yml
 COPY config.yml /usr/local/share/teck-multica/config.yml
 COPY steel.yml /usr/local/share/teck-multica/steel.yml
 COPY agent-browser.sh /usr/local/share/teck-multica/agent-browser.sh
+COPY --chmod=0555 dotnet.sh /usr/local/lib/teck-multica/build-tools/dotnet
 COPY live-preview/ /usr/local/share/teck-multica/live-preview/
 COPY WATCHDOG.md /usr/local/share/teck-multica/WATCHDOG.md
 COPY WATCHDOG.yml /usr/local/share/teck-multica/WATCHDOG.yml

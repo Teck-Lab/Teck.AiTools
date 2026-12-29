@@ -6,13 +6,14 @@ import test from 'node:test';
 const bash = process.platform === 'win32' ? 'C:/Program Files/Git/bin/bash.exe' : '/bin/bash';
 const launcher = readFileSync(new URL('../kits/workflow/dotnet.sh', import.meta.url), 'utf8');
 const sdk = '/usr/share/dotnet/dotnet';
-const lock = ['flock', '--no-fork', '/home/agent/.local/state/teck-orca/heavy-tests.lock'];
+const lock = ['flock', '--close', '/home/agent/.local/state/teck-orca/heavy-tests.lock'];
 
 // Exercise the real argument and environment handling without running a build.
 function launch(args, env = {}) {
-  const script = 'function exec { printf "%s\\n" "${DOTNET_PROCESSOR_COUNT:-}" "$@"; exit; }\n' + launcher;
+  const script = 'function exec { test "$DOTNET_CLI_USE_MSBUILD_SERVER" = 1 || exit 42; printf "%s\\n" "${DOTNET_PROCESSOR_COUNT:-}" "$@"; exit; }\n' + launcher;
   const result = spawnSync(bash, ['--noprofile', '--norc', '-c', script, 'dotnet', ...args], {
     encoding: 'utf8', env: { ...process.env, BASH_ENV: '', DOTNET_PROCESSOR_COUNT: '',
+      DOTNET_CLI_USE_MSBUILD_SERVER: '1', TECK_HEAVY_TEST_LOCK: '',
       NX_TASK_TARGET_TARGET: '', TECK_ORCA_HEAVY_TEST: '', ...env },
   });
   assert.equal(result.status, 0, result.stderr);

@@ -70,6 +70,26 @@ Apply the following text in Multica only to Hamilton (Remote, generalist), Lea V
 >
 > Give each helper the approved revision, relevant OpenSpec tasks and decisions, existing findings, Git root, expected HEAD, inputs, file ownership, expected result and acceptance checks. Ask it to investigate only the open question and reuse established evidence while checking applicable repository instructions. Use `isolated: true` and disjoint files for writing helpers. Confirm the selected model in the task result. Keep integration, checks, publication and issue decisions with the assigned owner.
 
+### Remote worker limits
+
+The full Docker worker defaults to three Multica tasks, Nx parallelism of two
+and at most two MSBuild nodes per supported build command. The launcher leaves
+MSBuild server reuse enabled. Explicit scheduler settings can override the
+daemon and Nx defaults. The separate leader keeps one slot.
+
+Use the normal Nx targets or pass the integration or E2E project to `dotnet`
+on PATH. These commands share one Linux file lock per worker across checkouts.
+Unit tests remain independent. Wait up to one hour for a slot. Nested commands
+inherit ownership only for that test. Use one project per invocation to avoid
+parallel test modules inside a single process. Absolute SDK paths and arbitrary
+browser commands bypass the launcher.
+
+The worker exports `TECK_HEAVY_TEST_LOCK` for orchestration tools that need to
+acquire the slot before their execution timeout starts. Set `TECK_HEAVY_TEST_HELD=1`
+only in child processes while holding the lock and release after cleanup.
+The worker logs aggregate memory, swap, OOM counters, lock state and nested
+container usage each minute. Missing counters appear as unknown.
+
 ### Dedicated squad leader
 
 Set `MULTICA_WORKER_MODE=leader` on a separate daemon using the same worker image and credential proxy. It registers as **OMP Leader**, accepts one Multica task at a time and starts without the Docker and Chromium sidecars. It drops the sidecar connection settings and renders the shared OMP configuration without a CDP endpoint. RTK, Jev, Hindsight, the LiteLLM routes and the container's `rcopy` backend stay in place.
