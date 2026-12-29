@@ -4,26 +4,17 @@ This provider publishes an OCI kit for long-lived **Docker Sandboxes (`sbx`)** a
 
 Deploy the [Multica web/API stack](https://github.com/Teck-Lab/Teck.Coolify/tree/main/src/multica) and [Multica Worker](https://github.com/Teck-Lab/Teck.Coolify/tree/main/src/multica-worker) as separate Coolify applications on the same Docker Engine.
 
-## Remote interactive browser
-
-The sandbox kit supports switching the whole Multica daemon to a remote Chrome DevTools Protocol (CDP) endpoint at runtime. The default stays local until a worker has a provisioned browser. The human Steel viewer and the native Playwright test service are independent.
-
-1. Provide a dedicated `steel-cdp.tecklab.dk` TCP tunnel to a private browser discovery endpoint. Use a separate Access application limited to the worker's Service Auth token. Keep the viewer email-only. No host CDP port should be published. A CDP connection grants full browser control.
-2. Scope the two Docker Sandbox custom secrets `TECK_STEEL_CLIENT_ID` and `TECK_STEEL_CLIENT_SECRET` to that exact hostname and sandbox. The background `cloudflared access tcp` listener binds only to `127.0.0.1:19222` when both placeholders are supplied. Keep real credentials out of the kit and agent arguments.
-3. Before switching, check `curl -fsS http://127.0.0.1:19222/json/version` inside the sandbox. The advertised WebSocket URL must preserve `127.0.0.1:19222`. Test attachment with `omp --config=/usr/local/share/teck-multica/steel.yml`. Verify streaming in the human viewer. The connection must be denied without the service identity.
-4. Set `TECK_STEEL_DEFAULT=1` for the sandbox startup and restart the worker when idle. New daemon tasks use the OMP overlay and `AGENT_BROWSER_CDP`. Clear the flag and restart to restore local launching. Local browser files remain available for Playwright. No image rebuild is needed to change this flag.
+## Browser verification and deliverables
 
 The sandbox and container launchers give each Multica task a pinned `agent-browser` session named `multica-$MULTICA_TASK_ID` by default. Repeated commands return to the same tab, even if another task takes focus. An explicit session name still overrides the default. If the tab disappears, create a new tab in that session instead of adopting a sibling's tab. OMP's native browser tool manages its tabs independently.
 
-Different tasks can share Steel for UI checks. Pinning prevents accidental navigation across tabs. It provides no security boundary. Cookies and origin storage are shared, so use separate browser contexts or instances for independent sign-ins and different trust levels.
+Tabs in shared Chromium share cookies and origin storage. Use isolated browsers for independent accounts. For visible changes, attach reviewed screenshots to the result comment on the Multica issue. The [workspace instructions](kits/multica/workspaces-AGENTS.md) cover capture and delivery.
 
 ## Remote Commerce previews
 
 The full Docker worker includes Caddy for Teck.Cloud's native Aspire environment. Deploy the corresponding Teck.Coolify socket mount, DNS aliases and isolated tunnel connector first. The worker and leader reject the connector credential. Only the full worker runs the stack.
 
-In the existing issue checkout, use `multica env list` and reuse its running preview. On a Steel-enabled worker, `multica env start steel` opens **Live Preview**. Use `node tools/steel-preview.mjs snapshot -i` from that checkout to interact with the same browser as the reviewer. Each running checkout gets a disposable profile on the shared worker network. Reserve this for trusted development. The daemon-wide Steel switch above is independent.
-
-For **Aspire Dashboard** alone, run `multica env start aspire`. Use one mode per checkout. Two checkouts can reserve separate slots on one worker. Stop the selected environment in the sidebar after review. The following local connector instructions apply only to older, separate preview profiles.
+In the issue checkout, use `multica env list` and reuse any running Aspire instance. When needed, run `multica env start aspire` and open **Aspire Dashboard** through the protected sidebar link. Two checkouts can reserve separate slots on one worker. Stop your own environment after review. The following connector instructions apply only to separate local application profiles.
 
 ## Private UI previews
 
@@ -41,7 +32,7 @@ The Linux kit includes a checksum-pinned cloudflared and `/usr/local/lib/teck-mu
 
 On a Linux VM with working tunnel DNS, the helper can also run cloudflared directly with a dedicated tunnel token on stdin. The loopback gateway expects the configured hostname and an Access assertion from the trusted connector. Cloudflared validates the assertion against the team and application audience. The gateway strips credentials and forwards GET requests over checkout-specific Unix sockets. Same-user processes in the worker and processes with access to host loopback are trusted. Use separate workers for separate trust boundaries.
 
-For Teck.Cloud, run `bun run preview:prepare` once per issue checkout and `multica env start login` inside a run. Stop the environment before cleaning up its worktree. The tunnel can serve multiple live previews. Run `node --test providers/multica/tests/preview.test.mjs` on Linux to check routing, shutdown and header isolation.
+For repositories that still declare a static application environment, follow the repository’s build instructions and stop the environment before cleaning up its worktree. Run `node --test providers/multica/tests/preview.test.mjs` on Linux to check routing, shutdown and header isolation.
 
 ## Docker worker images
 
