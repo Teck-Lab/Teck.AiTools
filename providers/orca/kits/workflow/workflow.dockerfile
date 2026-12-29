@@ -101,5 +101,6 @@ COPY --from=openspec /opt/teck-openspec/ /opt/teck-openspec/
 COPY --from=openspec /out/ /
 COPY install-openspec.sh rtk-config.toml /usr/local/lib/teck-orca/
 COPY --chmod=0555 swap.sh /usr/local/lib/teck-orca/
+COPY --chmod=0555 dotnet.sh /usr/local/lib/teck-orca/
 COPY --chown=1000:1000 assets/omp/ /home/agent/.omp/agent/
 COPY assets/launch/ /usr/local/lib/teck-orca/

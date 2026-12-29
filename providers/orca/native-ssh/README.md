@@ -48,3 +48,13 @@ On first provisioning, the plugin reserves a 4 GiB root-only swap file on the gu
 Check inside the VM with `swapon --show` and `cat /sys/module/zswap/parameters/enabled`. Expect one 4 GiB file and `Y`. The plugin verifies activation before cloning. A failed check can be retried on the same VM after resolving the reported cause.
 
 OMP retains OmniSharp for C#. OMP 19.8.15 enables shared language server reuse by default. Overlapping connections may still have separate processes. The recipe leaves the Orca daemon, SSH transport and process priorities under their respective owners' control.
+
+## Build and test concurrency
+
+New native VMs set `NX_PARALLEL=2` as the default per Nx invocation. Explicit Nx flags take precedence. The Orca kit installs an agent-local `dotnet` launcher under `~/.local/bin` and keeps the original SDK host at `/usr/share/dotnet/dotnet`.
+
+- Build, restore, publish, pack, clean and MSBuild commands use at most two nodes per invocation. A one-node request stays at one. Two simultaneous builds can each use two nodes.
+- For implicit builds in `dotnet run` and `dotnet test`, the launcher limits the SDK processor count and restores the caller's value for the application or test host. Unit tests retain their own parallelism.
+- Integration and E2E .NET processes share one file lock across project worktrees. The launcher recognizes the Nx test targets and Teck.Cloud's test paths, including coverage runs. A waiting process starts when the previous holder exits. Time spent waiting counts toward any caller timeout.
+
+These are launcher controls. Absolute SDK calls, independent Nx commands and non-.NET test runners can still run concurrently. Aspire dependencies have no additional memory caps.

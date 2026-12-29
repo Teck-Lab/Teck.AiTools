@@ -75,7 +75,9 @@ if (provider === 'orca') {
   const [stages, copies] = workflow.split('FROM scratch\n');
   const [install, startup] = read('kits/workflow/workflow.yaml').split('      install:\n')[1].split('      startup:\n');
   if (!copies?.includes('COPY --chown=') || !install.includes('rtk init') || !startup?.includes('swap.sh')) throw Error('Review Orca workload composition');
-  copyFileSync(path.join(target, 'kits/workflow/swap.sh'), path.join(target, 'runtime/kits/workload/swap.sh'));
+  for (const file of ['swap.sh', 'dotnet.sh']) {
+    copyFileSync(path.join(target, 'kits/workflow', file), path.join(target, 'runtime/kits/workload', file));
+  }
   update('runtime/kits/workload/workload.dockerfile', text => text
     .replace('FROM scratch\nCOPY --from=full-build / /', stages.slice(stages.indexOf('FROM ')) +
       'FROM scratch\nCOPY --from=full-build / /\n' + copies.split('COPY --chown=')[0])

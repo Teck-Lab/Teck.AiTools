@@ -308,6 +308,8 @@ test('invalid project/credentials/resources fail before any provider changes', a
 
 test('OMP setup preserves Orca routing and exposes only proxy-managed credential placeholders', () => {
   const env = nativeEnvironment({ id: 'github:example/project' });
+  assert.equal(env.NX_PARALLEL, '2');
+  assert.equal(env.DOTNET_PROCESSOR_COUNT, undefined);
   assert.ok(!Object.keys(env).some(key => key.startsWith('ORCA_')));
   assert.equal(env.LITELLM_API_KEY, 'proxy-managed');
   assert.equal(env.TECK_ORCA_PROJECT_ID, 'github:example/project');
