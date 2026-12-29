@@ -1,5 +1,5 @@
 #!/bin/bash
-# Orca's agent-local launcher. Leave the SDK host and its absolute path intact.
+# Agent-local launcher. Leave the SDK host and its absolute path intact.
 set -eu
 sdk=/usr/share/dotnet/dotnet
 verb=${1:-}
@@ -33,7 +33,8 @@ for arg in "$PWD" "$@"; do
     case "$arg" in
         --) break ;;
         --no-build) build=false ;;
-        */tests/integration/*|tests/integration/*|*/tests/e2e/*|tests/e2e/*|*.IntegrationTests.csproj|*.E2ETests.csproj) heavy=true ;;
+        */tests/integration/*|tests/integration/*|*/tests/e2e/*|tests/e2e/*|*.IntegrationTests.csproj|*.E2ETests.csproj|*.IntegrationTests.dll|*.E2ETests.dll) heavy=true ;;
+        *.sln|*.slnx) [[ $verb != test ]] || heavy=true ;;
     esac
 done
 # run forwards -m to the application. Scope the processor count to the SDK
@@ -41,13 +42,25 @@ done
 if "$build" && [[ $verb == run || $verb == test ]]; then
     shift
     original=${DOTNET_PROCESSOR_COUNT:-}
-    export DOTNET_CLI_USE_MSBUILD_SERVER=0 DOTNET_PROCESSOR_COUNT=2
+    export DOTNET_PROCESSOR_COUNT=2
     set -- "$verb" -e "DOTNET_PROCESSOR_COUNT=$original" "$@"
 fi
 
-# Exec in place for signal handling. Descendants already own the test slot.
+# Coverage and browser orchestration can already hold the same worker slot.
+if [[ -n ${TECK_HEAVY_TEST_LOCK:-} ]]; then
+    if "$heavy" && [[ ${TECK_HEAVY_TEST_HELD:-} != 1 ]]; then
+        export TECK_HEAVY_TEST_HELD=1
+        echo 'Waiting for the shared worker test slot (up to 60 minutes).' >&2
+        # Keep the descriptor out of persistent build servers and test children.
+        exec flock --close --wait 3600 "$TECK_HEAVY_TEST_LOCK" sh -c \
+            'echo "Worker test slot acquired." >&2; exec "$@"' sh "$sdk" "$@"
+    fi
+    exec "$sdk" "$@"
+fi
+
+# Local Orca VMs own an independent lock.
 if "$heavy" && [[ -z ${TECK_ORCA_HEAVY_TEST:-} ]]; then
     export TECK_ORCA_HEAVY_TEST=1
-    exec flock --no-fork /home/agent/.local/state/teck-orca/heavy-tests.lock "$sdk" "$@"
+    exec flock --close /home/agent/.local/state/teck-orca/heavy-tests.lock "$sdk" "$@"
 fi
 exec "$sdk" "$@"

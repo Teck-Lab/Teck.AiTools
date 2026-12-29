@@ -1,4 +1,4 @@
-import { checkNestedPush } from './lib/teck-cloud-git.mjs';
+import { checkNestedPush, pushGuidance } from './lib/teck-cloud-git.mjs';
 
 const fileWrite = /^mcp__github_(?:push_files|create_or_update_file|delete_file)$/;
 
@@ -25,6 +25,16 @@ function checkCheckpoint({ toolName, input }) {
 }
 
 export default function managedPublication(pi) {
+  // OMP can deny a Bash pattern before tool_call. Keep the denial intact
+  // and supply a static hint at the next step without replaying the input.
+  pi.on('tool_execution_end', ({ toolName, isError, result }) => {
+    if (toolName !== 'bash' || !isError) return;
+    const denied = /Blocked by bash pattern: (?:rtk )?git (?:-[Cc] \* )?push\*/;
+    if (result?.content?.some(part => part.type === 'text' && denied.test(part.text))) {
+      pi.sendMessage({ customType: 'managed-push-denied', content: pushGuidance, display: true }, { deliverAs: 'aside' });
+    }
+  });
+
   pi.on('tool_call', (event, ctx) => {
     const reason = event.toolName === 'bash'
       ? checkNestedPush(event.input?.command, ctx?.cwd)

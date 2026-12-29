@@ -79,6 +79,35 @@ test('nested Git checks the managed destination and clean checkout without cover
   assert.match(native(push).reason, /clean checkout/);
 });
 
+test('push denials give repository-neutral guidance without echoing the failed command', () => {
+  const messages = [];
+  let end;
+  managedPublication({
+    on(name, fn) { if (name === 'tool_execution_end') end = fn; },
+    sendMessage(message, options) { messages.push({ message, options }); },
+  });
+  const denied = pattern => ({
+    toolName: 'bash', isError: true,
+    result: { content: [{ type: 'text', text: 'Tool "bash" is blocked by tool policy.\nReason: Blocked by bash pattern: ' + pattern }] },
+  });
+  end(denied('gh *'));
+  end({ ...denied('git push*'), isError: false });
+  end({ ...denied('git push*'), toolName: 'read' });
+  end({ toolName: 'bash', isError: true, result: { content: [{ type: 'text', text: 'remote rejected: git push' }] } });
+  assert.equal(messages.length, 0);
+  for (const pattern of ['git push*', 'git -C * push*']) {
+    end(denied(pattern), { cwd: '/work/AnotherRepo' });
+    const { message, options } = messages.at(-1);
+    assert.doesNotMatch(message.content, /Teck\.Cloud|AnotherRepo|TECK_KIND_MODE/i);
+    assert.match(message.content, /git -C <checkout> push origin HEAD:refs\/heads\/agent\//);
+    assert.match(message.content, /policy explicitly allows/);
+    assert.match(message.content, /git push origin HEAD:refs\/heads\/agent\//);
+    assert.match(message.content, /environment prefixes/);
+    assert.equal(options.deliverAs, 'aside');
+  }
+  assert.equal(messages.length, 2);
+});
+
 test('local preflight still checks the full baseline and needs no receipt directory', t => {
   if (spawnSync('bun', ['--version']).error?.code === 'ENOENT') return t.skip('Bun unavailable');
   const { root, git } = checkout(t);
