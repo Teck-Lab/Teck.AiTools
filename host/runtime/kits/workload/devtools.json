@@ -10,6 +10,10 @@
     "version": "11.0.1",
     "sha256": "22de88a91374ea664482c11f5eaec7ad73fc91a61854bb198b6e3dd8debba920"
   },
+  "dotnetBuildCache": {
+    "version": "0.1.2",
+    "sha256": "1d6bef58e2fc2f1c9b91a6379a0209aacc67defbb7abb9a60d82109ee4930261"
+  },
   "dotnet10": {
     "version": "10.0.405",
     "sha512": {

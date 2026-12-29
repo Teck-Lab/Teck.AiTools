@@ -64,6 +64,10 @@ try {
   assert.notEqual(process.getuid(), 0, 'Run toolkit verification as the agent user');
   assert.equal(run('dotnet', ['--version']), lock.dotnet.version);
   assert.equal(run('/bin/sh', ['-c', 'dotnet ef --version 2>&1']).split('\n').at(-1), lock.dotnetEf.version);
+  assert.ok(run('dotnet', ['tool', 'list', '--tool-path', '/opt/teck-build-cache'])
+    .split('\n').some(line => line.trim().split(/\s+/).join(' ') ===
+      `chillicream.build.cache.tool ${lock.dotnetBuildCache.version} dotnet-build-cache`));
+  assert.match(run('dotnet', ['build-cache', 'status']), /^User-level install: no$/m);
   assert.ok(run('aspire', ['--version']).startsWith(lock.aspire.version));
   assert.equal(run('tsc', ['--version']), `Version ${lock.npm.typescript}`);
   const cs = join(root, 'csharp');
