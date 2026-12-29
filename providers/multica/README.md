@@ -70,7 +70,12 @@ Apply the following text in Multica only to Hamilton (Remote, generalist), Lea V
 >
 > Give each helper the approved revision, relevant OpenSpec tasks and decisions, existing findings, Git root, expected HEAD, inputs, file ownership, expected result and acceptance checks. Ask it to investigate only the open question and reuse established evidence while checking applicable repository instructions. Use `isolated: true` and disjoint files for writing helpers. Confirm the selected model in the task result. Keep integration, checks, publication and issue decisions with the assigned owner.
 
-### Remote worker limits
+### Agent builds and worker limits
+
+The local Multica daemon and remote worker both put the shared .NET launcher
+on PATH. Normal `dotnet build` commands in Git checkouts use the
+[automatic build cache](../../README.md#automatic-net-build-cache). Each
+runtime has its own heavy-test lock. No agent setup command is needed.
 
 The full Docker worker defaults to three Multica tasks, Nx parallelism of two
 and at most two MSBuild nodes per supported build command. The launcher leaves

@@ -40,6 +40,7 @@ test('sandbox and worker run the same bounded first-use checks as agent', () => 
   assert.match(script, /timeout .*aspire setup --non-interactive/);
   assert.match(script, /test -x .*dcp\/dcp/);
   assert.match(script, /dotnet build .*--no-restore/);
+  assert.ok(script.includes('ChilliCream.Build.Cache: 1 hit'));
   assert.match(script, /bun install --offline/);
   assert.match(script, /kubectl kustomize/);
   assert.match(script, /terraform init -backend=false/);
@@ -283,6 +284,8 @@ test('Multica kit routes LiteLLM through Docker-managed credentials and stages r
     assert.ok(installer.includes("feed + '/' + pkg, sha256)"));
     assert.ok(exports.includes("'/opt/teck-build-cache'") && exports.includes("'dotnet-build-cache'"));
     assert.ok(readStaged('devtools/devtools.yaml').includes('dotnet-build-cache@' + cache.version));
+    assert.ok(readStaged('devtools/devtools.dockerfile').includes('COPY agent.targets /opt/teck-build-cache/agent.targets'));
+    assert.ok(readStaged('devtools/agent.targets').includes('ChilliCream.Build.Cache.UserLevel.targets'));
     assert.ok(readStaged('multica/verify-tools.sh').includes('$2 == "' + cache.version + '"'));
     assert.doesNotMatch(installer, /['"]build-cache['"],\s*['"](?:install|enable)['"]/);
     assert.ok(exports.includes("'stripe'"));
@@ -480,6 +483,7 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.ok(manifest.provenance.some(row => row.destination === 'multica/storage.sh'));
     assert.ok(readFileSync(join(root, 'kits', 'multica', 'multica.dockerfile'), 'utf8').includes('COPY storage.sh ' + storage));
     for (const launcher of [script, workerScript]) {
+      assert.ok(launcher.includes('export PATH="/usr/local/lib/teck-multica/build-tools:$PATH"'));
       assert.doesNotMatch(launcher, /8787|headroom|kompress/i);
       assert.ok(launcher.split('multica daemon start')[0].includes('. ' + storage));
     }

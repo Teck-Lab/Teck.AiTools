@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { chmodSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
+import { accessSync, chmodSync, globSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
 import { installKubernetesTools } from './kubernetes-tools.mjs';
 import { installDebugTools } from './debug-tools.mjs';
 
@@ -43,7 +43,7 @@ for (const sdk of [lock.dotnet10, lock.dotnet]) {
 }
 link('/usr/share/dotnet/dotnet', '/usr/local/bin/dotnet');
 if (execFileSync('dotnet', ['--version'], { encoding: 'utf8' }).trim() !== lock.dotnet.version) throw Error('Unexpected default .NET SDK');
-// Install only the pinned CLI. MSBuild registration and graph mode are opt-in.
+// The agent launcher loads the pinned plugin only for eligible dotnet builds.
 for (const [id, command, folder, { version, sha256 }] of [
   ['dotnet-ef', 'dotnet-ef', '/opt/teck-ef', lock.dotnetEf],
   ['chillicream.build.cache.tool', 'dotnet-build-cache', '/opt/teck-build-cache', lock.dotnetBuildCache],
@@ -56,6 +56,13 @@ for (const [id, command, folder, { version, sha256 }] of [
   rmSync(feed, { recursive: true });
   link(folder + '/' + command, '/usr/local/bin/' + command);
 }
+// Export the same plugin path in both the mixin and packed source image.
+const tool = '/opt/teck-build-cache';
+const plugins = globSync('.store/chillicream.build.cache.tool/*/chillicream.build.cache.tool/*/tools/*/any/plugin', { cwd: tool });
+if (plugins.length !== 1) throw Error('Expected one ChilliCream build cache plugin');
+link(plugins[0], tool + '/plugin');
+accessSync(tool + '/plugin/ChilliCream.Build.Cache.UserLevel.targets');
+accessSync(tool + '/plugin/ChilliCream.Build.Cache.dll');
 const aspire = lock.aspire;
 mkdirSync('/opt/teck-aspire/bin', { recursive: true });
 download(`https://github.com/microsoft/aspire/releases/download/v${aspire.version}/aspire-cli-linux-${arch}-${aspire.version}.tar.gz`, '/tmp/teck-aspire.tar.gz', aspire.sha256[arch]);

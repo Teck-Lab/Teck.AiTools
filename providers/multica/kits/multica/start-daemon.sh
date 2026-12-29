@@ -7,6 +7,9 @@ if [ -r /etc/sandbox-persistent.sh ]; then
     . /etc/sandbox-persistent.sh
 fi
 . /usr/local/lib/teck-multica/storage.sh
+export PATH="/usr/local/lib/teck-multica/build-tools:$PATH"
+export TECK_HEAVY_TEST_LOCK="$HOME/.local/state/teck-multica/heavy-tests.lock"
+install -d -m 700 "$(dirname "$TECK_HEAVY_TEST_LOCK")"
 
 # These are runtime defaults. Keep the local browser for workers without a remote slot.
 if [ "${TECK_STEEL_DEFAULT:-0}" = 1 ]; then

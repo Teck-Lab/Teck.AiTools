@@ -4,3 +4,4 @@ COPY assets/ /build/
 RUN node /build/install-devtools.mjs && node /build/export-devtools.mjs
 FROM scratch
 COPY --from=build /out/ /
+COPY agent.targets /opt/teck-build-cache/agent.targets

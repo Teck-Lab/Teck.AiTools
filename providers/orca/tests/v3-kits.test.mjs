@@ -41,6 +41,10 @@ test('isolated staging is deterministic and preserves canonical runtime assets',
   }
   assert.deepEqual(readFileSync(join(dir, 'one/workflow/swap.sh')), readFileSync(join(workloadDir, 'swap.sh')));
   assert.deepEqual(readFileSync(join(dir, 'one/workflow/dotnet.sh')), readFileSync(join(workloadDir, 'dotnet.sh')));
+  assert.deepEqual(readFileSync(join(dir, 'one/devtools/agent.targets')), readFileSync(join(workloadDir, 'agent.targets')));
+  for (const dockerfile of [join(dir, 'one/devtools/devtools.dockerfile'), join(workloadDir, 'workload.dockerfile')]) {
+    assert.ok(readFileSync(dockerfile, 'utf8').includes('COPY agent.targets /opt/teck-build-cache/agent.targets'));
+  }
   for (const descriptor of [workflow, workload]) {
     const steps = descriptor.capabilities.find(c => c.type.includes('/lifecycle@')).config.install;
     assert.ok(steps.some(s => s.user === '0' && s.command.includes('/usr/local/lib/teck-orca/dotnet.sh /home/agent/.local/bin/dotnet')));
