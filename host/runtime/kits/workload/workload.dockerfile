@@ -256,6 +256,8 @@ COPY --from=ovnfs /out/ /
 COPY --from=openspec /opt/teck-openspec/ /opt/teck-openspec/
 COPY --from=openspec /out/ /
 COPY install-openspec.sh rtk-config.toml /usr/local/lib/teck-orca/
+COPY --chmod=0555 swap.sh /usr/local/lib/teck-orca/
+COPY --chmod=0555 dotnet.sh /usr/local/lib/teck-orca/
 
 ENV NPM_CONFIG_PREFIX=/usr/local/share/npm-global \
     PLAYWRIGHT_BROWSERS_PATH=/opt/paseo-browser/browsers \

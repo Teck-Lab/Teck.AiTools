@@ -37,7 +37,7 @@ export async function provisionProject({ projectId, displayName, cloneUrl, repoP
     let creating = false;
     try {
       if (!present) {
-        const cpus = Number(env.TECK_ORCA_CPUS ?? 8), memory = env.TECK_ORCA_MEMORY ?? '16g';
+        const cpus = Number(env.TECK_ORCA_CPUS ?? 8), memory = env.TECK_ORCA_MEMORY ?? '20g';
         if (!Number.isInteger(cpus) || cpus < 1 || !/^\d+(?:m|g)$/i.test(memory)) throw Error('Invalid sandbox CPU or memory setting');
         await ensureBuilder({ run });
         state = { schemaVersion: 1, projectId, displayName, sandboxName: name, cloneUrl,

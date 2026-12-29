@@ -102,6 +102,11 @@ capabilities:
         - command: install -d -o agent -g agent -m 700 /home/agent/.local/share/teck-orca/memory /home/agent/.omp/run
           user: "0"
           description: Initialize workflow state without creating sessions or worktrees.
+        - command: |
+            install -d -o agent -g agent -m 700 /home/agent/.local/bin /home/agent/.local/state/teck-orca
+            ln -sfn /usr/local/lib/teck-orca/dotnet.sh /home/agent/.local/bin/dotnet
+          user: "0"
+          description: Limit concurrent .NET builds and heavy tests in Orca terminals.
         - command: chown agent:agent /opt/teck-aspire /opt/teck-aspire/bin
           user: "0"
           description: Allow the normal user to extract the Aspire CLI bundle.
@@ -124,6 +129,9 @@ capabilities:
         - command: /bin/sh /usr/local/lib/teck-devtools/kubernetes-prerequisites.sh
           user: "0"
           description: Restore shared KIND and K3s device prerequisites after sandbox restart.
+        - command: /bin/sh /usr/local/lib/teck-orca/swap.sh
+          user: "0"
+          description: Restore compressed swap for opted-in Orca VMs after a cold start.
 
   - type: com.docker.sandbox/agent-context@1
     config:
