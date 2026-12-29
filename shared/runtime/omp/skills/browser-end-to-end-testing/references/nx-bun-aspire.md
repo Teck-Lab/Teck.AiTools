@@ -90,7 +90,7 @@ Keep assertions and required coverage intact; never skip or narrow checks for
 timing or add a timing-only gate. For live cluster behavior see
 [KIND deployment testing](../../dotnet-integration-testing/references/aspire-kind-testing.md).
 
-## Teck.Cloud CI evidence
+## CI evidence
 
 The target revision's `docs/ci.md` and workflow policy remain authoritative for
 selection and required evidence.

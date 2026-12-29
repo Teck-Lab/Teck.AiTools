@@ -19,8 +19,7 @@ when asked, or when repository rules require it.
 
 Check this worktree for an existing healthy instance and reuse it. Otherwise
 read the project's launch script and use a dedicated Orca shell terminal via
-the orca-cli skill. For Teck.Cloud use the documented Commerce launcher
-`bun run dev` with its required environment. For example, use the resolved
+the orca-cli skill. Use the repository's documented launcher. If it defines `bun run dev`, run it with its required environment. For example, use the resolved
 Orca executable with `terminal create --worktree active --title Aspire --keep-open --command 'bun run dev' --json` when no additional environment is required. Run it
 from the main session so worker cleanup cannot kill the server. Keep its handle.
 If terminal management is unavailable, use a supported detached launcher

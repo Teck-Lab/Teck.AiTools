@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -127,7 +127,7 @@ test('the cloud leader keeps writes on the assigned worker and integration behin
   for (const role of ['frontend', 'backend', 'generalist']) {
     const writer = guidance('agents/' + role + '.md');
     assert.match(writer, /bun run hooks:install/);
-    assert.match(writer, /git -C Teck.Cloud push/);
+    assert.match(writer, /git -C <checkout> push/);
   }
 });
 
@@ -141,6 +141,19 @@ test('planning and publication distinguish the reviewed PR head from queue CI', 
   }
 });
 
+test('shared instructions resolve repository policy and project from the assignment', () => {
+  const root = new URL('../../../', import.meta.url);
+  const forbidden = /\bteck[.][a-z][\w-]*|\bteck-lab\/[\w.-]+|PVT_\w+|generate:commerce-api|\bproject #\d+\b|docs\/delivery\/ci\.md#final-pr-recovery/i;
+  for (const dir of ['providers', 'shared']) {
+    for (const entry of readdirSync(new URL(dir + '/', root), { recursive: true })) {
+      const path = entry.replaceAll('\\', '/');
+      if (/(^|\/)(?:node_modules|dist|build|tests|docs)\//.test(path)) continue;
+      if (!/(?:AGENTS|SKILL|context|instructions|workflow-[^/]+)\.md$|\/(?:agents|skills)\/.*\.md$/i.test(path)) continue;
+      assert.doesNotMatch(readFileSync(new URL(dir + '/' + path, root), 'utf8'), forbidden, path);
+    }
+  }
+});
+
 test('Product ancestry recovery keeps one completing PR without requiring one local commit', () => {
   const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
   for (const path of [
@@ -149,7 +162,7 @@ test('Product ancestry recovery keeps one completing PR without requiring one lo
     'runtime/omp/skills/multica-openspec/SKILL.md',
   ]) {
     const text = read(path);
-    assert.ok(text.includes('docs/delivery/ci.md#final-pr-recovery'), path);
+    assert.ok(text.includes("the repository's final PR recovery policy"), path);
     assert.doesNotMatch(text, /only its final integration PR|exactly one integration PR/i, path);
   }
   for (const path of ['agents/coordinator.md', 'squad-instructions.md', 'workflow-product-review.md']) {
@@ -164,7 +177,7 @@ test('Product ancestry recovery keeps one completing PR without requiring one lo
   }
 });
 
-test('Teck.Cloud final delivery binds one independent verdict to each reviewed head', () => {
+test('authorized final delivery binds one independent verdict to each reviewed head', () => {
   const guidance = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
   for (const path of ['agents/coordinator.md', 'squad-instructions.md', 'workflow-product-review.md', 'kits/multica/workspaces-AGENTS.md']) {
     const text = guidance(path);
@@ -560,7 +573,7 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
       ]);
     }
     const denied = patterns.slice(allowed.length * 2);
-    assert.match(checkoutRules, /git -C Teck\.Cloud push origin HEAD:refs\/heads\/agent\//);
+    assert.match(checkoutRules, /git -C <checkout> push origin HEAD:refs\/heads\/agent\//);
     assert.doesNotMatch(checkoutRules, /Set `cwd`/);
     assert.match(checkoutRules, /git push origin HEAD:refs\/heads\/agent\//);
     assert.match(checkoutRules, /Never.*`push_files`.*merge ancestry/);

@@ -8,10 +8,7 @@ description: Build .NET applications with WolverineFX for messaging, CQRS, outbo
 ## Repository HTTP boundary
 
 Follow the repository's `AGENTS.md`, architecture docs, and approved plan before
-choosing an HTTP framework. In Teck.Cloud, service Host HTTP handlers use
-FastEndpoints; gateways use YARP; Wolverine owns command/query dispatch and
-messaging. Do not introduce WolverineFx.HTTP or Minimal API business handlers
-there. The WolverineFx.HTTP examples below apply only to repositories that
+choosing an HTTP framework. Keep the repository's HTTP and messaging boundaries intact. The WolverineFx.HTTP examples below apply only to repositories that
 explicitly select that HTTP framework.
 
 ## When to Use This Skill

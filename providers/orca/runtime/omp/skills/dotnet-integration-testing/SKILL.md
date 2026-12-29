@@ -75,14 +75,12 @@ for that harness. For full frontend journeys, also load
 - Reuse existing reset utilities. Add Respawn only if the task calls for it and
   dependency changes are authorized; it is not a requirement for Testcontainers.
 
-## Teck.Monorepo discovery hints
+## Repository discovery
 
-When working in Teck.Monorepo, inspect Directory.Packages.props, global.json,
-tests/integration/Teck.Platform.IntegrationTests.Shared, and the nearest service
-tests. The shared PostgreSQL/RabbitMQ fixture already manages database creation,
-migrations, and table reset. Verify its current isolation and collection usage
-before extending it. These paths are discovery hints, not requirements for
-other repositories.
+Inspect the repository's SDK and package pins, shared integration fixtures
+and nearest service tests. Check how the existing fixtures handle database
+creation, migrations, isolation, collection sharing and reset before extending
+them.
 
 Use [dotnet-test-execution](../dotnet-test-execution/SKILL.md) for runner and
 coverage commands. Report what crossed the real integration boundary, the

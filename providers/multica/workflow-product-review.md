@@ -4,12 +4,12 @@ Package and lockfile updates, including routine upgrades, and necessary local ho
 
 For a sync, compare the selected paths against the specified source and target, check preservation of target-only changes and require the existing gates. Give each reviewer this same boundary. A possible issue with inherited code needs evidence of impact before it can block the sync. Do not prescribe new verification infrastructure.
 
-Teck.Cloud test evidence
+Repository test evidence
 Review behavior against OpenSpec and the actual PR target and head. Check the planned required jobs. A skipped job cannot prove a behavior. Separate failures in application behavior from environment or test failures using logs. Require the smallest missing proof and do not demand a second run of a passing suite without a concrete reason.
 
 Hopper owns independent review. Record one verdict in Multica as Hopper with APPROVE or REQUEST_CHANGES, repository, PR number, target branch, full head SHA, evidence and any open finding IDs. A new head needs a new verdict. Review the exact PR head against the approved OpenSpec revision, concise GitHub acceptance criteria, scoped diff, tests, required CI, behavior, code quality, and reachable security risks. Start as soon as the head is ready, even while CI runs.
 
-For Teck-Lab/Teck.Cloud PRs, the independent reviewer mirrors the Multica verdict through github-review on the same full head SHA. Reuse a matching review. Coordination keeps merge ownership. GitHub enforces required approvals.
+Where configured, the independent reviewer mirrors the Multica verdict through github-review on the same full head SHA. Reuse a matching review. Coordination keeps merge ownership. GitHub enforces required approvals.
 
 For the first review of each PR, including an integration PR, compare the full diff with the live target and map every acceptance criterion to evidence. Run OMP's read-only reviewer (behavior and tests), security-reviewer (reachable risks) and quality-reviewer (maintainability) in parallel on that head. Inspect their evidence and consolidate all substantiated blockers into one verdict with stable finding IDs. Identify any missing required pass.
 
@@ -23,9 +23,9 @@ Update the GitHub issue body only when the external contract or acceptance crite
 
 Coordination owns In Review. Delegate independent review to Hopper once per head. Keep the issue in In Review while CI runs. Use one bounded PR wakeup if needed. Return specific defects to In Progress and obtain a fresh verdict for changed heads. Check the reviewed head, target, acceptance and required CI before merge. Keep assembled acceptance and final parent CI on the parent PR. Respect explicit holds. Delegate an authorized child squash into its parent integration branch to the author.
 
-For Teck.Cloud Product ancestry conflicts, return the same writer to In Progress for docs/delivery/ci.md#final-pr-recovery. Verify the replacement PR and link it before unlinking and closing the obsolete PR. Confirm the sole completing PR. Require fresh independent review, CI, acceptance and the normal queue.
+For Product ancestry conflicts, return the same writer to In Progress for the repository's final PR recovery policy. Verify the replacement PR and link it before unlinking and closing the obsolete PR. Confirm the sole completing PR. Require fresh independent review, CI, acceptance and the normal queue.
 
-For Teck.Cloud Product delivery, only the assigned coordination squad merges final and standalone PRs to main. Check Hopper's latest Multica verdict on this PR against the repository, target and full head SHA. Require APPROVE from Hopper, completed acceptance, green required checks and a ready PR. A shared bot comment or child verdict cannot authorize the parent. Respect explicit holds. Within approved scope, routine fixes, branch updates and final merge need no further human approval. A changed head requires fresh review and checks. Return failures to the owner for repair. Once eligible, proceed immediately.
+For Product delivery authorized by repository policy, only the assigned coordination squad merges final and standalone PRs to main. Check Hopper's latest Multica verdict on this PR against the repository, target and full head SHA. Require APPROVE from Hopper, completed acceptance, green required checks and a ready PR. A shared bot comment or child verdict cannot authorize the parent. Respect explicit holds. Within approved scope, routine fixes, branch updates and final merge need no further human approval. A changed head requires fresh review and checks. Return failures to the owner for repair. Once eligible, proceed immediately.
 
 If main requires a merge queue, submit the eligible PR through GitHub App MCP `enable_pull_request_auto_merge` with `owner`, `repo`, `pull_number` and the approved full SHA as `expected_head_sha`. Let the queue enforce squash. Never bypass the queue. If the tool is unavailable, move to Blocked with the missing capability and its owner. A successful request can leave auto-merge pending. Check the linked PR, use a bounded wakeup and resolve failures or expiry. Before pushing any correction, confirm the PR is out of the queue and auto-merge is off. Re-review changed heads.
 
@@ -37,4 +37,4 @@ Transient CI recovery belongs to Coordination. If logs prove a runner download f
 
 Run planned cross-application acceptance on the assembled parent before its final merge. Do not hold an integration-bound child for a parent-only check. Preserve explicit child and direct-to-main gates.
 
-For Teck.Cloud Product delivery, use Refs on child PRs into integration. On the final PR to the default branch, use Fixes for the parent and separate Closes references for accepted GitHub child issues delivered by that PR.
+For Product delivery authorized by repository policy, use Refs on child PRs into integration. On the final PR to the default branch, use Fixes for the parent and separate Closes references for accepted GitHub child issues delivered by that PR.
