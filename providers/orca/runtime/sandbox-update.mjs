@@ -21,7 +21,7 @@ export async function updateSandbox({ projectId, sandboxId, run = statusCommand,
   }
   onProgress('Checking sandbox'); await verify();
   const count = await run('sbx', ['exec', '-u', 'root', project.name, 'node', '-e',
-    "const f=require('fs');let n=0;for(const p of f.readdirSync('/proc').filter(x=>/^[0-9]+$/.test(x))){try{if(f.readFileSync('/proc/'+p+'/cmdline','utf8').split('\\0').some(x=>/^\\/opt\\/(?:paseo-omp|teck-omp)\\//.test(x)||/\\/teck-orca\\/omp-launch\\.mjs$/.test(x)))n++;}catch{}}console.log(n);"]);
+    "const f=require('fs');let n=0;for(const p of f.readdirSync('/proc').filter(x=>/^[0-9]+$/.test(x))){try{if(f.readFileSync('/proc/'+p+'/cmdline','utf8').split('\\0').some(x=>/^\\/opt\\/teck-omp\\//.test(x)||/\\/teck-orca\\/omp-launch\\.mjs$/.test(x)))n++;}catch{}}console.log(n);"]);
   if (Number(count.trim()) !== 0) throw Error('Close all OMP sessions before updating. Your files and session history are preserved.');
   const staging = mkdtempSync(join(tmpdir(), 'teck-sandbox-update-'));
   let remote;

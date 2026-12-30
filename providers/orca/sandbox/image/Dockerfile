@@ -158,7 +158,7 @@ RUN omnisharp_dir="/usr/local/lib/omnisharp" \
 
 LABEL org.opencontainers.image.title="Teck Orca OMP sandbox worker" \
       org.opencontainers.image.version="0.1.3" \
-      org.opencontainers.image.description="Docker Sandbox runtime for Orca-managed Teck worktrees; adapted from Teck.Paseo"
+      org.opencontainers.image.description="Docker Sandbox runtime for Orca-managed Teck worktrees"
 
 RUN install -d -o agent -g agent -m 755 /home/agent/.bun /home/agent/.bun/install /home/agent/.bun/install/cache \
     && chown -R agent:agent /home/agent/.bun/install/cache

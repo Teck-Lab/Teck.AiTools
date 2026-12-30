@@ -1,43 +1,14 @@
 # Teck.AiTools
 
-Shared source for the Teck Orca, Paseo and Multica agent environments.
+AiTools builds the Orca and Multica agent environments. Edit common tools in `shared/` and provider-specific files in `providers/orca/` or `providers/multica/`.
 
-## Layout
+## Build and test
 
-- `shared/` contains byte-identical Docker Sandbox kits and OMP/Kubernetes runtime files extracted from the current Orca and Paseo working trees.
-- `providers/orca/` contains Orca-specific source and complete overrides for files that differ from Paseo.
-- `providers/paseo/` contains Paseo-specific source and complete overrides, including the official OMP plugin setup and project sandbox integration.
-- `providers/multica/` contains the new Multica integration. It does not vendor Multica's server or UI.
-- `tools/materialize.mjs` assembles each existing provider into `build/<provider>/`, preserving the original repository-relative paths. The output is generated and ignored by Git.
-
-The source snapshots include the uncommitted work in both original repositories as it stood when this repository was created. The original working trees remain untouched. See `source-state.json` for their commit IDs and import counts. Local `.env*` files and generated artifacts were excluded.
-
-## Work on Orca or Paseo
-
-```powershell
-npm run build
-npm test
-npm run verify:import
-```
-
-The assembled trees have their original package scripts:
-
-```powershell
-cd build/orca
-npm test
-```
-
-```powershell
-cd build/paseo
-npm test
-```
-
-Edit common files under `shared/`. Edit provider-only files and full overrides under `providers/<name>/`. The materializer rejects any shared/provider path collision. `npm run import` is a one-time import from the sibling source repositories and refuses to overwrite the consolidated source.
-`verify:import` compares the imported files to those sibling working trees. It is intended for the initial migration check; it will report differences once either old repository changes independently.
+Run `npm test` from the repository root to assemble Orca and run the Orca, Multica and publishing tests. For Orca alone, run `npm run build:orca` and `npm --prefix build/orca test`. The generated `build/orca/` tree combines shared files and provider inputs. The build rejects path collisions.
 
 The Multica server deployment belongs in `Teck.Coolify/src/multica`. The [Multica provider](providers/multica/README.md) publishes a long-lived Docker Sandbox (`sbx`) kit and Linux worker images for the Coolify stack. Both use the shared development tools and upstream Multica daemon.
 
-Orca and Multica use the same LiteLLM model catalogue, local RTK and server-side Headroom. Orca uses its native SSH plugin, worktree orchestration and desktop browser. Multica provides its own daemon and managed Git credentials. The [OmniRoute compression profiles](docs/omniroute-compression.md) apply to the legacy routing used by Paseo.
+Orca and Multica use the same LiteLLM model catalogue, local RTK and server-side Headroom. Orca uses its native SSH plugin, worktree orchestration and desktop browser. Multica provides its own daemon and managed Git credentials.
 
 ## Automatic .NET build cache
 
@@ -53,12 +24,11 @@ Orca and Multica agents use the [ChilliCream build cache](https://github.com/Chi
 
 For private image and Helm pulls from inside a sandbox, see [Docker Hardened Images](#docker-hardened-images).
 
-The [Publish Docker Sandbox kits](.github/workflows/publish-kits.yml) action builds the v3 components for Orca, Paseo, and Multica, then publishes one digest-pinned workload set per provider to GHCR. On `main`, provider-only source changes publish only that provider; shared kit changes publish all three. Actions can also run it manually for one provider. A manual run can reuse signed component images from a prior full commit SHA when only set packaging changes. Each set is tagged `sha-<full AiTools commit>` and the job summary gives the immutable `@sha256:` reference. The workflow stages repository-controlled kit files without personal credentials.
+The [Publish Docker Sandbox kits](.github/workflows/publish-kits.yml) action builds the v3 components for Orca and Multica, then publishes one digest-pinned workload set per provider to GHCR. On `main`, provider-only source changes publish only that provider. Shared kit changes publish both. Actions can also run it manually for one provider. A manual run can reuse signed component images from a prior full commit SHA when only set packaging changes. Each set is tagged `sha-<full AiTools commit>` and the job summary gives the immutable `@sha256:` reference. The workflow stages repository-controlled kit files without personal credentials.
 
 | Provider | Published workload set |
 | --- | --- |
 | Orca | `ghcr.io/teck-lab/teck-aitools-orca:sha-<commit>` |
-| Paseo | `ghcr.io/teck-lab/teck-aitools-paseo:sha-<commit>` |
 | Multica | `ghcr.io/teck-lab/teck-aitools-multica:sha-<commit>` |
 
 The local `sbx` host must allow GHCR kit sources. If the package is private, configure a host-side GHCR registry credential too; public packages need no credential. Use the exact digest from a successful Actions summary when creating a sandbox. For example, after a Multica set is published:
@@ -74,7 +44,7 @@ The same workflow publishes the [Orca plugin](providers/orca/README.md) to the `
 
 ## Docker Hardened Images
 
-Multica, Orca and Paseo base kits allow HTTPS to `dhi.io:443`. The host setting
+Multica and Orca base kits allow HTTPS to `dhi.io:443`. The host setting
 `kit.allowedSources` controls which kits can be installed. Pulling DHI images
 and OCI charts inside the sandbox also requires registry authentication.
 

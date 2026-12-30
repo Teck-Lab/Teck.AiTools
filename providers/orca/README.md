@@ -333,7 +333,7 @@ During validation on 2026-10-10, expanding the builder to 20g and creating `C:\t
 
 ## Provenance
 
-Derived from [mattjohnson/orca-sbx-recipes](https://github.com/mattjohnson/orca-sbx-recipes), upstream commit `40f210f3f0d390cd66de7923de2d773ea82d9c96`, retaining its MIT license. Runtime assets were copied from the local Teck.Paseo checkout on 2026-10-10 and adapted without modifying that repository. Files under `docs/upstream` describe the original POSIX implementation and are historical references, not current setup instructions.
+Derived from [mattjohnson/orca-sbx-recipes](https://github.com/mattjohnson/orca-sbx-recipes), upstream commit `40f210f3f0d390cd66de7923de2d773ea82d9c96`, retaining its MIT license. Files under `docs/upstream` describe the original POSIX implementation and are historical references, not current setup instructions.
 
 ## Native SSH and local Kubernetes
 

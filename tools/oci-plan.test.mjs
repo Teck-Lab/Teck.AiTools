@@ -23,9 +23,9 @@ test('each published base allows DHI pulls over HTTPS without embedding registry
 
 test('publishing plan covers each provider and its complete component list', () => {
   const plan = planKits();
-  assert.deepEqual(plan.providers.include.map(row => row.provider), ['orca', 'paseo', 'multica']);
-  assert.equal(plan.components.include.length, 27);
-  assert.equal(new Set(plan.components.include.map(row => `${row.provider}/${row.name}`)).size, 27);
+  assert.deepEqual(plan.providers.include.map(row => row.provider), ['orca', 'multica']);
+  assert.equal(plan.components.include.length, 16);
+  assert.equal(new Set(plan.components.include.map(row => `${row.provider}/${row.name}`)).size, 16);
   for (const { provider } of plan.providers.include) {
     assert.ok(plan.components.include.some(row => row.provider === provider && row.name === 'base'));
   }
@@ -54,6 +54,15 @@ test('a provider-only push publishes only its affected provider', () => {
   assert.ok(plan.components.include.every(row => row.provider === 'multica'));
 });
 
+test('the browser, system dependencies and local workload use the same Playwright release', () => {
+  const read = path => readFileSync(new URL('../shared/' + path, import.meta.url), 'utf8');
+  const version = YAML.parse(read('runtime/kits/workload/workload.yaml')).args.playwrightVersion.default;
+  assert.ok(YAML.parse(read('kits/browser/browser.yaml')).provides.includes('playwright@' + version));
+  for (const kit of ['base', 'browser']) {
+    assert.equal(read(`kits/${kit}/${kit}.dockerfile`).match(/playwright-core@([\d.]+)/)?.[1], version);
+  }
+});
+
 test('Orca and Multica pin the same local tools', () => {
   const versions = file => {
     const text = readFileSync(new URL('../providers/' + file, import.meta.url), 'utf8');
@@ -65,7 +74,7 @@ test('Orca and Multica pin the same local tools', () => {
   assert.deepEqual(orca, versions('multica/kits/multica/multica.dockerfile'));
 });
 
-test('portable Multica inputs also refresh Orca but leave Paseo unchanged', () => {
+test('portable Multica inputs also refresh Orca', () => {
   for (const path of ['runtime/omp/models.yml', 'kits/litellm/litellm.yaml', 'runtime/omp/extensions/protect-credentials.js']) {
     const plan = planKits('all', ['providers/multica/' + path]);
     assert.deepEqual(plan.providers.include.map(row => row.provider), ['orca', 'multica']);
@@ -74,8 +83,8 @@ test('portable Multica inputs also refresh Orca but leave Paseo unchanged', () =
 
 test('shared kit changes publish all providers', () => {
   const plan = planKits('all', ['providers/multica/kits/multica/multica.yaml', 'shared/kits/omp/omp.yaml']);
-  assert.equal(plan.providers.include.length, 3);
-  assert.equal(plan.components.include.length, 27);
+  assert.equal(plan.providers.include.length, 2);
+  assert.equal(plan.components.include.length, 16);
 });
 
 test('manual provider selection remains explicit', () => {

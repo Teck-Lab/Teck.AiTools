@@ -67,7 +67,7 @@ try {
   let processes = [];
   for (let attempt = 0; attempt < 30 && !processes.length; attempt++) {
     processes = (await remote(['ps', '-eo', 'pid,ppid,comm,args'])).split('\n')
-      .filter(line => /^\s*\d+\s+\d+\s+omp\s+.*\/opt\/paseo-omp\/bin\/omp(?:\s|$)/.test(line));
+      .filter(line => /^\s*\d+\s+\d+\s+omp\s+.*\/opt\/teck-omp\/bin\/omp(?:\s|$)/.test(line));
     if (!processes.length) await delay(1000);
   }
   if (!processes.length) {

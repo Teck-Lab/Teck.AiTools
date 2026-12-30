@@ -11,7 +11,7 @@ The local fork, Teck OMP kits/configuration and alternate worker image sources a
 - Orca's static recipe doctor parses `orca.yaml` and finds the recipe. Its four command-path warnings are expected because the plugin launches inline PowerShell instead of repo-relative scripts. The actual command dispatch is tested separately.
 - The copied workload kit builds; its browser build check validates Chromium launch, page snapshot, JavaScript interaction and PNG screenshot.
 - Final disposable live test passes on release `e10129615a27bf940246fdb6255e0b9b5b93bebc11353bf0de7e001769570d5c`: PowerShell create JSON, managed SSH, native Git clone, Node 22.23.3, OMP 18.8.7, placeholder credentials and configuration, repeated create reuse, suspend/resume, retention with a linked child worktree, and final deletion.
-- The final test sandbox `teck-orca-p-725a9eeb2def` was removed. It was a test project, independent of the existing Paseo project sandboxes.
+- The final test sandbox `teck-orca-p-725a9eeb2def` was removed.
 
 ## Host storage and startup repair
 
@@ -21,7 +21,7 @@ The builder was explicitly recreated using `--kit-arg volumeSize=20g`. Its files
 
 Increasing the builder capacity alone did not resolve the live failure. Docker's host log still showed `failed to initialize diskbuf` while converting an image layer to EROFS. Creating `C:\tmp` also did not clear it. Restarting the Docker sandbox daemon with TMPDIR set to the Windows temp directory cleared the error, after which both disposable lifecycle runs passed. The user's TMPDIR setting was saved using their existing Windows temp directory for future launches. The launcher also supplies a process-local TMPDIR default when absent.
 
-The restart stopped four previously running Paseo VMs. They were explicitly woken again and confirmed running. Recovery of their individual agent processes or client connections was not verified.
+The restart stopped four previously running VMs. They were explicitly woken again and confirmed running. Recovery of their individual agent processes or client connections was not verified.
 
 ## Remaining acceptance checks
 

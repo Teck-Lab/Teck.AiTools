@@ -12,9 +12,6 @@ on:
       - providers/orca/ui/**
       - providers/orca/orca-plugin.json
       - providers/orca/package.json
-      - providers/paseo/kits/**
-      - providers/paseo/runtime/**
-      - providers/paseo/scripts/kit-source.mjs
       - providers/multica/kits/**
       - providers/multica/runtime/**
       - providers/multica/scripts/kit-source.mjs
@@ -27,7 +24,7 @@ on:
       provider:
         description: Provider to publish from the current main commit
         type: choice
-        options: [all, orca, paseo, multica]
+        options: [all, orca, multica]
         default: all
       reuse_components_sha:
         description: Optional full commit SHA whose signed component images should be reused
@@ -119,11 +116,9 @@ jobs:
           if [[ "$PROVIDER" == multica ]]; then
             node providers/multica/scripts/kit-source.mjs --out "$RUNNER_TEMP/kits"
           else
-            node tools/materialize.mjs "$PROVIDER"
-            if [[ "$PROVIDER" == orca ]]; then
-              node build/orca/scripts/refresh-assets.mjs
-            fi
-            node "build/$PROVIDER/scripts/kit-source.mjs" --out "$RUNNER_TEMP/kits"
+            node tools/materialize.mjs orca
+            node build/orca/scripts/refresh-assets.mjs
+            node build/orca/scripts/kit-source.mjs --out "$RUNNER_TEMP/kits"
           fi
           echo "context=$RUNNER_TEMP/kits/$COMPONENT" >> "$GITHUB_OUTPUT"
           echo "file=$RUNNER_TEMP/kits/$COMPONENT/$COMPONENT.yaml" >> "$GITHUB_OUTPUT"
@@ -212,7 +207,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/oci-set" receipts
           if [[ "$REUSE" == true ]]; then
-            names=$(node --input-type=module -e 'const {kitNames}=await import(`./providers/${process.env.PROVIDER}/scripts/kit-source.mjs`); console.log(kitNames.join(" "))')
+            names=$(node --input-type=module -e 'const {kitNames}=await import("./providers/" + process.env.PROVIDER + "/scripts/kit-source.mjs"); console.log(kitNames.join(" "))')
             for name in $names; do
               ref="ghcr.io/teck-lab/teck-aitools-$PROVIDER/$name:$COMPONENT_TAG"
               digest=$(docker buildx imagetools inspect "$ref" --format '{{.Manifest.Digest}}')
@@ -247,7 +242,7 @@ jobs:
           ref="ghcr.io/teck-lab/teck-aitools-$PROVIDER:$TAG"
           cosign sign --yes "$ref@$DIGEST"
           cosign verify --certificate-identity "https://github.com/Teck-Lab/Teck.AiTools/.github/workflows/publish-kits.yml@$GITHUB_REF" --certificate-oidc-issuer https://token.actions.githubusercontent.com "$ref@$DIGEST" > /dev/null
-          printf '### %s Docker Sandbox kit\n\n`%s@%s`\n\n' "$PROVIDER" "$ref" "$DIGEST" >> "$GITHUB_STEP_SUMMARY"
+          printf "### %s Docker Sandbox kit\n\n\`%s@%s\`\n\n" "$PROVIDER" "$ref" "$DIGEST" >> "$GITHUB_STEP_SUMMARY"
           printf '%s@%s\n' "$ref" "$DIGEST" > "$RUNNER_TEMP/oci-set/image-ref.txt"
       - uses: actions/upload-artifact@v4
         with:

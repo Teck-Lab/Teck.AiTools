@@ -158,7 +158,7 @@ export function runtimeEnvironment(identity = {}) {
   return {
     HOME: '/home/agent',
     ORCA_USER_DATA_PATH: '/home/agent/.local/share/teck-orca/orca',
-    PATH: '/usr/local/bin:/opt/paseo-omp/bin:/home/agent/.local/bin:/usr/local/share/npm-global/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin',
+    PATH: '/usr/local/bin:/opt/teck-omp/bin:/home/agent/.local/bin:/usr/local/share/npm-global/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin',
     LITELLM_API_KEY: 'proxy-managed', MCPHUB_API_KEY: 'proxy-managed',
     HINDSIGHT_API_KEY: 'proxy-managed', HINDSIGHT_API_TOKEN: 'proxy-managed',
     MNEMOPI_DATA_DIR: '/home/agent/.local/share/teck-orca/memory',

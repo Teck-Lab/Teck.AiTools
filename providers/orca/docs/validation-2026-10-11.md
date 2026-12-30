@@ -6,7 +6,7 @@ Version 0.3.1 contributes one recipe, `teck-sbx-feature`, named **Teck OMP Featu
 
 The user-created `milkfish` feature workspace connected successfully to its Linux Docker Sandbox. Selecting OMP caused Orca 1.4.224 to send its PowerShell `ORCA_OMP_FRESH_CONFIG` guard into Bash, which rejected the syntax. This guard comes from Orca's renderer OMP launcher, not the recipe's lifecycle command. Replacing the recipe launcher alone cannot remove it.
 
-Before the user prohibited desktop control, read-only checks of the existing sandbox confirmed `/usr/local/bin/omp` forwards to `/opt/paseo-omp/bin/omp`, version 18.8.7, and the bundled config.yml, models, rules and skill catalogue are present. No model request was submitted.
+Before the user prohibited desktop control, read-only checks of the existing sandbox confirmed `/usr/local/bin/omp` forwards to the bundled executable, version 18.8.7, and the bundled config.yml, models, rules and skill catalogue are present. No model request was submitted.
 
 ## Supported client workaround
 
