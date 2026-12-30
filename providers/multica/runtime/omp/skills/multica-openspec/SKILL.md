@@ -17,6 +17,8 @@ Use normal OMP execution with --wait-async. Investigate before editing. Write on
 
 For substantive implementation planning, give the read-only implementation-planner (Sol 6.2 high) the scoped design, checkout revision and acceptance criteria. Integrate its grounded recommendations directly into tasks.md. Reuse unchanged findings for corrections. Keep architecture-analyst focused on material design risks. Neither subagent approves the plan.
 
+For each implementation slice, record the affected files or components, dependencies, technical risk and acceptance checks. Explain any need for senior implementation. Keep helper names, models and thinking levels out of OpenSpec. The implementation owner chooses any helper in the Multica execution brief.
+
 Check for concurrent edits to records you will write. Preserve unrelated edits. Reopen plan review only for material changes to approved scope, contracts, task dependencies or required evidence. Routine package and lockfile updates alone preserve plan approval. An unrelated sibling status, comment or metadata change alone does not invalidate approval. Record the current reference and continue. Never carry PR approval across a changed head.
 
 Map criteria to existing tests, missing assertions and the smallest useful test layer. Explain why any new browser or cluster test needs that environment. Check the actual target branch policy in docs/ci.md, name local child checks and reserve assembled acceptance for the parent where appropriate. Flag baseline changes explicitly.
