@@ -10,7 +10,7 @@ requires:
   - aspire >= 17.0.2
   - kubectl >= 1.36.6
 provides:
-  - dk.tecklab/multica@0.18.0
+  - dk.tecklab/multica@0.19.1
 args:
   appHost:
     required: true

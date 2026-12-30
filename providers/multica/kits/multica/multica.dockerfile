@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 FROM docker.io/library/debian:bookworm-slim AS build
-ARG MULTICA_VERSION=0.18.0
+ARG MULTICA_VERSION=0.19.1
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl unzip \
     && rm -rf /var/lib/apt/lists/*
 RUN set -eu; \

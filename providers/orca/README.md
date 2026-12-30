@@ -233,7 +233,7 @@ The plugin leaves custom MCP endpoints and explicit choices alone.
 
 ### Multica handoff setup
 
-Orca uses the bundled Multica 0.17.4 CLI as a client. The existing Coolify
+Orca uses the bundled Multica 0.19.1 CLI as a client. The existing Coolify
 server schedules work on the remote squad. No local daemon or login is needed.
 
 Docker Sandbox already supplies the `MULTICA_BOOTSTRAP_PAT` placeholder from
