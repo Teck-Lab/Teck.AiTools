@@ -13,8 +13,8 @@ const download = (url, path, hash) => {
 };
 mkdirSync('/out/usr/local/bin', { recursive: true });
 mkdirSync('/out/opt', { recursive: true });
-cpSync('/opt/paseo-browser', '/out/opt/paseo-browser', { recursive: true, verbatimSymlinks: true });
-const chromium = require('/opt/paseo-browser/lib/node_modules/playwright-core').chromium.executablePath();
+cpSync('/opt/teck-browser', '/out/opt/teck-browser', { recursive: true, verbatimSymlinks: true });
+const chromium = require('/opt/teck-browser/lib/node_modules/playwright-core').chromium.executablePath();
 symlinkSync(chromium, '/out/usr/local/bin/chromium');
 download(`https://github.com/vercel-labs/agent-browser/releases/download/v0.38.1/agent-browser-linux-${arch}`, '/out/usr/local/bin/agent-browser', hashes[arch]);
 chmodSync('/out/usr/local/bin/agent-browser', 0o755);

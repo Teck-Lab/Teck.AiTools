@@ -41,5 +41,5 @@ writeFileSync(workloadPath, workload);
 for (const name of ['devtools.json', 'kubernetes-tools.mjs', 'debug-tools.mjs', 'debug-smoke.mjs', 'netcoredbg.LICENSE']) writeFileSync(join(repositoryRoot, 'sandbox/image', name), readFileSync(join(repositoryRoot, 'runtime/kits/workload', name)));
 const catalogue = files(join(repositoryRoot, 'runtime/omp/skills')).map(({ name, path }) => ({ name, sha256: sha256(readFileSync(path)) })).sort((a, b) => a.name.localeCompare(b.name));
 writeFileSync(join(repositoryRoot, 'native-ssh/workflow-assets.mjs'), readFileSync(join(repositoryRoot, 'runtime/workflow-assets.mjs')));
-writeFileSync(join(repositoryRoot, 'runtime/omp/skill-snapshots.json'), JSON.stringify({ source: 'Teck.Paseo import with Orca lifecycle skills', files: catalogue }, null, 2) + '\n');
+writeFileSync(join(repositoryRoot, 'runtime/omp/skill-snapshots.json'), JSON.stringify({ source: 'Shared skills and Orca lifecycle skills', files: catalogue }, null, 2) + '\n');
 console.log('Refreshed canonical runtime assets and skill catalogue.');

@@ -34,5 +34,5 @@ test -x "$(command -v helm_ls)"
 helm_ls version | grep -q "^Helm-ls version:"
 test -x "$(command -v gh)"
 google-chrome-stable --headless --no-sandbox --disable-gpu \
-  --dump-dom 'data:text/html,<title>paseo-worker-ready</title>' 2>/dev/null |
-  grep -q paseo-worker-ready
+  --dump-dom 'data:text/html,<title>teck-worker-ready</title>' 2>/dev/null |
+  grep -q teck-worker-ready

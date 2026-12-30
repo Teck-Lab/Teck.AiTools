@@ -140,7 +140,7 @@ test('tool images export selected artifacts instead of OS trees or retired archi
   assert.doesNotMatch(base, /\bnpx\b/, 'The upstream image declares an initially absent global npm prefix; use an explicit build-only prefix');
   assert.match(base, /install -d -o agent -g agent -m 755 \/usr\/local\/share\/npm-global\/lib\/node_modules \/usr\/local\/share\/npm-global\/bin/);
   const browser = readFileSync(join(source, 'kits/browser/browser.dockerfile'), 'utf8');
-  assert.match(browser, /npm install --global --prefix \/opt\/paseo-browser/);
+  assert.match(browser, /npm install --global --prefix \/opt\/teck-browser/);
 });
 
 test('staging refuses a nonempty destination instead of deleting unrelated data', () => temporary(dir => {

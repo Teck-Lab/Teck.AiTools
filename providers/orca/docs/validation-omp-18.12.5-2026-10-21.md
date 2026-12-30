@@ -6,9 +6,7 @@ OMP 18.11.3 to 18.12.5. Its provider identity remains
 Bun >=1.3.14. No project sandbox, worktree, connection or agent session was created.
 
 Installed the exact npm release into a separate prefix, validated it as the
-agent user, then switched the existing `/opt/paseo-omp` installation. The original
-installation is retained at
-`/opt/paseo-omp.before-18.12.5-1792616723347`. Both the direct staged binary and
+agent user, then switched the managed OMP installation and retained the original as a backup. Both the direct staged binary and
 the real `/usr/local/bin/omp` wrapper returned `omp/18.12.5`.
 
 The first install waited on ONNX Runtime's automatic CUDA download. Cancelled

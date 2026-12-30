@@ -11,7 +11,7 @@ if (!globalThis.Bun) throw Error('Run the DAP smoke check with Bun, which hosts 
 assert.notEqual(process.getuid(), 0, 'Run debugging verification as the non-root agent user');
 let globalRoot;
 try { globalRoot=join(execFileSync('npm',['root','--global'],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim(),'@oh-my-pi/pi-coding-agent'); } catch {}
-const roots = [process.env.TECK_OMP_PACKAGE_ROOT, '/opt/paseo-omp/lib/node_modules/@oh-my-pi/pi-coding-agent', globalRoot, '/usr/local/lib/node_modules/@oh-my-pi/pi-coding-agent'].filter(Boolean);
+const roots = [process.env.TECK_OMP_PACKAGE_ROOT, '/opt/teck-omp/lib/node_modules/@oh-my-pi/pi-coding-agent', globalRoot, '/usr/local/lib/node_modules/@oh-my-pi/pi-coding-agent'].filter(Boolean);
 const packageRoot = roots.find(root => existsSync(join(root, 'src/dap/session.ts')));
 if (!packageRoot) throw Error('Installed OMP DAP sources are unavailable');
 const { DapSessionManager } = await import(pathToFileURL(join(packageRoot, 'src/dap/session.ts')).href);

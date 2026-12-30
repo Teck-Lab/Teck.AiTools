@@ -1,3 +1,0 @@
-# Keep vendored snapshots stable across Windows/Linux checkouts and integrity tests.
-paseo-plugin/teck-omp-launcher/runtime/omp/skills/** text eol=lf
-paseo-plugin/teck-omp-launcher/runtime/omp/skill-snapshots.json text eol=lf

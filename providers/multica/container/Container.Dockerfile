@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1.7
 FROM teck-base AS chromium
 USER root
-COPY --from=teck-browser /opt/paseo-browser/ /opt/paseo-browser/
-RUN ln -sf "$(node -p 'require("/opt/paseo-browser/lib/node_modules/playwright-core").chromium.executablePath()')" /usr/local/bin/chromium
+COPY --from=teck-browser /opt/teck-browser/ /opt/teck-browser/
+RUN ln -sf "$(node -p 'require("/opt/teck-browser/lib/node_modules/playwright-core").chromium.executablePath()')" /usr/local/bin/chromium
 USER agent
 RUN chromium --version
 ENTRYPOINT ["tini", "--", "chromium"]
@@ -17,7 +17,7 @@ COPY --from=teck-devtools / /
 COPY --from=teck-kubernetes /usr/local/bin/ /usr/local/bin/
 COPY --from=teck-multica / /
 COPY --from=teck-browser /usr/local/bin/agent-browser /usr/local/lib/teck-multica/agent-browser
-COPY --from=teck-browser /opt/paseo-browser/browsers/ /opt/paseo-browser/browsers/
+COPY --from=teck-browser /opt/teck-browser/browsers/ /opt/teck-browser/browsers/
 # Install a plain binary. Preview listeners need no file capabilities.
 RUN --mount=type=bind,from=preview-caddy,source=/usr/bin/caddy,target=/tmp/caddy \
     install -m 0755 /tmp/caddy /usr/local/bin/caddy

@@ -43,7 +43,7 @@ try {
   assert.match(await exec(['node','-e',verifyRollback]),/rollback verified/);report.rollbackVerified=true;
   // A process with an OMP entry path is enough to prove the /proc gate without
   // consuming model tokens or creating an interactive agent.
-  await exec(['sh','-c',"nohup node -e 'setInterval(()=>{},1000)' /opt/paseo-omp/test-maintenance-guard >/tmp/teck-update-guard.log 2>&1 &"]);
+  await exec(['sh','-c',"nohup node -e 'setInterval(()=>{},1000)' /opt/teck-omp/test-maintenance-guard >/tmp/teck-update-guard.log 2>&1 &"]);
   await assert.rejects(exec(['node',remote+'/apply.mjs',remote+'/payload.json']),/Close all OMP/);
   report.busyRefused=true; report.ok=true;
 }catch(error){report.error=error.message;process.exitCode=1;}

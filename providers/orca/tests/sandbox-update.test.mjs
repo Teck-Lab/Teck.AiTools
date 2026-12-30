@@ -40,7 +40,7 @@ test('maintenance fence preserves the launcher body and inserts exactly once aft
   assert.throws(()=>withMaintenanceFence('#!/usr/bin/env python\nprint("omp-launch.mjs")'),/Unsupported/);
 });
 test('process guard covers both old and staged OMP plus the pane launcher, excluding unrelated tools', () => {
-  for (const args of [['bun','/opt/paseo-omp/lib/node_modules/agent/cli.ts'], ['bun','/opt/teck-omp/releases/18.16.0/bin/omp'], ['node','/usr/local/lib/teck-orca/omp-launch.mjs'], ['sh','/usr/local/lib/teck-orca/omp']]) assert.equal(isOmpProcess(args), true);
+  for (const args of [['bun','/opt/teck-omp/lib/node_modules/agent/cli.ts'], ['bun','/opt/teck-omp/releases/18.16.0/bin/omp'], ['node','/usr/local/lib/teck-orca/omp-launch.mjs'], ['sh','/usr/local/lib/teck-orca/omp']]) assert.equal(isOmpProcess(args), true);
   assert.equal(isOmpProcess(['node', '/tmp/teck-sandbox-update-example/apply.mjs']), false);
   assert.equal(isOmpProcess(['node', '/usr/local/lib/orca/server.js']), false);
 });

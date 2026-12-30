@@ -187,6 +187,9 @@ test('authorized final delivery binds one independent verdict to each reviewed h
     assert.match(text, /full head SHA/, path);
     assert.match(text, /explicit holds/, path);
     assert.match(text, /never bypass the queue/i, path);
+    assert.match(text, /targeting `main`.*Skip queue checks and submission for `integration\/\*`/, path);
+    assert.match(text, /pull_request_read.*auto-merge.*search_pull_requests.*owner.*repo.*base:main is:queued.*exact PR number/, path);
+    assert.match(text, /one bounded Multica PR wakeup.*Do not poll, resubmit or push/, path);
     assert.match(text, /enable_pull_request_auto_merge.*pull_number.*expected_head_sha/, path);
     assert.match(text, /out of the queue and auto-merge is off/, path);
     assert.match(text, /no further human approval/i, path);
@@ -290,7 +293,7 @@ test('Multica storage defaults are exported and allow operator overrides', { ski
   assert.equal(defaults.NX_CACHE_DIRECTORY, '.nx/.cache');
   assert.equal(defaults.NUGET_PACKAGES, '/home/agent/.nuget/packages');
   assert.equal(defaults.TRIVY_CACHE_DIR, '/home/agent/.cache/trivy');
-  assert.equal(defaults.PLAYWRIGHT_BROWSERS_PATH, '/opt/paseo-browser/browsers');
+  assert.equal(defaults.PLAYWRIGHT_BROWSERS_PATH, '/opt/teck-browser/browsers');
   const overrides = {
     MULTICA_GC_INTERVAL: '30m',
     MULTICA_GC_MAX_BYTES: '20GiB',

@@ -64,7 +64,7 @@ export function stageKitSources({ destination, sharedRoot = shared, providerRoot
   walk(providerRoot, 'runtime/omp/agents', 'multica/agents');
   walk(providerRoot, 'runtime/omp/extensions', 'multica/extensions');
   for (const skill of readdirSync(join(sharedRoot, 'runtime/omp/skills'), { withFileTypes: true })) {
-    if (!skill.isDirectory() || skill.name === 'agent-office') continue;
+    if (!skill.isDirectory()) continue;
     walk(sharedRoot, `runtime/omp/skills/${skill.name}`, `multica/skills/${skill.name}`);
   }
   walk(providerRoot, 'runtime/omp/skills', 'multica/skills');

@@ -2,13 +2,12 @@ import { appendFileSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { orcaInputs } from './orca-inputs.mjs';
 import { kitNames as orca } from '../providers/orca/scripts/kit-source.mjs';
-import { kitNames as paseo } from '../providers/paseo/scripts/kit-source.mjs';
 import { kitNames as multica } from '../providers/multica/scripts/kit-source.mjs';
 
-const catalogs = Object.freeze({ orca, paseo, multica });
+const catalogs = Object.freeze({ orca, multica });
 
 export function planKits(selected = 'all', changedFiles) {
-  if (selected !== 'all' && !Object.hasOwn(catalogs, selected)) throw Error('Select all, orca, paseo, or multica');
+  if (selected !== 'all' && !Object.hasOwn(catalogs, selected)) throw Error('Select all, orca, or multica');
   let names = selected === 'all' ? Object.keys(catalogs) : [selected];
   if (selected === 'all' && changedFiles?.length) {
     const shared = changedFiles.some(path => path.startsWith('shared/kits/') || path.startsWith('shared/runtime/') || path === 'tools/materialize.mjs');
