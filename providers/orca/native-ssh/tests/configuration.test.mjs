@@ -30,6 +30,8 @@ test('workflow upgrade preserves existing models, config and unrelated tools; in
   assert.match(script, /orca-orchestration.mjs/);
   assert.match(script, /omp-launch-policy.mjs/);
   assert.match(script, /agents\/technical-planner\.md/);
+  assert.match(script, /agents\/implementation-planner\.md/);
+  assert.match(script, /for legacy in .*agents\/implementer\.md/);
   assert.match(script, /legacy\.disabled/);
   assert.match(script, /agent-office\.ts/);
   assert.match(script, /delete servers\.agentoffice/);

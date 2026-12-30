@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { updatePayload, updateSandbox } from '../runtime/sandbox-update.mjs';
 import { isOmpProcess, validManagedPath, validatePayload, withMaintenanceFence } from '../runtime/sandbox-update-guest.mjs';
-import { workflowDigest, workflowFiles } from '../runtime/workflow-assets.mjs';
+import { retiredEntrypoints, workflowDigest, workflowFiles } from '../runtime/workflow-assets.mjs';
 
 test('maintenance payload verifies every file and rejects attempts to overwrite user config or escape managed paths', () => {
   const payload = updatePayload(); assert.equal(validatePayload(payload), payload);
@@ -16,11 +16,12 @@ test('maintenance payload verifies every file and rejects attempts to overwrite 
     assert.equal(validManagedPath(path), true);
     assert.ok(payload.files.some(file => file.path === path), 'maintenance must include the research extension and all of its dependencies');
   }
-  for(const path of ['WATCHDOG.yml','extensions/protect-credentials.js','extensions/hide-secret-scanning-values.js','agents/implementer.md','agents/senior-implementer.md','agents/implementation-worker.md','agents/correctness-reviewer.md','agents/security-auditor.md']){
+  assert.ok(retiredEntrypoints.includes('agents/implementer.md'));
+  for(const path of ['WATCHDOG.yml','extensions/protect-credentials.js','extensions/hide-secret-scanning-values.js','agents/implementation-planner.md','agents/senior-implementer.md','agents/implementation-worker.md','agents/correctness-reviewer.md','agents/security-auditor.md']){
     assert.equal(validManagedPath(path),true);
     assert.ok(payload.files.some(file=>file.path===path),'managed updates must carry the native worker/review presets and their advisor policy together');
   }
-  for (const path of ['extensions/agent-office.ts','extensions/agent-office.mjs','skills/agent-office/SKILL.md','extensions/lib/office-mcp.mjs']) {
+  for (const path of ['agents/implementer.md','extensions/agent-office.ts','extensions/agent-office.mjs','skills/agent-office/SKILL.md','extensions/lib/office-mcp.mjs']) {
     assert.equal(validManagedPath(path), false);
     assert.ok(!payload.files.some(file => file.path === path));
   }

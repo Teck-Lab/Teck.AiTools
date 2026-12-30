@@ -69,9 +69,18 @@ test('Orca ships the LiteLLM profile and isolated helpers without Multica daemon
   assert.equal(config.task.isolation.enabled, true);
   assert.equal(config.task.eager, 'default');
   assert.ok(config.bash.patterns.every(rule => rule.approval === 'deny'));
-  assert.match(omp('agents/implementation-worker.md'), /thinking-level: max/);
-  assert.match(omp('agents/implementer.md'), /litellm\/gpt-6\.2-sol/);
-  assert.match(omp('agents/senior-implementer.md'), /litellm\/gpt-6\.3-astra/);
+  assert.ok(!existsSync(join(dest, 'workflow/assets/omp/agents/implementer.md')));
+  for (const [agent, model, effort] of [
+    ['implementation-worker', '@task', 'max'],
+    ['senior-implementer', 'litellm/gpt-6.2-sol', 'high'],
+    ['implementation-planner', 'litellm/gpt-6.2-sol', 'high'],
+    ['technical-planner', '@slow', 'high'],
+  ]) {
+    const definition = parse(omp(`agents/${agent}.md`).split(/^---\r?$/m)[1]);
+    assert.equal(definition.model, model, agent);
+    assert.equal(definition['thinking-level'], effort, agent);
+  }
+  assert.equal(config.modelRoles.slow, 'litellm/gpt-6.3-astra');
   assert.match(read('litellm/litellm.yaml'), /proxyManaged: true/);
   assert.ok(!existsSync(join(dest, 'workflow/assets/omp/extensions/managed-publication.js')));
   for (const tool of ['multica', 'rtk', 'ovnfs', 'openspec', 'gitleaks', 'actionlint', 'terraform']) {

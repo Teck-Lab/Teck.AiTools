@@ -7,7 +7,7 @@ export const orcaInputs = new Map([
   ...['install-openspec.sh', 'rtk-config.toml'].map(file => [
     'kits/multica/' + file, ['kits/workflow/' + file, 'runtime/kits/workload/' + file],
   ]),
-  ...['models.yml', 'agents/implementer.md', 'agents/senior-implementer.md',
+  ...['models.yml', 'agents/implementation-planner.md', 'agents/senior-implementer.md',
     'extensions/protect-credentials.js', 'extensions/hide-secret-scanning-values.js']
     .map(file => ['runtime/omp/' + file, ['runtime/omp/' + file]]),
 ]);

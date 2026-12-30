@@ -1,7 +1,7 @@
 ---
 name: senior-implementer
-description: Implement one bounded high-risk slice whose approved design needs Astra-level reasoning.
-model: litellm/gpt-6.3-astra
+description: Implement a bounded High or Critical change or resolve a specific technical blocker within approved scope.
+model: litellm/gpt-6.2-sol
 thinking-level: high
 tools: [read, grep, glob, lsp, ast_edit, edit, write, bash]
 spawns: []

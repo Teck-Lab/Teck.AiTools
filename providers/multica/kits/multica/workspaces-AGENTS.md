@@ -1,5 +1,15 @@
 # Multica-managed checkouts
 
+## Delegated implementation
+
+Use the built-in OMP `task` (DeepSeek Max) for Low and Medium work, including older assignments that name the retired `implementer`. Choose `senior-implementer` (Sol High) directly for High or Critical work. Escalate a concrete technical blocker with the failed check and evidence. Send unresolved design decisions back to the planner for architecture analysis. Keep independent specialist review for Critical work.
+
+Give each writing helper `isolated: true`, the parent's physical Git root, expected HEAD, approved revision, input files, disjoint file ownership and acceptance checks. Include these checks in the assignment. Before editing, the helper must resolve `git rev-parse --show-toplevel` to a physical path, confirm it matches the assigned checkout and differs from the parent's root, verify `git rev-parse HEAD`, inputs and any supplied digests, and report any mismatch before writing. Detached Git metadata is valid. Never require a shared `.git` directory or matching `--git-common-dir` paths.
+
+Read the applicable AGENTS.md files, skills and approved design. Confirm service ownership, HTTP transport and gateway boundaries before editing routes. Report conflicts with the plan or existing edits. Stay within assigned files and leave integration, browser verification, publication and rollout to the parent. Check platform and CI changes locally and report rollback considerations. Never deploy or change external systems as a helper. Preserve fixtures, contracts and required coverage. Return the patch, checked revision, exact checks and results, skipped checks and remaining risks.
+
+## Workspace practices
+
 For visible UI changes, verify the affected states in the running app with the repository's browser tests or OMP browser tools. Capture focused screenshots using disposable data. Inspect each image and exclude credentials, MFA codes, tokens, private data and unrelated tabs. Attach the images to the normal result comment on the assigned Multica issue with `multica issue comment add <issue> --content "<what was verified>" --attachment <screenshot.png>`. Repeat `--attachment` for additional views. Verify the files appear in Deliverables. Reuse descriptive filenames for revisions. If capture or upload fails, report the missing evidence. A local path alone is insufficient.
 
 For documentation-only changes, check formatting, links, rendered Markdown and commands against the current scripts and pinned versions. Run focused checks and required CI. Start services only when the request, an acceptance criterion or repository policy explicitly requires runtime verification. Report optional startup failures and continue the assigned work without adding a repair or approval gate.

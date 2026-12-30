@@ -33,12 +33,12 @@ Multica agent settings or workflows.
 
 Set the generalist, backend and frontend owners in both Multica runtimes to
 `litellm/deepseek-v4.1-flash` with `max` thinking. Generic `task` uses DeepSeek
-max for routine work. LiteLLM handles fallback to Luna. For complex changes in
-any domain, including platform and CI/CD, use `implementer` on Sol 6.2 high. For high-risk
-slices marked senior in the plan use `senior-implementer` on Astra 6.3 high.
+max for Low and Medium work. LiteLLM handles fallback to Luna. Choose
+`senior-implementer` on Sol 6.2 high for High or Critical work and concrete
+technical blockers. Return unresolved design questions to planning.
 Brunel uses the read-only `architecture-analyst` on Astra 6.3 high before Plan
 Review for material architecture decisions.
-Use `--wait-async` for both planners without Plan YOLO. For substantive implementation planning, give the read-only implementation-planner (Astra 6.3 high) the scoped design, checkout revision and acceptance criteria. Integrate its grounded recommendations directly into tasks.md. Reuse unchanged findings for corrections. Keep architecture-analyst focused on material design risks. Neither subagent approves the plan.
+Use `--wait-async` for both planners without Plan YOLO. For substantive implementation planning, give the read-only implementation-planner (Sol 6.2 high) the scoped design, checkout revision and acceptance criteria. Integrate its grounded recommendations directly into tasks.md. Reuse unchanged findings for corrections. Keep architecture-analyst focused on material design risks. Neither subagent approves the plan.
 
 The helpers have explicit tool lists without Multica or GitHub MCP access and
 cannot delegate further. The primary Multica agent retains integration, issue

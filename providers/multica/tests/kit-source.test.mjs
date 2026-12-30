@@ -395,7 +395,8 @@ test('Multica kit routes LiteLLM through Docker-managed credentials and stages r
       assert.ok(manifest.provenance.some(row => row.destination === `multica/skills/${path}` &&
         row.source === `shared/runtime/omp/skills/${path}`), path);
     }
-    for (const path of ['multica/WATCHDOG.md', 'multica/WATCHDOG.yml', 'multica/agents/quality-reviewer.md', 'multica/agents/implementer.md', 'multica/agents/senior-implementer.md', 'multica/agents/architecture-analyst.md']) {
+    assert.ok(!manifest.provenance.some(row => row.destination === 'multica/agents/implementer.md'));
+    for (const path of ['multica/WATCHDOG.md', 'multica/WATCHDOG.yml', 'multica/agents/quality-reviewer.md', 'multica/agents/implementation-planner.md', 'multica/agents/senior-implementer.md', 'multica/agents/architecture-analyst.md']) {
       assert.ok(manifest.provenance.some(row => row.destination === path && row.source.startsWith('provider/runtime/omp/')), path);
     }
     assert.ok(!manifest.provenance.some(row => row.destination.includes('teck-cloud-coverage')));
@@ -471,6 +472,8 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.ok(manifest.provenance.some(row => row.destination === 'multica/workspaces-AGENTS.md'));
     assert.match(readFileSync(join(root, 'kits', 'multica', 'multica.dockerfile'), 'utf8'), /COPY workspaces-AGENTS\.md \/usr\/local\/share\/teck-multica\/workspaces-AGENTS\.md/);
     const checkoutRules = readFileSync(join(root, 'kits', 'multica', 'workspaces-AGENTS.md'), 'utf8');
+    assert.match(checkoutRules, /isolated: true/);
+    assert.match(checkoutRules, /Never require a shared .*--git-common-dir/);
     assert.match(checkoutRules, /multica repo checkout <repository-url>/);
     assert.match(checkoutRules, /GitHub App MCP/);
     assert.match(checkoutRules, /bun run hooks:install/);
@@ -592,9 +595,9 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.equal(configValues.modelRoles.advisor, 'litellm/gpt-6.2-sol');
     assert.equal(configValues.modelRoles.task, 'litellm/deepseek-v4.1-flash:max');
     for (const [agent, model] of [
-      ['implementer', 'litellm/gpt-6.2-sol'],
-      ['senior-implementer', 'litellm/gpt-6.3-astra'],
-      ['implementation-planner', 'litellm/gpt-6.3-astra'],
+      ['senior-implementer', 'litellm/gpt-6.2-sol'],
+      ['implementation-planner', 'litellm/gpt-6.2-sol'],
+      ['architecture-analyst', 'litellm/gpt-6.3-astra'],
     ]) {
       const source = readFileSync(join(root, 'kits', 'multica', 'agents', agent + '.md'), 'utf8');
       const definition = YAML.parse(source.split(/^---\r?$/m)[1]);
@@ -603,9 +606,9 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
       assert.equal(definition['thinking-level'], 'high', agent);
       assert.deepEqual(definition.spawns, [], agent);
       assert.equal(definition.advisor, false, agent);
-      if (agent === 'implementation-planner') {
+      if (agent !== 'senior-implementer') {
         assert.deepEqual(definition.tools, ['read', 'grep', 'glob', 'lsp', 'ast_grep']);
-        assert.match(source, /tasks\.md/);
+        if (agent === 'implementation-planner') assert.match(source, /tasks\.md/);
       } else {
         assert.match(source, /Never require a shared .*--git-common-dir/);
       }
