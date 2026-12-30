@@ -26,7 +26,7 @@ const hashes = {
 const sha256 = (path) => createHash('sha256').update(readFileSync(path)).digest('hex');
 function copyVerified(root, files, output, inputPath = path => join(root, path)) {
   for (const [path, hash] of Object.entries(files)) {
-    if (path.includes('..') || path.startsWith('/') || path.includes('\\')) throw new Error('Unsafe upstream asset path');
+    if (/[\\\0:]/.test(path) || path.split('/').some(part => !part || /[. ]$/.test(part))) throw new Error('Unsafe upstream asset path');
     const input = inputPath(path);
     if (sha256(input) !== hash) throw new Error(`Upstream daemon checksum mismatch: ${path}`);
     mkdirSync(join(output, path, '..'), { recursive: true });
@@ -35,7 +35,7 @@ function copyVerified(root, files, output, inputPath = path => join(root, path))
 }
 if (version !== JSON.parse(readFileSync(join(repositoryRoot, 'runtime/versions.json'))).orca || manifest.schemaVersion !== 5)
   throw new Error(`Review the runtime/Node pins before bundling Orca ${version}`);
-if (manifest.commonSha256['orcad-server.js'] !== '4a1ac27504afbb7987cdc3b4eb6ab4e5fa99342f389b5be145c45c7a6012baea') throw new Error('Review the daemon artifact version before bundling a different build');
+if (manifest.commonSha256['orcad-server.js'] !== '2b28e252cf29e0b7aa6f6be6cd43f77dfcfa6ae60ff0f7fca0c6186013785d58') throw new Error('Review the daemon artifact version before bundling a different build');
 // Retire only files declared by the previous distribution manifest. Generated
 // mobile asset names change between releases; retaining them bloats every kit.
 const previousPath = join(destination, 'provenance.json');
@@ -55,7 +55,11 @@ if (existsSync(previousPath)) {
 copyVerified(source, manifest.commonSha256, join(destination, 'common'), file => {
   const packaged = manifest.packagedCommonPaths[file];
   if (packaged === undefined) return join(source, file);
-  if (!artifacts.isSafeOrcadPackagedCommonPath(packaged)) throw Error('Unsafe packaged common asset');
+  // Orca 1.4.327 no longer exports its packaged path validator. Only allow
+  // the exact resource locations for the verified relative filename.
+  const expected = file.startsWith('out/mobile-web/') ? `app.asar.unpacked/${file}`
+    : file.startsWith('node_modules/') ? file : undefined;
+  if (packaged !== expected) throw Error('Unsafe packaged common asset');
   return join(source, '..', packaged);
 });
 rmSync(join(destination, 'common', '.version'), { force: true });
