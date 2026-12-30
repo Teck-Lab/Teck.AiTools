@@ -1967,7 +1967,7 @@
     },
     {
       "name": "orca-feature-workflow/references/technical-planning.md",
-      "sha256": "192080c0d01f13f5a4b8e7bf43f6261cdb92639e81701936f2a44f96994ccd59"
+      "sha256": "db4c4b5085e41bc3fd673033842ec103cc59c85bebe8603a1888425c03706ece"
     },
     {
       "name": "orca-feature-workflow/references/testing.md",
@@ -2011,7 +2011,7 @@
     },
     {
       "name": "orca-workers/SKILL.md",
-      "sha256": "0844cb06eee70b89962ad05cbbe3140c52bd186bedf84175849895909b1d602d"
+      "sha256": "48495b8f3e84b9cbe678c80766cea80557c28aa8051fbeacb7479c7bec96e235"
     },
     {
       "name": "orchestration/references/coordinator-loop.md",
