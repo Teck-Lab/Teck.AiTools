@@ -3,10 +3,8 @@
   "repository": "https://github.com/Teck-Lab/Teck.GitOps",
   "revision": "1b2b8cbca7485e9797d53f9a8b0cb803b9d256ed",
   "dirty": true,
-  "contentSha256": "8f6efb62445e233088b7661892544b5f42d947624af033e52c5e4695d828079d",
+  "contentSha256": "0eeecde91094525a8ea874d6980766f7274b8a3e5dcca47766eaa3aad88ee642",
   "files": {
-    "AGENTS.md": "36c55aa1c8913719257cca1bce94c5bc284a373daadf8ed093295e6f15514fc9",
-    "apps/AGENTS.md": "dbba04b8781a8e26e98e26160c968f650acaeef83bb2ae9858ac0b4b3e24ec8c",
     "apps/in-cluster/security/keycloak/clients/development/teck-public-gateway-client.yaml": "5573773ec09f3cc03aa7f7f35ccbfe2e4999ff06f099dc576c981a13cf5bdad5",
     "apps/in-cluster/security/keycloak/development-realm.yaml": "7f109a950253ba2849b0967c86c8afe2a343f1f0fbd8cb54f050f24ae624b233",
     "apps/local/network/gateway-api/config.yaml": "0a113046b342955bf78940c23de016d5c553bfc4329f600eb6661284df58f2fa",

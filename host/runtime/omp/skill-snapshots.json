@@ -1,5 +1,5 @@
 {
-  "source": "Teck.Paseo import with Orca lifecycle skills",
+  "source": "Shared skills and Orca lifecycle skills",
   "files": [
     {
       "name": "aspire-deployment/references/aws.md",
@@ -191,7 +191,7 @@
     },
     {
       "name": "browser-end-to-end-testing/references/nx-bun-aspire.md",
-      "sha256": "ddf19764e5dc48ad59c254ab2b37fdc5499f479f73a748e1166fc0945c7c88c5"
+      "sha256": "35cdabd6266775809fa669a112ebdb599c60b2f1aabaac21f4bb6a2be3747142"
     },
     {
       "name": "browser-end-to-end-testing/SKILL.md",
@@ -307,7 +307,7 @@
     },
     {
       "name": "csharp-wolverinefx/SKILL.md",
-      "sha256": "7ba69011f0a84841a4825f5137ff419431e8c89c9827f207b43fef04993b61e4"
+      "sha256": "17c03e328909dbe8c20403608b1f70bcf281595b9bf9bd170c70e78317f02dbc"
     },
     {
       "name": "diagram-design/assets/example-arc-diagram-dark.html",
@@ -1647,7 +1647,7 @@
     },
     {
       "name": "dotnet-integration-testing/SKILL.md",
-      "sha256": "6e69bf68674418302fd0476c671ae98b2b270b4baf380cb9a6ddecda418fe84b"
+      "sha256": "7de065690d89de252f6cb95f9190e7ce34363aa01f85a33840204b8b0bf8e684"
     },
     {
       "name": "dotnet-test-execution/SKILL.md",
@@ -1683,7 +1683,7 @@
     },
     {
       "name": "github-execution-planning/references/issue-classification.md",
-      "sha256": "b52d8d4a66de8d254347bc7758ebdb79860eabd01fedf74769225eded5f9404b"
+      "sha256": "07d97b7d6b3f9a4a65fdae48a4055bfa70303e771f6d523e4919606e10aa0bbf"
     },
     {
       "name": "github-execution-planning/references/issue-relationship-bridge.md",
@@ -2007,7 +2007,7 @@
     },
     {
       "name": "orca-prototype/SKILL.md",
-      "sha256": "a3c863684dc7bc125d4443cefbb0ae1795eb9f82e5328bd94fb6c4622029ac66"
+      "sha256": "07553c4b4e29abe45b74ae0a0a29987f99f408eecf5e556e7f9d1f2be7c0b834"
     },
     {
       "name": "orca-workers/SKILL.md",

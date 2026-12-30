@@ -7,11 +7,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 // Run explicitly in a disposable sandbox, never at each OMP session startup.
-const session = `paseo-browser-check-${process.pid}`;
-const artifacts = mkdtempSync(join(tmpdir(), "paseo-browser-check-"));
+const session = `teck-browser-check-${process.pid}`;
+const artifacts = mkdtempSync(join(tmpdir(), "teck-browser-check-"));
 const server = createServer((_request, response) => {
   response.setHeader("Content-Type", "text/html; charset=utf-8");
-  response.end(`<!doctype html><title>Paseo browser check</title>
+  response.end(`<!doctype html><title>Teck browser check</title>
     <button onclick="document.querySelector('p').textContent='Browser OK'">Check browser</button>
     <p>Not checked</p>`);
 });

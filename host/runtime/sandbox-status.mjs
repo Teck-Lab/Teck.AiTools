@@ -43,7 +43,7 @@ const text=v=>String(v??'').replace(/[\x00-\x1f\x7f]/g,' ').slice(0,160);
 const command=(p,args)=>cp.execFileSync(p,args,{encoding:'utf8',timeout:4000,maxBuffer:524288,stdio:['ignore','pipe','pipe']});
 const json=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 const result={connection:'unverified',daemon:null,omp:null,disk:null,dockerDisk:null,kubernetes:null,ompProcesses:null,managedDigest:null};
-let prefix='/opt/paseo-omp';
+let prefix='/opt/teck-omp';
 try{const p=json('/etc/teck-orca/omp-runtime.json').prefix;if(/^\/opt\/teck-omp\/releases\/[0-9.]+$/.test(p))prefix=p;}catch{}
 try{result.omp=json(prefix+'/lib/node_modules/@oh-my-pi/pi-coding-agent/package.json').version;}catch{}
 try{const r=JSON.parse(command('/home/agent/.orca/cli/bin/orca',['status','--json']));const s=r.result??r;
@@ -51,7 +51,7 @@ try{const r=JSON.parse(command('/home/agent/.orca/cli/bin/orca',['status','--jso
 }catch{}
 try{const s=fs.statfsSync('/');result.disk={total:s.blocks*s.bsize,available:s.bavail*s.bsize};}catch{}
 try{result.dockerDisk=JSON.parse(command('sudo',['-n','node','-e',"const f=require('fs');const s=f.statfsSync('/var/lib/docker');console.log(JSON.stringify({total:s.blocks*s.bsize,available:s.bavail*s.bsize}));"]));}catch{}
-try{result.ompProcesses=Number(command('sudo',['-n','node','-e',"const f=require('fs');let n=0;for(const p of f.readdirSync('/proc').filter(x=>/^[0-9]+$/.test(x))){try{const a=f.readFileSync('/proc/'+p+'/cmdline','utf8').split('\\0');if(a.some(x=>/^\\/opt\\/(?:paseo-omp|teck-omp)\\//.test(x)||/\\/teck-orca\\/omp-launch\\.mjs$/.test(x)))n++;}catch{}}console.log(n);"]));}catch{}
+try{result.ompProcesses=Number(command('sudo',['-n','node','-e',"const f=require('fs');let n=0;for(const p of f.readdirSync('/proc').filter(x=>/^[0-9]+$/.test(x))){try{const a=f.readFileSync('/proc/'+p+'/cmdline','utf8').split('\\0');if(a.some(x=>/^\\/opt\\/teck-omp\\//.test(x)||/\\/teck-orca\\/omp-launch\\.mjs$/.test(x)))n++;}catch{}}console.log(n);"]));}catch{}
 try{result.managedDigest=fs.readFileSync('/home/agent/.omp/agent/teck-workflow.sha256','utf8').trim();}catch{}
 if(fs.existsSync('/etc/teck-orca/kubernetes.json'))try{
   const s=JSON.parse(command('/usr/local/bin/teck-kube',['status']));

@@ -5,7 +5,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-export const isOmpProcess = args => args.some(s => /^\/opt\/(?:paseo-omp|teck-omp)\//.test(s) || /\/teck-orca\/omp(?:-launch\.mjs)?$/.test(s));
+export const isOmpProcess = args => args.some(s => /^\/opt\/teck-omp\//.test(s) || /\/teck-orca\/omp(?:-launch\.mjs)?$/.test(s));
 export function ompProcesses() {
   return fs.readdirSync('/proc').filter(n => /^\d+$/.test(n)).filter(n => {
     try { return isOmpProcess(fs.readFileSync(`/proc/${n}/cmdline`, 'utf8').split('\0')); } catch { return false; }
@@ -77,15 +77,15 @@ export async function applyUpdate(payload, { forceInstall = false } = {}) {
     }
     const agent = fs.statSync('/home/agent/.omp/agent');
     const target = '/opt/teck-omp/releases/' + payload.omp;
-    let selected = fs.existsSync(selector) ? json(selector).prefix : '/opt/paseo-omp';
-    if (!/^\/opt\/(?:paseo-omp|teck-omp\/releases\/\d+\.\d+\.\d+)$/.test(selected)) throw Error('Invalid selected OMP runtime');
+    let selected = fs.existsSync(selector) ? json(selector).prefix : '/opt/teck-omp';
+    if (!/^\/opt\/teck-omp(?:\/releases\/\d+\.\d+\.\d+)?$/.test(selected)) throw Error('Invalid selected OMP runtime');
     if (version(selected) !== payload.omp || forceInstall) {
       if (version(target) !== payload.omp) {
         fs.mkdirSync('/opt/teck-omp', { recursive: true }); noSymlinks('/opt/teck-omp');
         stage = fs.mkdtempSync('/opt/teck-omp/staging-');
         command('npm', ['install', '--global', '--prefix', stage, '--no-audit', '--no-fund', '--include=optional', '@oh-my-pi/pi-coding-agent@' + payload.omp],
           { env: { ...process.env, ONNXRUNTIME_NODE_INSTALL_CUDA: 'skip', ONNXRUNTIME_NODE_INSTALL: 'skip' } });
-        fs.symlinkSync('/opt/paseo-omp/bin/bun', stage + '/bin/bun');
+        fs.symlinkSync('/opt/teck-omp/bin/bun', stage + '/bin/bun');
         if (version(stage) !== payload.omp || command(stage + '/bin/omp', ['--version'], { env: { ...process.env, PATH: stage + '/bin:' + process.env.PATH } }).trim() !== 'omp/' + payload.omp) throw Error('Staged OMP version verification failed');
         // mkdtemp creates a root-only directory; installed code must remain
         // traversable by the agent after it becomes the selected runtime.
@@ -99,7 +99,7 @@ export async function applyUpdate(payload, { forceInstall = false } = {}) {
     if (ompProcesses()) throw Error('An OMP session opened during preparation. Close it and retry; nothing was activated.');
     if (selected.startsWith('/opt/teck-omp/releases/')) { noSymlinks(selected); fs.chmodSync(selected, 0o755); }
     if (command(selected + '/bin/omp', ['--version'], { env: { ...process.env, PATH: selected + '/bin:' + process.env.PATH } }).trim() !== 'omp/' + payload.omp) throw Error('Selected OMP version verification failed');
-    if (command('runuser', ['-u', 'agent', '--', '/opt/paseo-omp/bin/bun', selected + '/bin/omp', '--version']).trim() !== 'omp/' + payload.omp) throw Error('Agent cannot execute the selected OMP runtime');
+    if (command('runuser', ['-u', 'agent', '--', '/opt/teck-omp/bin/bun', selected + '/bin/omp', '--version']).trim() !== 'omp/' + payload.omp) throw Error('Agent cannot execute the selected OMP runtime');
     for (const file of payload.files) {
       const runtime = file.path.startsWith('runtime/');
       const path = runtime ? '/usr/local/lib/teck-orca/' + file.path.slice(8) : '/home/agent/.omp/agent/' + file.path;

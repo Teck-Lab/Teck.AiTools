@@ -9,10 +9,10 @@ const recoveryOnly = process.argv[2] === '--teck-restore-pane';
 if (existsSync('/etc/teck-orca/update.lock')) {
   process.stderr.write('Teck: sandbox maintenance is in progress. Reopen OMP after the update finishes.\n'); process.exit(1);
 }
-let ompPrefix = '/opt/paseo-omp';
+let ompPrefix = '/opt/teck-omp';
 if (existsSync('/etc/teck-orca/omp-runtime.json')) {
   const config = JSON.parse(readFileSync('/etc/teck-orca/omp-runtime.json', 'utf8'));
-  if (!/^\/opt\/(?:paseo-omp|teck-omp\/releases\/\d+\.\d+\.\d+)$/.test(config.prefix)) throw Error('Invalid managed OMP runtime');
+  if (!/^\/opt\/teck-omp(?:\/releases\/\d+\.\d+\.\d+)?$/.test(config.prefix)) throw Error('Invalid managed OMP runtime');
   ompPrefix = config.prefix;
 }
 let args = process.argv.slice(recoveryOnly ? 3 : 2);

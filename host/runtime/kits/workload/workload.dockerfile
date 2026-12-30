@@ -6,11 +6,11 @@ ARG OMP_VERSION
 RUN npm config set fetch-retries 5 \
     && npm config set fetch-retry-mintimeout 2000 \
     && npm config set fetch-retry-maxtimeout 120000 \
-    && npm install --global --prefix /opt/paseo-bun --no-audit --no-fund \
+    && npm install --global --prefix /opt/teck-bun --no-audit --no-fund \
       "bun@${BUN_VERSION}" \
-    && ONNXRUNTIME_NODE_INSTALL_CUDA=skip npm install --global --prefix /opt/paseo-omp --no-audit --no-fund --omit=optional \
+    && ONNXRUNTIME_NODE_INSTALL_CUDA=skip npm install --global --prefix /opt/teck-omp --no-audit --no-fund --omit=optional \
       "@oh-my-pi/pi-coding-agent@${OMP_VERSION}" \
-    && omp_modules=/opt/paseo-omp/lib/node_modules/@oh-my-pi/pi-coding-agent/node_modules \
+    && omp_modules=/opt/teck-omp/lib/node_modules/@oh-my-pi/pi-coding-agent/node_modules \
     && rm -rf \
       "$omp_modules/@huggingface" \
       "$omp_modules/sherpa-onnx-node" \
@@ -20,16 +20,16 @@ RUN npm config set fetch-retries 5 \
     && find "$omp_modules/@oh-my-pi" -mindepth 1 -maxdepth 1 -type d \
       -name 'pi-natives-*' ! -name "pi-natives-linux-$(node -p 'process.arch')" \
       -exec rm -rf {} + \
-    && find /opt/paseo-omp -type f \( -name '*.map' -o -name '*.tsbuildinfo' \) -delete \
-    && ln -s /opt/paseo-bun/bin/bun /opt/paseo-omp/bin/bun
+    && find /opt/teck-omp -type f \( -name '*.map' -o -name '*.tsbuildinfo' \) -delete \
+    && ln -s /opt/teck-bun/bin/bun /opt/teck-omp/bin/bun
 
-ENV PATH=/opt/paseo-omp/bin:/usr/local/bin:/usr/bin:/bin
+ENV PATH=/opt/teck-omp/bin:/usr/local/bin:/usr/bin:/bin
 
 RUN test "$(bun --version)" = "${BUN_VERSION}" \
     && test "$(omp --version)" = "omp/${OMP_VERSION}" \
-    && tar -C / -czf /tmp/paseo-omp-runtime.tar.gz \
-      opt/paseo-bun \
-      opt/paseo-omp
+    && tar -C / -czf /tmp/teck-omp-runtime.tar.gz \
+      opt/teck-bun \
+      opt/teck-omp
 
 FROM docker.io/library/node:22-bookworm-slim@sha256:c3de60bf2f9dd0ac6370e6117950ff62d6e339527e7472301c9c78a017978392 AS devtools-build
 USER root
@@ -45,21 +45,21 @@ FROM docker.io/docker/sandbox-templates:shell-docker@sha256:5fc81bc7a127e59d81b2
 
 USER root
 ENV DEBIAN_FRONTEND=noninteractive
-COPY --from=omp-build /tmp/paseo-omp-runtime.tar.gz /usr/share/paseo-omp/runtime.tar.gz
-COPY browser-smoke.mjs /usr/local/lib/paseo/browser-smoke.mjs
+COPY --from=omp-build /tmp/teck-omp-runtime.tar.gz /usr/share/teck-omp/runtime.tar.gz
+COPY browser-smoke.mjs /usr/local/lib/teck/browser-smoke.mjs
 
 ARG PLAYWRIGHT_VERSION
-ENV PLAYWRIGHT_BROWSERS_PATH=/opt/paseo-browser/browsers
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/teck-browser/browsers
 
 # Install a single, architecture-matching Chromium build through Playwright.
 # agent-browser runs its native binary directly; no Pi extension or Node upgrade
 # is needed. The hashes are the official v0.38.1 release asset digests.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl fuse3 libnss3-tools \
-    && npm install --global --prefix /opt/paseo-browser --no-audit --no-fund \
+    && npm install --global --prefix /opt/teck-browser --no-audit --no-fund \
       "playwright-core@${PLAYWRIGHT_VERSION}" \
-    && /opt/paseo-browser/bin/playwright-core install --with-deps --no-shell chromium \
-    && chromium_path="$(node -p "require('/opt/paseo-browser/lib/node_modules/playwright-core').chromium.executablePath()")" \
+    && /opt/teck-browser/bin/playwright-core install --with-deps --no-shell chromium \
+    && chromium_path="$(node -p "require('/opt/teck-browser/lib/node_modules/playwright-core').chromium.executablePath()")" \
     && test -x "$chromium_path" \
     && ln -s "$chromium_path" /usr/local/bin/chromium \
     && case "$(dpkg --print-architecture)" in \
@@ -125,7 +125,7 @@ ENV DOTNET_ROOT=/usr/share/dotnet \
     DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
 
 ENV HOME=/home/agent \
-    PATH=/usr/local/bin:/opt/paseo-omp/bin:/home/agent/.local/bin:/usr/local/share/npm-global/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin \
+    PATH=/usr/local/bin:/opt/teck-omp/bin:/home/agent/.local/bin:/usr/local/share/npm-global/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin \
     BASH_ENV=/etc/sandbox-persistent.sh \
     AGENT_BROWSER_EXECUTABLE_PATH=/usr/local/bin/chromium \
     AGENT_BROWSER_ARGS=--no-sandbox,--disable-dev-shm-usage \
@@ -146,7 +146,7 @@ WORKDIR /home/agent/workspace
 # supplies the outer microVM boundary. Certificate validation stays enabled.
 # Exercise the CLI as the same non-root user before publishing the kit image.
 # This is a loopback-only test; runtime proxy/CA handling is tested separately.
-RUN node /usr/local/lib/paseo/browser-smoke.mjs
+RUN node /usr/local/lib/teck/browser-smoke.mjs
 # Flatten only after the high-file-count trees are archived. Copying a cleaned
 # stage into scratch avoids exposing the source template's oversized layers to
 # Docker's kit assembler; the lifecycle restores every archived tool tree.
@@ -261,7 +261,7 @@ COPY --chmod=0555 swap.sh /usr/local/lib/teck-orca/
 COPY --chmod=0555 dotnet.sh /usr/local/lib/teck-orca/
 
 ENV NPM_CONFIG_PREFIX=/usr/local/share/npm-global \
-    PLAYWRIGHT_BROWSERS_PATH=/opt/paseo-browser/browsers \
+    PLAYWRIGHT_BROWSERS_PATH=/opt/teck-browser/browsers \
     NO_PROXY=localhost,127.0.0.1,::1,172.17.0.0/16 \
     no_proxy=localhost,127.0.0.1,::1,172.17.0.0/16
 ENV DOTNET_ROOT=/usr/share/dotnet \
@@ -270,7 +270,7 @@ ENV DOTNET_ROOT=/usr/share/dotnet \
     DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
 
 ENV HOME=/home/agent \
-    PATH=/usr/local/bin:/opt/paseo-omp/bin:/home/agent/.local/bin:/usr/local/share/npm-global/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin \
+    PATH=/usr/local/bin:/opt/teck-omp/bin:/home/agent/.local/bin:/usr/local/share/npm-global/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin \
     BASH_ENV=/etc/sandbox-persistent.sh \
     AGENT_BROWSER_EXECUTABLE_PATH=/usr/local/bin/chromium \
     AGENT_BROWSER_ARGS=--no-sandbox,--disable-dev-shm-usage \

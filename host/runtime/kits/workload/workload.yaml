@@ -14,7 +14,7 @@ args:
     pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
     buildArg: OMP_VERSION
   playwrightVersion:
-    default: "1.61.1"
+    default: "1.66.1"
     pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
     buildArg: PLAYWRIGHT_VERSION
 
@@ -70,15 +70,15 @@ capabilities:
             set -eu
             tar -xzf /usr/share/teck-devtools/base-runtime.tar.gz -C /
             update-ca-certificates --fresh
-            install -d -m 755 /opt/paseo-omp
-            tar -xzf /usr/share/paseo-omp/runtime.tar.gz -C /
+            install -d -m 755 /opt/teck-omp
+            tar -xzf /usr/share/teck-omp/runtime.tar.gz -C /
             tar -xzf /usr/share/teck-devtools/runtime.tar.gz -C /
-            ln -sfn /opt/paseo-bun/bin/bun /usr/local/bin/bun
-            ln -sfn /opt/paseo-bun/bin/bunx /usr/local/bin/bunx
-            ln -sfn /opt/paseo-omp/bin/omp /usr/local/bin/omp
-            export PATH=/opt/paseo-omp/bin:$PATH
-            test "$(/opt/paseo-omp/bin/bun --version)" = "${{ kit.args.bunVersion }}"
-            test "$(/opt/paseo-omp/bin/omp --version)" = "omp/${{ kit.args.ompVersion }}"
+            ln -sfn /opt/teck-bun/bin/bun /usr/local/bin/bun
+            ln -sfn /opt/teck-bun/bin/bunx /usr/local/bin/bunx
+            ln -sfn /opt/teck-omp/bin/omp /usr/local/bin/omp
+            export PATH=/opt/teck-omp/bin:$PATH
+            test "$(/opt/teck-omp/bin/bun --version)" = "${{ kit.args.bunVersion }}"
+            test "$(/opt/teck-omp/bin/omp --version)" = "omp/${{ kit.args.ompVersion }}"
             test "$(agent-browser --version)" = "agent-browser 0.38.1"
             test -x /usr/local/bin/chromium
             test "$(dotnet --version)" = "11.0.101"
