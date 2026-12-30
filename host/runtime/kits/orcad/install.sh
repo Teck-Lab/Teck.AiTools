@@ -19,6 +19,7 @@ tar -xzf "$payload/node/$node_dist.tar.gz" --strip-components=1 -C "/opt/teck-or
 printf '%s  %s\n' "$runtime_hash" "/opt/teck-orcad/runtimes/node-$runtime_hash/bin/node" | sha256sum --check
 chmod 755 "/opt/teck-orcad/runtimes/node-$runtime_hash/bin/node" "/opt/teck-orcad/server/ripgrep/linux-$arch/rg" \
   /opt/teck-orcad/server/bin/orca-provider-exec /opt/teck-orcad/server/bin/orca-terminal-host \
+  /opt/teck-orcad/server/bin/orca-worktree-cow-clone \
   /opt/teck-orcad/server/node_modules/node-pty/build/Release/journal-file-lock
 install -m 755 /usr/share/teck-orcad/orca /usr/local/bin/orca-ide
 ln -sfn /usr/local/bin/orca-ide /usr/local/bin/orca

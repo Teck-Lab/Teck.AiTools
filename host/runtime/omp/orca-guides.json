@@ -1,16 +1,16 @@
 {
   "source": "Installed Orca CLI: skills get --full --json",
-  "orcaVersion": "1.4.323",
+  "orcaVersion": "1.4.327",
   "files": [
     {
       "skill": "orca-cli",
       "path": "SKILL.md",
-      "sha256": "39e614558ef1229ba7c51912fd8109c7d5613a4504d52da3f371d0da66763e29"
+      "sha256": "25f7312e3d62c619fc431dcebe91a274e3df617b8b2d1582455648c731854d3f"
     },
     {
       "skill": "orca-cli",
       "path": "references/automations.md",
-      "sha256": "f97f3db2a15ebcd05d7c92ca31b5d85f0ac1c0783f276b4133c185275aa29a22"
+      "sha256": "7ec548c73ad7b70f1c9cda995001f307f4ccc07e47a8f08ef17356c6cb682bfa"
     },
     {
       "skill": "orca-cli",
@@ -20,7 +20,7 @@
     {
       "skill": "orca-cli",
       "path": "references/bots.md",
-      "sha256": "4e5344430e13d7d8878c358ecf751300c3436398db3272e180b6853173ed0c8a"
+      "sha256": "52cbb8effb7bf0d6f07b9b96a681300b264d8dde1de92a2476dc7b5fe5b91a61"
     },
     {
       "skill": "orca-cli",
@@ -30,7 +30,7 @@
     {
       "skill": "orca-cli",
       "path": "references/composio.md",
-      "sha256": "94dc835fd65104e0dab2a95bdfd7c1173e1a761e28c6a1e69507a5d6f45edd21"
+      "sha256": "0931642e6de8eeeb3ce4666abef7d67ef865585b6febe37fa33343638f02a029"
     },
     {
       "skill": "orca-cli",
@@ -40,7 +40,7 @@
     {
       "skill": "orca-cli",
       "path": "references/google.md",
-      "sha256": "f32eca1862eb151f76ed2005bafb8980d7b57bd3c2852b5fa8a1282319ece258"
+      "sha256": "419437f174414523bf96a7abef3aad609a4fefd467100c4305cf49988f8bbb6d"
     },
     {
       "skill": "orca-cli",
@@ -55,7 +55,7 @@
     {
       "skill": "orca-cli",
       "path": "references/messages.md",
-      "sha256": "5ef00133c11473dcbeeb0bf2d278178fb1f153719c4d4b517055ba2d7832233c"
+      "sha256": "db253a0d50c080c62d506367492984c28b5804fb1261bbd188d416224ae75cb6"
     },
     {
       "skill": "orca-cli",
@@ -80,7 +80,7 @@
     {
       "skill": "orca-cli",
       "path": "references/takeover.md",
-      "sha256": "107fad309c71cda9f95442e416ff3e1ebf99543d41603b8b35708d6a0e4ef4cf"
+      "sha256": "1fb63777f1f148db005faa12b77b6e462a48c240f3406000a6032e4e90bbf1e5"
     },
     {
       "skill": "orca-cli",
