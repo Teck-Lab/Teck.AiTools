@@ -69,8 +69,10 @@ Ask for a discussion to keep it read-only. For a live stack use the documented
 launcher in a dedicated Orca terminal and leave it running. Verify current URLs,
 distinguishing guest listeners from desktop forwarding. Login tests are opt-in.
 
-When assistance helps, use native OMP tasks. Choose implementation-worker
-(DeepSeek Max), implementer (Sol High) or senior-implementer (Astra High).
+For standard implementation use native OMP tasks or implementation-worker
+(DeepSeek Max). Use senior-implementer (Sol High) for High or Critical work
+and concrete technical blockers. Use implementation-planner (Sol High) for
+task breakdown and technical-planner (Astra High) for design questions.
 For work that needs its own persistent terminal, checkout or project, use
 Orca's native orchestration skill with OMP. For example, assign independent
 Teck.Cloud and Teck.GitOps work to their respective project sandboxes. Resolve

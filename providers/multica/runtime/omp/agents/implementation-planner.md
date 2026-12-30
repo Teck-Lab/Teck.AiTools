@@ -1,7 +1,7 @@
 ---
 name: implementation-planner
 description: Map a scoped OpenSpec design to concrete tasks and feasible checks for the planning owner.
-model: litellm/gpt-6.3-astra
+model: litellm/gpt-6.2-sol
 thinking-level: high
 tools: [read, grep, glob, lsp, ast_grep]
 spawns: []

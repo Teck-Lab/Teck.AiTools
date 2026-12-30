@@ -6,8 +6,11 @@ description: Choose native OMP tasks or persistent Orca workers when delegation 
 # Optional delegation
 
 Handle routine work yourself. For bounded work use native OMP task and wait.
-Use implementation-worker (DeepSeek Max), implementer (Sol High) or
-senior-implementer (Astra High) according to complexity. Give writing helpers
+Use task or implementation-worker (DeepSeek Max) for Low and Medium work.
+Choose senior-implementer (Sol High) directly for High or Critical work.
+Escalate a concrete technical blocker to Sol with the failed check and evidence.
+Return unresolved design questions to technical-planner (Astra High). Keep
+independent specialist review for Critical work. Give writing helpers
 isolated checkouts, starting HEAD, necessary inputs and disjoint file ownership.
 Integrate their patches and check the result. Uncommitted parent edits may be
 absent from an isolated checkout. Keep dependent edits with their current owner.
