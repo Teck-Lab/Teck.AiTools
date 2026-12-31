@@ -179,6 +179,25 @@ test('Product ancestry recovery keeps one completing PR without requiring one lo
   }
 });
 
+test('integration auto-merge requires review safeguards and CI waits are bounded', () => {
+  const coordination = [
+    'README.md', 'agents/coordinator.md', 'squad-instructions.md',
+    'workflow-product-review.md', 'kits/multica/workspaces-AGENTS.md',
+  ];
+  for (const path of [...coordination, 'agents/backend.md', 'agents/frontend.md', 'agents/generalist.md']) {
+    const text = readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+    const policy = text.split('\n').find(line => line.includes('For Product child and prerequisite PRs'));
+    assert.ok(policy, path);
+    assert.match(policy, /integration\/\*.*independent approval.*full head SHA/, path);
+    assert.match(policy, /pending.*enable_pull_request_auto_merge.*merge_method: squash.*expected_head_sha/, path);
+    assert.match(policy, /all required checks.*approval and stale approval dismissal/, path);
+    assert.match(policy, /Cancel pending auto-merge.*fresh review and checks/, path);
+    if (coordination.includes(path)) {
+      assert.match(text, /--until-pr checks.*--kind at --after 5m.*before returning no action/, path);
+    }
+  }
+});
+
 test('authorized final delivery binds one independent verdict to each reviewed head', () => {
   const guidance = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
   for (const path of ['agents/coordinator.md', 'squad-instructions.md', 'workflow-product-review.md', 'kits/multica/workspaces-AGENTS.md']) {
