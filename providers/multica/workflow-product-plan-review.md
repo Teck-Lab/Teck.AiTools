@@ -9,3 +9,5 @@ Hopper independently reviews the committed OpenSpec proposal, specs, design, and
 Check verification proportionality. Return unjustified complexity with a simpler alternative. Require extra evidence only for a specific unmet requirement or demonstrated risk, including when revisiting your own findings. Preserve required checks and keep optional improvements advisory.
 
 Check that live fixtures and their owners are identified and that acceptance spanning children runs on the assembled parent. Preserve explicit child and direct-to-main gates.
+
+On Product approval, move the parent or standalone issue to In Progress with Coordination explicitly assigned. Verify a single run is queued or active. Keep assignee alone starts no run. Children inherit the approved scope.

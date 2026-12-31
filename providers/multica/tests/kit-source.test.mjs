@@ -195,8 +195,24 @@ test('integration publishers share the same review and cancellation safeguards',
   }
 });
 
+test('Product children retain one publisher through review and bounded CI recovery', () => {
+  const guidance = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+  for (const path of ['agents/backend.md', 'agents/frontend.md', 'agents/generalist.md',
+    'workflow-product-implementation.md', 'kits/multica/workspaces-AGENTS.md']) {
+    const text = guidance(path);
+    assert.match(text, /same writer through In Progress, In Preview and In Review/, path);
+    assert.match(text, /full security audit.*affected tool.*required hooks/, path);
+    assert.match(text, /major upgrades.*Never suppress findings/, path);
+    assert.doesNotMatch(text, /owned by Coordination\. A review|Coordination waits for required CI/, path);
+  }
+  assert.match(guidance('agents/reviewer.md'), /original writer by explicit mention/);
+  assert.match(guidance('agents/coordinator.md'), /After all are closed.*cancellation also unblocks stages/);
+  assert.match(guidance('workflow-product-plan-review.md'), /Coordination explicitly assigned/);
+});
+
 test('CI waits survive an early wakeup or review and retire on a terminal result', () => {
   for (const path of [
+    'agents/backend.md', 'agents/frontend.md', 'agents/generalist.md',
     'README.md', 'agents/coordinator.md', 'squad-instructions.md',
     'workflow-product-review.md', 'kits/multica/workspaces-AGENTS.md',
   ]) {
