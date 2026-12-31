@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { kitNames, stageKitSources } from '../scripts/kit-source.mjs';
+import { renderOmpConfig } from '../../../shared/runtime/omp-profile.mjs';
 
 const require = createRequire(import.meta.url);
 const YAML = require('../../../shared/runtime/kubernetes/vendor/yaml');
@@ -130,6 +131,8 @@ test('the cloud leader keeps writes on the assigned worker and integration behin
     const writer = guidance('agents/' + role + '.md');
     assert.match(writer, /bun run hooks:install/);
     assert.match(writer, /git -C <checkout> push/);
+    assert.match(writer, /exact relative directory name allowed by policy/);
+    assert.doesNotMatch(writer, /OMP keeps shell state across calls/);
   }
 });
 
@@ -472,6 +475,19 @@ test('Multica kit routes LiteLLM through Docker-managed credentials and stages r
       row.source.startsWith('shared/runtime/omp/agents/')));
   } finally {
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('only explicit literal checkout names can add a nested push rule', () => {
+  const config = readFileSync(new URL('../../../shared/runtime/omp/config.yml', import.meta.url), 'utf8');
+  const patterns = options => YAML.parse(renderOmpConfig(config, options)).bash.patterns;
+  assert.ok(patterns().every(rule => rule.approval === 'deny'));
+  const rules = patterns({ managedCheckouts: ['Other.Project'] });
+  assert.ok(rules.some(rule => rule.approval === 'allow' &&
+    rule.match === 'git -C Other.Project push origin HEAD:refs/heads/agent/*'));
+  assert.ok(!rules.some(rule => rule.match.includes('Teck.Cloud')));
+  for (const name of ['*', '../Other', './Other', '/work/Other', 'Other -c extra', '$(pwd)']) {
+    assert.throws(() => patterns({ managedCheckouts: [name] }), /literal checkout/);
   }
 });
 

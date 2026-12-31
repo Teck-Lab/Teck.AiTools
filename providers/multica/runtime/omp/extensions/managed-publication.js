@@ -25,13 +25,12 @@ function checkCheckpoint({ toolName, input }) {
 }
 
 export default function managedPublication(pi) {
-  // OMP can deny a Bash pattern before tool_call. Keep the denial intact
-  // and supply a static hint at the next step without replaying the input.
-  pi.on('tool_execution_end', ({ toolName, isError, result }) => {
+  // Policy can deny before tool_call. Derive the hint from Git, never from failed input.
+  pi.on('tool_execution_end', ({ toolName, isError, result }, ctx) => {
     if (toolName !== 'bash' || !isError) return;
-    const denied = /Blocked by bash pattern: (?:rtk )?git (?:-[Cc] \* )?push\*/;
+    const denied = /Blocked by bash pattern: (?:rtk )?git (?:-[Cc] \S+ )?push(?:\*| )/;
     if (result?.content?.some(part => part.type === 'text' && denied.test(part.text))) {
-      pi.sendMessage({ customType: 'managed-push-denied', content: pushGuidance, display: true }, { deliverAs: 'aside' });
+      pi.sendMessage({ customType: 'managed-push-denied', content: pushGuidance(ctx?.cwd), display: true }, { deliverAs: 'aside' });
     }
   });
 
