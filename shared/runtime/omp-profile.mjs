@@ -1,5 +1,5 @@
 // Shared sandbox policy. Only Multica provisions a Git credential for child pushes.
-export function renderOmpConfig(text, { managedGit = false } = {}) {
+export function renderOmpConfig(text, { managedCheckouts } = {}) {
   const match = text.match(/^task:(\r?\n)  isolation:\r?\n    enabled: false$/m);
   if (!match || text.match(/^task:(\r?\n)  isolation:/gm)?.length !== 1) throw Error('Shared OMP task settings changed; review task isolation');
   const nl = match[1];
@@ -23,8 +23,12 @@ export function renderOmpConfig(text, { managedGit = false } = {}) {
     .replace('    omniroute: 4', '    litellm: 4');
   // OMP matches the first rule and '*' includes whitespace. Reject extra refspecs and flags first.
   // Let Git report structured results directly, without a shell pipeline or redirection.
-  // Keep the nested checkout literal. A wildcard after -C would also allow extra Git options.
-  const childPushes = (managedGit ? ['git push', 'git -C Teck.Cloud push'] : []).flatMap(cmd =>
+  // A wildcard after -C would also allow extra Git options.
+  const nested = (managedCheckouts ?? []).map(name => {
+    if (!/^[\w-][\w.-]*$/.test(name)) throw Error('Expected a literal checkout directory');
+    return `git -C ${name} push`;
+  });
+  const childPushes = (managedCheckouts ? ['git push', ...nested] : []).flatMap(cmd =>
     [cmd, `${cmd} --porcelain`].map(push => `${push} origin HEAD:refs/heads/agent/*`));
   const patterns = [
     ...childPushes.flatMap(push => [[`${push} *`, 'deny'], [push, 'allow']]),

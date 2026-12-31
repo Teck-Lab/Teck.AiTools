@@ -79,7 +79,7 @@ test('nested Git checks the managed destination and clean checkout without cover
   assert.match(native(push).reason, /clean checkout/);
 });
 
-test('push denials give repository-neutral guidance without echoing the failed command', () => {
+test('push denials never guess the checkout or echo the failed command', () => {
   const messages = [];
   let end;
   managedPublication({
@@ -99,13 +99,60 @@ test('push denials give repository-neutral guidance without echoing the failed c
     end(denied(pattern), { cwd: '/work/AnotherRepo' });
     const { message, options } = messages.at(-1);
     assert.doesNotMatch(message.content, /Teck\.Cloud|AnotherRepo|TECK_KIND_MODE/i);
-    assert.match(message.content, /git -C <checkout> push origin HEAD:refs\/heads\/agent\//);
-    assert.match(message.content, /policy explicitly allows/);
-    assert.match(message.content, /git push origin HEAD:refs\/heads\/agent\//);
-    assert.match(message.content, /environment prefixes/);
+    assert.match(message.content, /Stop and report/);
+    assert.doesNotMatch(message.content, /git .*push/);
     assert.equal(options.deliverAs, 'aside');
   }
   assert.equal(messages.length, 2);
+});
+
+test('both TECCL-83 denials suggest the verified relative command, with no automatic retry', t => {
+  const { cwd, git, root } = checkout(t);
+  const ref = 'agent/hamilton-remote/f8f12dc35660-sync-main-admin-workspace';
+  git('checkout', '-b', ref);
+  git('-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '--allow-empty', '--no-gpg-sign', '-m', 'fixture');
+  const messages = [];
+  let end;
+  managedPublication({
+    on(name, fn) { if (name === 'tool_execution_end') end = fn; },
+    sendMessage(message) { messages.push(message.content); },
+  });
+  const hint = (dir = cwd, pattern = 'git -C * push*') => {
+    end({ toolName: 'bash', isError: true, result: { content: [
+      { type: 'text', text: 'Tool "bash" is blocked by tool policy.\nReason: Blocked by bash pattern: ' + pattern },
+    ] } }, { cwd: dir });
+    assert.equal(messages.length, 1);
+    return messages.pop();
+  };
+  assert.match(hint(), /Stop and report/);
+  git('config', '--file', join(root, '.git', 'multica-identity.config'), 'remote.origin.pushurl', origin);
+  writeFileSync(join(cwd, '.git'), 'gitdir: other');
+  assert.match(hint(), /Stop and report/);
+  rmSync(join(cwd, '.git'));
+  const expected = 'git -C Teck.Cloud push origin HEAD:refs/heads/' + ref;
+  for (const pattern of ['git push origin HEAD:refs/heads/agent/* *', 'git -C * push*',
+    'git -C Teck.Cloud push --porcelain origin HEAD:refs/heads/agent/* *']) {
+    const guidance = hint(cwd, pattern);
+    assert.ok(guidance.includes('`' + expected + '`'));
+    assert.ok(!guidance.includes(cwd));
+    assert.equal(hook({ toolName: 'bash', input: { command: expected } }, { cwd }), undefined);
+  }
+  git('remote', 'set-url', '--push', 'origin', 'https://example.invalid/unexpected.git');
+  assert.match(hint(), /Stop and report/);
+  git('config', '--unset', 'remote.origin.pushurl');
+  const other = 'https://github.com/Other/Project.git';
+  git('remote', 'set-url', 'origin', other);
+  git('config', '--file', join(root, '.git', 'multica-identity.config'), 'remote.origin.pushurl', other);
+  assert.match(hint(), /Stop and report/);
+  assert.ok(hint(root).includes('`git push origin HEAD:refs/heads/' + ref + '`'));
+  assert.doesNotMatch(hint(root), /Teck\.Cloud/);
+  git('branch', '-m', 'main');
+  assert.match(hint(root), /Stop and report/);
+  git('branch', '-m', 'agent/test/unsafe;echo');
+  assert.doesNotMatch(hint(root), /unsafe|git push/);
+  git('branch', '-m', ref);
+  writeFileSync(join(root, 'pending'), 'pending');
+  assert.match(hint(root), /Stop and report/);
 });
 
 test('local preflight still checks the full baseline and needs no receipt directory', t => {
