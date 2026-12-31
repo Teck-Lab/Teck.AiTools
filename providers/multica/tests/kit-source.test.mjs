@@ -226,6 +226,20 @@ test('CI waits survive an early wakeup or review and retire on a terminal result
   }
 });
 
+test('main queue entry requires both independent approvals on the live PR head', () => {
+  for (const path of [
+    'README.md', 'agents/coordinator.md', 'squad-instructions.md',
+    'workflow-product-review.md', 'kits/multica/workspaces-AGENTS.md',
+  ]) {
+    const text = readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+    const gate = text.split('\n').find(line => line.includes('before each `main` queue submission or retry'));
+    assert.ok(gate, path);
+    assert.match(gate, /Multica `APPROVE`.*repository, PR, target and full head SHA/, path);
+    assert.match(gate, /current `APPROVED` review.*independent GitHub App.*`commit_id` equal to that SHA/, path);
+    assert.match(gate, /missing, stale or unverifiable.*blocking review.*unqueued/, path);
+  }
+});
+
 test('authorized final delivery binds one independent verdict to each reviewed head', () => {
   const guidance = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
   for (const path of ['agents/coordinator.md', 'squad-instructions.md', 'workflow-product-review.md', 'kits/multica/workspaces-AGENTS.md']) {
@@ -248,6 +262,7 @@ test('authorized final delivery binds one independent verdict to each reviewed h
   const reviewer = guidance('agents/reviewer.md');
   assert.match(reviewer, /create_pull_request_review with commitID set to the full reviewed head SHA/);
   assert.match(reviewer, /Reuse an existing matching review/);
+  assert.match(reviewer, /read back the current APPROVED review.*reviewer App, target and commit_id.*Multica verdict/);
   assert.match(reviewer, /never Plan Review/);
   assert.match(reviewer, /Never approve your own work or use publisher credentials/);
 });
