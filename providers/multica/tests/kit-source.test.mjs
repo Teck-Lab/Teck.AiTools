@@ -179,7 +179,7 @@ test('Product ancestry recovery keeps one completing PR without requiring one lo
   }
 });
 
-test('integration auto-merge requires review safeguards and CI waits are bounded', () => {
+test('integration publishers share the same review and cancellation safeguards', () => {
   const coordination = [
     'README.md', 'agents/coordinator.md', 'squad-instructions.md',
     'workflow-product-review.md', 'kits/multica/workspaces-AGENTS.md',
@@ -188,13 +188,25 @@ test('integration auto-merge requires review safeguards and CI waits are bounded
     const text = readFileSync(new URL('../' + path, import.meta.url), 'utf8');
     const policy = text.split('\n').find(line => line.includes('For Product child and prerequisite PRs'));
     assert.ok(policy, path);
-    assert.match(policy, /integration\/\*.*independent approval.*full head SHA/, path);
-    assert.match(policy, /pending.*enable_pull_request_auto_merge.*merge_method: squash.*expected_head_sha/, path);
+    assert.match(policy, /integration\/\*.*explicit authorization for this PR.*independent approval.*full head SHA/, path);
+    assert.match(text, /only CI pending.*enable_pull_request_auto_merge.*merge_method: squash.*expected_head_sha/, path);
     assert.match(policy, /all required checks.*approval and stale approval dismissal/, path);
-    assert.match(policy, /Cancel pending auto-merge.*fresh review and checks/, path);
-    if (coordination.includes(path)) {
-      assert.match(text, /--until-pr checks.*--kind at --after 5m.*before returning no action/, path);
-    }
+    assert.match(policy, /Cancel pending auto-merge and verify it is off.*fresh review and checks/, path);
+  }
+});
+
+test('CI waits survive an early wakeup or review and retire on a terminal result', () => {
+  for (const path of [
+    'README.md', 'agents/coordinator.md', 'squad-instructions.md',
+    'workflow-product-review.md', 'kits/multica/workspaces-AGENTS.md',
+  ]) {
+    const text = readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+    assert.match(text, /--until-pr checks --expires-in 30m --on-timeout wake/, path);
+    assert.match(text, /unlinked or ambiguous PRs.*--kind every --every 5m --max-fires 6 --expires-in 40m/, path);
+    assert.doesNotMatch(text, /--kind at --after 5m|one timer of at most five minutes/, path);
+    assert.match(text, /Reuse it across reviews.*Replace consumed one-shots/, path);
+    assert.match(text, /before ending any run.*future trigger.*wakeup checkin/, path);
+    assert.match(text, /last fire.*named recovery.*Disable obsolete rules.*Act on terminal results/, path);
   }
 });
 
