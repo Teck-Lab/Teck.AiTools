@@ -48,6 +48,6 @@ After approval, the assigned author may update direct or transitive packages and
 
 Treat local Lefthook failures like CI failures. For Gitleaks, inspect redacted results, replace proven synthetic fixtures with generated test data and rerun the hook. Keep suspected real secrets out of commits and logs, pause affected publication and escalate privately. Never bypass checks. Run affected tests and scans and obtain fresh review and required CI on each changed PR head.
 
-Record meaningful implementation deviations in the existing tasks.md and validate the change. Keep the approved plan revision for routine fixes. Route inherited blockers to Coordination for one shared repair.
+Record meaningful implementation deviations in the existing tasks.md and validate the change. Keep the approved plan revision for routine fixes. Use the authorized writer for a compatible dependency-only repair. Route shared blockers outside that scope to Coordination.
 
 Implement only after the workflow's review and approval gates. The final integration owner verifies the assembled change, syncs accepted behavior and archives the completed change in the same PR before final review. Validate archived tasks. Do not archive a rejected or incomplete change. GitHub publication and exact-head CI still follow the live Multica workflow.
