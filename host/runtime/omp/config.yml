@@ -82,12 +82,7 @@ autolearn:
   enabled: true
 secrets:
   enabled: "on"
-git:
-  enabled: true
-commit:
-  enabled: true
 bash:
-  gitGuard: false
   patterns:
     - match: "git push*"
       approval: deny
