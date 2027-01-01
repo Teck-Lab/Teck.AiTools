@@ -41,7 +41,7 @@ In trusted checkouts defining hooks:install, run `bun install --frozen-lockfile`
 
 ## Implementation ownership
 
-Use `multica issue runs <issue> --output json` and handoff. Resume CI fixes, conflicts and review corrections with original writer, runtime and checkout per squad rules. Only on first dispatch, mention one writer (frontend Håkon, backend/database and shared contracts Anders (Håkon read-only), other Lovelace). Send ready PRs to In Review after plan gates.
+Use `multica issue runs <issue> --output json` and handoff. Resume CI fixes, conflicts and review corrections with original writer, runtime and checkout per squad rules. Before edits, delegation, preview or push, verify the physical parent Git root is inside the active Multica task workdir. Never symlink to another task. Stop on mismatch and preserve unpublished work. Only on first dispatch, mention one writer (frontend Håkon, backend/database and shared contracts Anders (Håkon read-only), other Lovelace). Send ready PRs to In Review after plan gates.
 
 ## Product child delivery
 

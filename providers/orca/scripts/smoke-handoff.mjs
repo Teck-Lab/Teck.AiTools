@@ -14,7 +14,7 @@ const create = skill.split(/\r?\n/).find(line => line.startsWith(prefix + 'issue
 const command = create?.slice(prefix.length).match(/^(issue create .*?) < "\$brief"$/)?.[1];
 assert.ok(command);
 const version = spawnSync(cli, ['version'], { encoding: 'utf8' });
-assert.match(version.stdout + version.stderr, /0\.19\.1/);
+assert.match(version.stdout + version.stderr, /0\.19\.2/);
 const workspace = randomUUID(), token = 'mul_' + randomUUID();
 const values = { project_id: randomUUID(), squad_id: randomUUID(), title: 'Orca handoff smoke' };
 const brief = 'Test branch and SHA\nRemaining work and evidence';

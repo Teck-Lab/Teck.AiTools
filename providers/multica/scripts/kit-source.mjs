@@ -1,5 +1,4 @@
 import { renderOmpConfig } from '../../../shared/runtime/omp-profile.mjs';
-import { managedCheckouts } from '../runtime/omp/extensions/lib/teck-cloud-git.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
@@ -7,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 
 const provider = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const shared = resolve(provider, '../../shared');
+// Keep OMP's literal checkout rules and RTK exclusions in sync.
+const managedCheckouts = ['Teck.Cloud'];
 export const kitNames = Object.freeze(['base', 'omp', 'devtools', 'browser', 'kubernetes', 'litellm', 'mcphub', 'multica']);
 const slash = value => value.replaceAll('\\', '/');
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');

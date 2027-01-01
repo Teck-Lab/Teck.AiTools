@@ -1,16 +1,24 @@
 #!/usr/bin/env node
-import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, statfsSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, realpathSync, statfsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { assertTeckCloud } from './extensions/lib/teck-cloud-git.mjs';
 
 const [checkout, branch, option] = process.argv.slice(2);
 if (!checkout || !branch || branch.startsWith('-') || branch.includes('..') || (option && option !== '--web')) {
   console.error('Usage: node coverage-preflight.mjs <Teck.Cloud checkout> <target GitHub branch> [--web]');
   process.exit(2);
 }
-const root = assertTeckCloud(resolve(checkout));
+const root = realpathSync(checkout);
+const git = (...args) => execFileSync('git', args, {
+  cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+}).trim();
+if (realpathSync(git('rev-parse', '--show-toplevel')) !== root) {
+  throw Error('Expected the Teck.Cloud checkout root');
+}
+if (!/^(?:https:\/\/github\.com\/|git@github\.com:)Teck-Lab\/Teck\.Cloud(?:\.git)?$/i.test(git('remote', 'get-url', 'origin'))) {
+  throw Error('Checkout origin is not Teck-Lab/Teck.Cloud');
+}
 const expectedNode = readFileSync(resolve(root, '.node-version'), 'utf8').trim();
 if (process.version !== `v${expectedNode}`) throw Error(`Teck.Cloud requires Node ${expectedNode}; found ${process.version}`);
 console.log(`Running local preflight for Teck.Cloud ${branch} in ${root}`);

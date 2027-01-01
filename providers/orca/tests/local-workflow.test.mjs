@@ -67,7 +67,7 @@ test('remove only the bundled Office binding on upgrade', () => {
 test('both image paths ship the client and network route without a daemon or token', () => {
   for (const base of ['kits/workflow/workflow', 'runtime/kits/workload/workload']) {
     const dockerfile = read(base + '.dockerfile');
-    assert.match(dockerfile, /ARG MULTICA_VERSION=0\.19\.1/);
+    assert.match(dockerfile, /ARG MULTICA_VERSION=0\.19\.2/);
     assert.match(dockerfile, /multica\.tar\.gz \| sha256sum -c/);
     assert.match(dockerfile, /\/out\/usr\/local\/bin\/multica version/);
     assert.match(dockerfile, /COPY --from=checks \/out\//);

@@ -99,6 +99,8 @@ test('implementation routing preserves the writer and checkout across handoffs',
     const text = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
     assert.doesNotMatch(text, /Implementation owner\b|Execution runtime|Working branch|issue property (list|set)/, file);
     assert.ok(text.includes('multica issue runs <issue> --output json'), file);
+    assert.match(text, /physical parent Git root is inside the active Multica task workdir/, file);
+    assert.match(text, /Never symlink to another task/, file);
     if (file === 'workflow-product-implementation.md') {
       assert.match(text, /CI fixes, conflicts and review corrections with original writer, runtime and checkout/);
       continue;
@@ -465,9 +467,12 @@ test('Multica kit routes LiteLLM through Docker-managed credentials and stages r
       assert.ok(manifest.provenance.some(row => row.destination === path && row.source.startsWith('provider/runtime/omp/')), path);
     }
     assert.ok(!manifest.provenance.some(row => row.destination.includes('teck-cloud-coverage')));
-    for (const path of ['multica/coverage-preflight.mjs', 'multica/extensions/managed-publication.js', 'multica/extensions/lib/teck-cloud-git.mjs']) {
-      assert.ok(manifest.provenance.some(row => row.destination === path && row.source.startsWith('provider/runtime/omp/')), path);
-    }
+    assert.ok(manifest.provenance.some(row => row.destination === 'multica/coverage-preflight.mjs'));
+    assert.deepEqual(manifest.provenance.map(row => row.destination)
+      .filter(path => path.startsWith('multica/extensions/')).sort(), [
+      'multica/extensions/hide-secret-scanning-values.js',
+      'multica/extensions/protect-credentials.js',
+    ]);
     for (const path of ['omp/.mcp.json', 'omp/agent-office.mjs', 'omp/resources.mjs', 'omp/lib/office-mcp-server.mjs', 'LICENSE']) {
       assert.ok(manifest.provenance.some(row => row.destination === `multica/agent-office/${path}`), path);
     }
@@ -551,6 +556,7 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.match(readFileSync(join(root, 'kits', 'multica', 'multica.dockerfile'), 'utf8'), /COPY workspaces-AGENTS\.md \/usr\/local\/share\/teck-multica\/workspaces-AGENTS\.md/);
     const checkoutRules = readFileSync(join(root, 'kits', 'multica', 'workspaces-AGENTS.md'), 'utf8');
     assert.match(checkoutRules, /isolated: true/);
+    assert.match(checkoutRules, /Never reapply an integrated patch/);
     assert.match(checkoutRules, /Never require a shared .*--git-common-dir/);
     assert.match(checkoutRules, /multica repo checkout <repository-url>/);
     assert.match(checkoutRules, /GitHub App MCP/);
@@ -569,7 +575,6 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.ok(lifecycle.config.startup[0].env.includes('MULTICA_BOOTSTRAP_PAT'));
     assert.deepEqual(lifecycle.config.startup[0].command, ['/bin/sh', '/usr/local/lib/teck-multica/start-daemon.sh', '${{ kit.args.appHost }}', '${{ kit.args.serverHost }}']);
     assert.match(lifecycle.config.install[12].command, /agent-office\/omp \/home\/agent\/\.local\/share\/agent-office/);
-    assert.match(lifecycle.config.install[13].command, /teck-multica\/extensions\/lib\/teck-cloud-git\.mjs/);
     const openspecDockerfile = readFileSync(join(root, 'kits', 'multica', 'multica.dockerfile'), 'utf8');
     assert.match(openspecDockerfile, /@fission-ai\/openspec@2\.2\.0/);
     assert.match(openspecDockerfile, /npm ls tar@8\.2\.1/);
@@ -647,8 +652,7 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.equal(configValues.secrets.enabled, 'on');
     assert.ok(manifest.provenance.some(row => row.destination === 'multica/extensions/protect-credentials.js'));
     assert.match(lifecycle.config.install[11].command, /extensions\/protect-credentials\.js/);
-    assert.ok(lifecycle.config.install.some(step => typeof step.command === 'string' &&
-      step.command.includes('/home/agent/.omp/agent/extensions/managed-publication.js ')));
+    assert.doesNotMatch(JSON.stringify(lifecycle.config.install), /managed-publication|teck-cloud-git/);
     const { patterns } = configValues.bash;
     const allowed = ['git push', 'git push --porcelain', 'git -C Teck.Cloud push', 'git -C Teck.Cloud push --porcelain'];
     for (const [index, command] of allowed.entries()) {
