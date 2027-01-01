@@ -3,7 +3,6 @@ import test from 'node:test';
 import activate from '../runtime/agent-office/omp/agent-office.mjs';
 import { coordinationFromTask } from '../runtime/agent-office/omp/lib/multica-task.mjs';
 import { sampleResources } from '../runtime/agent-office/omp/resources.mjs';
-import managedPublication from '../runtime/omp/extensions/managed-publication.js';
 import hideSecrets from '../runtime/omp/extensions/hide-secret-scanning-values.js';
 
 test('the bundled resource sampler reads the whole Docker sandbox across execs', () => {
@@ -100,14 +99,9 @@ test('interrupted nested commands retire with their parent and cannot approve a 
   assert.equal(events.filter(e => e.planReview === 'auto_approved').length, 1);
 });
 
-test('ordinary nested MCP writes need no receipt and secret scanning still hides matches', () => {
-  const guards = [];
-  for (const register of [managedPublication, hideSecrets]) {
-    register({ on: (name, hook) => { if (name === 'tool_call') guards.push(hook); } });
-  }
-  const [check, mask] = guards;
-  assert.equal(check({ ...lookup, toolName: 'mcp__github_push_files',
-    input: { owner: 'Teck-Lab', repo: 'Teck.Cloud', branch: 'test/fixture', files: [{ path: 'src/Example.cs', content: 'fixture' }] } }), undefined);
+test('secret scanning still hides matches', () => {
+  let mask;
+  hideSecrets({ on: (name, hook) => { if (name === 'tool_call') mask = hook; } });
   assert.deepEqual(mask({ ...lookup, toolName: 'mcp__github_get_secret_scanning_alert',
     input: { alert_number: 1, hide_secret: false } }).input, { alert_number: 1, hide_secret: true });
 });

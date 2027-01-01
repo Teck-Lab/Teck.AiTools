@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 FROM docker.io/library/debian:bookworm-slim AS build
-ARG MULTICA_VERSION=0.19.1
+ARG MULTICA_VERSION=0.19.2
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl unzip \
     && rm -rf /var/lib/apt/lists/*
 RUN set -eu; \
@@ -30,7 +30,7 @@ RUN set -eu; \
     printf '%s  %s\n' "$sha" /out/usr/local/bin/cloudflared | sha256sum -c -; \
     chmod 0755 /out/usr/local/bin/cloudflared
 
-# Match the Teck.Cloud security workflow. Both worker images consume /out.
+# Both worker images consume /out.
 ARG GITLEAKS_VERSION=8.30.1
 RUN set -eu; \
     case "$(dpkg --print-architecture)" in \
@@ -149,7 +149,6 @@ COPY --chmod=0755 preview.mjs /usr/local/lib/teck-multica/preview.mjs
 COPY extensions/ /usr/local/share/teck-multica/extensions/
 COPY skills/ /usr/local/share/teck-multica/skills/
 COPY agent-office/ /usr/local/share/teck-multica/agent-office/
-COPY coverage-preflight.mjs /usr/local/share/teck-multica/coverage-preflight.mjs
 
 # The sandbox kit exports only the final stage's own layers.
 FROM scratch

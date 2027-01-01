@@ -12,7 +12,7 @@ Count failed corrections for the same cause across the issue's runs, agents, com
 
 The assigned publisher uses the existing preflight and authorized Git or GitHub App route in the current session. If a write is uncertain, read back its exact ref before any retry. Do not create probes, audit hooks, nested publisher sessions or CI verification infrastructure unless explicitly in scope. Resolve local faults first. Escalate only verified owner dependencies.
 
-For a managed child push, verify the assigned checkout, HEAD, child destination and matching preflight first. From the task workdir, `<checkout>` means the exact relative directory name allowed by policy. Omit absolute paths and `./`. Use one standalone OMP Bash call `git -C <checkout> push origin HEAD:refs/heads/agent/<role>/<child-id>-<purpose>`. If OMP already runs at the authorized Git root, use `git push origin HEAD:refs/heads/agent/<role>/<child-id>-<purpose>`. For structured output insert `--porcelain` immediately after `push`. Never guess a checkout, chain commands or add redirects, pipes, wrappers, extra flags or other refs. Read the result and verify the remote SHA.
+For a managed child push, verify the assigned checkout, HEAD, child destination and matching preflight first. From the task workdir, use the verified checkout directory name for `<checkout>`. Use one path component without slashes or extra options. Use one standalone OMP Bash call `git -C <checkout> push origin HEAD:refs/heads/agent/<role>/<child-id>-<purpose>`. If OMP already runs at the authorized Git root, use `git push origin HEAD:refs/heads/agent/<role>/<child-id>-<purpose>`. For structured output insert `--porcelain` immediately after `push`. Never guess a checkout, chain commands or add redirects, pipes, wrappers, extra flags or other refs. Read the result and verify the remote SHA.
 
 GitHub App MCP may publish ordinary child file changes. Never use `push_files` or other file writes to publish a merge or repair merge ancestry. For conflict repair on an authorized child, use managed Git. Recheck both remote tips, preserve both histories and the tested tree, and verify both tips are ancestors of the result before a fast-forward push. If a tip moved, reconcile and revalidate first. Read back the remote SHA and PR mergeability before handoff.
 
@@ -41,7 +41,7 @@ In trusted checkouts defining hooks:install, run `bun install --frozen-lockfile`
 
 ## Implementation ownership
 
-Use `multica issue runs <issue> --output json` and handoff. Resume CI fixes, conflicts and review corrections with original writer, runtime and checkout per squad rules. Only on first dispatch, mention one writer (frontend Håkon, backend/database and shared contracts Anders (Håkon read-only), other Lovelace). Send ready PRs to In Review after plan gates.
+Use `multica issue runs <issue> --output json` and handoff. Resume CI fixes, conflicts and review corrections with original writer, runtime and checkout per squad rules. Before edits, delegation, preview or push, verify the physical parent Git root is inside the active Multica task workdir. Never symlink to another task. Stop on mismatch and preserve unpublished work. Only on first dispatch, mention one writer (frontend Håkon, backend/database and shared contracts Anders (Håkon read-only), other Lovelace). Send ready PRs to In Review after plan gates.
 
 ## Product child delivery
 
