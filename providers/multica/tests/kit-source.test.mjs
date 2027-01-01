@@ -466,8 +466,7 @@ test('Multica kit routes LiteLLM through Docker-managed credentials and stages r
     for (const path of ['multica/WATCHDOG.md', 'multica/WATCHDOG.yml', 'multica/agents/quality-reviewer.md', 'multica/agents/implementation-planner.md', 'multica/agents/senior-implementer.md', 'multica/agents/architecture-analyst.md']) {
       assert.ok(manifest.provenance.some(row => row.destination === path && row.source.startsWith('provider/runtime/omp/')), path);
     }
-    assert.ok(!manifest.provenance.some(row => row.destination.includes('teck-cloud-coverage')));
-    assert.ok(manifest.provenance.some(row => row.destination === 'multica/coverage-preflight.mjs'));
+    assert.ok(!manifest.provenance.some(row => /teck-cloud-coverage|coverage-preflight/.test(row.destination)));
     assert.deepEqual(manifest.provenance.map(row => row.destination)
       .filter(path => path.startsWith('multica/extensions/')).sort(), [
       'multica/extensions/hide-secret-scanning-values.js',

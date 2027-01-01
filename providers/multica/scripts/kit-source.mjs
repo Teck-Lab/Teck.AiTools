@@ -63,7 +63,6 @@ export function stageKitSources({ destination, sharedRoot = shared, providerRoot
   walk(providerRoot, 'examples/live-preview', 'multica/live-preview');
   walk(providerRoot, 'runtime/agent-office', 'multica/agent-office');
   copy(providerRoot, 'runtime/omp/models.yml', 'multica/models.yml');
-  copy(providerRoot, 'runtime/omp/coverage-preflight.mjs', 'multica/coverage-preflight.mjs');
   copy(sharedRoot, 'runtime/omp/config.yml', 'multica/config.yml', text => renderOmpConfig(text, { managedCheckouts }));
   for (const file of ['WATCHDOG.md', 'WATCHDOG.yml']) copy(providerRoot, `runtime/omp/${file}`, `multica/${file}`);
   walk(providerRoot, 'runtime/omp/agents', 'multica/agents');
