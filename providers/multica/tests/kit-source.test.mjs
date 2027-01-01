@@ -133,7 +133,7 @@ test('the cloud leader keeps writes on the assigned worker and integration behin
     const writer = guidance('agents/' + role + '.md');
     assert.match(writer, /bun run hooks:install/);
     assert.match(writer, /git -C <checkout> push/);
-    assert.match(writer, /exact relative directory name allowed by policy/);
+    assert.match(writer, /verified checkout directory name/);
     assert.doesNotMatch(writer, /OMP keeps shell state across calls/);
   }
 });
@@ -466,7 +466,7 @@ test('Multica kit routes LiteLLM through Docker-managed credentials and stages r
     for (const path of ['multica/WATCHDOG.md', 'multica/WATCHDOG.yml', 'multica/agents/quality-reviewer.md', 'multica/agents/implementation-planner.md', 'multica/agents/senior-implementer.md', 'multica/agents/architecture-analyst.md']) {
       assert.ok(manifest.provenance.some(row => row.destination === path && row.source.startsWith('provider/runtime/omp/')), path);
     }
-    assert.ok(!manifest.provenance.some(row => /teck-cloud-coverage|coverage-preflight/.test(row.destination)));
+    assert.ok(!manifest.provenance.some(row => row.destination.includes('coverage-preflight')));
     assert.deepEqual(manifest.provenance.map(row => row.destination)
       .filter(path => path.startsWith('multica/extensions/')).sort(), [
       'multica/extensions/hide-secret-scanning-values.js',
@@ -482,17 +482,17 @@ test('Multica kit routes LiteLLM through Docker-managed credentials and stages r
   }
 });
 
-test('only explicit literal checkout names can add a nested push rule', () => {
+test('only the managed profile permits child pushes, independent of repository name', () => {
   const config = readFileSync(new URL('../../../shared/runtime/omp/config.yml', import.meta.url), 'utf8');
   const patterns = options => YAML.parse(renderOmpConfig(config, options)).bash.patterns;
   assert.ok(patterns().every(rule => rule.approval === 'deny'));
-  const rules = patterns({ managedCheckouts: ['Other.Project'] });
-  assert.ok(rules.some(rule => rule.approval === 'allow' &&
-    rule.match === 'git -C Other.Project push origin HEAD:refs/heads/agent/*'));
-  assert.ok(!rules.some(rule => rule.match.includes('Teck.Cloud')));
-  for (const name of ['*', '../Other', './Other', '/work/Other', 'Other -c extra', '$(pwd)']) {
-    assert.throws(() => patterns({ managedCheckouts: [name] }), /literal checkout/);
-  }
+  const rules = patterns({ allowChildPush: true });
+  assert.deepEqual(rules.filter(rule => rule.approval === 'allow').map(rule => rule.match), [
+    'git push origin HEAD:refs/heads/agent/*',
+    'git push --porcelain origin HEAD:refs/heads/agent/*',
+    'git -C * push origin HEAD:refs/heads/agent/*',
+    'git -C * push --porcelain origin HEAD:refs/heads/agent/*',
+  ]);
 });
 
 test('Multica kit configures its URLs and bootstraps daemon auth from the Docker secret', () => {
@@ -531,7 +531,7 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     const cache = '/home/agent/.cache';
     const directories = lifecycle.config.install[0].command.split(/\s+/);
     assert.ok(directories.includes(cache));
-    assert.doesNotMatch(JSON.stringify(lifecycle.config), /teck-cloud-coverage/);
+    assert.doesNotMatch(JSON.stringify(lifecycle.config), /coverage-preflight/);
     assert.match(lifecycle.config.install[1].command, /models\.yml \/home\/agent\/\.omp\/agent\/models\.yml/);
     assert.match(lifecycle.config.install[2].command, /config\.yml \/home\/agent\/\.omp\/agent\/config\.yml/);
     assert.match(lifecycle.config.install[3].command, /WATCHDOG\.md.*WATCHDOG\.yml/);
@@ -645,23 +645,23 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.equal(configValues.task.eager, 'preferred');
     assert.equal(configValues.task.isolation.enabled, true);
     assert.equal(configValues.github.enabled, true);
-    assert.equal(configValues.git.enabled, true);
-    assert.equal(configValues.commit.enabled, true);
-    assert.equal(configValues.bash.gitGuard, false);
+    assert.equal(configValues.git, undefined);
+    assert.equal(configValues.commit, undefined);
+    assert.equal(configValues.bash.gitGuard, undefined);
     assert.equal(configValues.secrets.enabled, 'on');
     assert.ok(manifest.provenance.some(row => row.destination === 'multica/extensions/protect-credentials.js'));
     assert.match(lifecycle.config.install[11].command, /extensions\/protect-credentials\.js/);
-    assert.doesNotMatch(JSON.stringify(lifecycle.config.install), /managed-publication|teck-cloud-git/);
+    assert.doesNotMatch(JSON.stringify(lifecycle.config.install), /managed-publication/);
     const { patterns } = configValues.bash;
-    const allowed = ['git push', 'git push --porcelain', 'git -C Teck.Cloud push', 'git -C Teck.Cloud push --porcelain'];
-    for (const [index, command] of allowed.entries()) {
-      const target = `${command} origin HEAD:refs/heads/agent/*`;
-      assert.deepEqual(patterns.slice(index * 2, index * 2 + 2), [
-        { match: `${target} *`, approval: 'deny' },
-        { match: target, approval: 'allow' },
-      ]);
+    assert.deepEqual(patterns.slice(0, 3), [
+      'git -C * * push*', 'git -C */* push*', 'git -C .. push*',
+    ].map(match => ({ match, approval: 'deny' })));
+    const allowed = patterns.filter(rule => rule.approval === 'allow');
+    assert.equal(allowed.length, 4);
+    for (const rule of allowed) {
+      assert.deepEqual(patterns[patterns.indexOf(rule) - 1], { match: `${rule.match} *`, approval: 'deny' });
     }
-    const denied = patterns.slice(allowed.length * 2);
+    const denied = patterns.slice(3 + allowed.length * 2);
     assert.match(checkoutRules, /git -C <checkout> push origin HEAD:refs\/heads\/agent\//);
     assert.doesNotMatch(checkoutRules, /Set `cwd`/);
     assert.match(checkoutRules, /git push origin HEAD:refs\/heads\/agent\//);
@@ -732,7 +732,7 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.match(readFileSync(join(root, 'kits', 'multica', 'multica.dockerfile'), 'utf8'), /COPY WATCHDOG\.yml /);
     assert.match(readFileSync(join(root, 'kits', 'multica', 'multica.dockerfile'), 'utf8'), /COPY agents\/ /);
     assert.match(readFileSync(join(root, 'kits', 'multica', 'multica.dockerfile'), 'utf8'), /COPY extensions\/ /);
-    assert.match(readFileSync(join(root, 'kits', 'multica', 'rtk-config.toml'), 'utf8'), /exclude_commands = \["git commit", "git push", "git -C Teck.Cloud push", "gh"\]/);
+    assert.match(readFileSync(join(root, 'kits', 'multica', 'rtk-config.toml'), 'utf8'), /exclude_commands = \["git", "gh"\]/);
     const watchdog = YAML.parseDocument(readFileSync(join(root, 'kits', 'multica', 'WATCHDOG.yml'), 'utf8'));
     const reviewer = readFileSync(join(root, 'kits', 'multica', 'agents', 'quality-reviewer.md'), 'utf8');
     assert.deepEqual(watchdog.errors, []);

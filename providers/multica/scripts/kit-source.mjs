@@ -6,8 +6,6 @@ import { fileURLToPath } from 'node:url';
 
 const provider = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const shared = resolve(provider, '../../shared');
-// Keep OMP's literal checkout rules and RTK exclusions in sync.
-const managedCheckouts = ['Teck.Cloud'];
 export const kitNames = Object.freeze(['base', 'omp', 'devtools', 'browser', 'kubernetes', 'litellm', 'mcphub', 'multica']);
 const slash = value => value.replaceAll('\\', '/');
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -42,10 +40,7 @@ export function stageKitSources({ destination, sharedRoot = shared, providerRoot
       if (entry.isSymbolicLink()) throw Error(`Kit input symlink refused: ${join(root, input, entry.name)}`);
       const src = join(input, entry.name), dst = join(output, entry.name);
       if (entry.isDirectory()) walk(root, src, dst);
-      else if (slash(dst) === 'multica/rtk-config.toml') {
-        const commands = ['git push', ...managedCheckouts.map(name => `git -C ${name} push`)];
-        copy(root, src, dst, text => text.replace('"git push"', commands.map(cmd => JSON.stringify(cmd)).join(', ')));
-      } else if (entry.isFile()) copy(root, src, dst);
+      else if (entry.isFile()) copy(root, src, dst);
       else throw Error(`Kit input is not a regular file: ${join(root, src)}`);
     }
   };
@@ -63,7 +58,7 @@ export function stageKitSources({ destination, sharedRoot = shared, providerRoot
   walk(providerRoot, 'examples/live-preview', 'multica/live-preview');
   walk(providerRoot, 'runtime/agent-office', 'multica/agent-office');
   copy(providerRoot, 'runtime/omp/models.yml', 'multica/models.yml');
-  copy(sharedRoot, 'runtime/omp/config.yml', 'multica/config.yml', text => renderOmpConfig(text, { managedCheckouts }));
+  copy(sharedRoot, 'runtime/omp/config.yml', 'multica/config.yml', text => renderOmpConfig(text, { allowChildPush: true }));
   for (const file of ['WATCHDOG.md', 'WATCHDOG.yml']) copy(providerRoot, `runtime/omp/${file}`, `multica/${file}`);
   walk(providerRoot, 'runtime/omp/agents', 'multica/agents');
   walk(providerRoot, 'runtime/omp/extensions', 'multica/extensions');

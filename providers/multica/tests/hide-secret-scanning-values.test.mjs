@@ -11,7 +11,7 @@ hideSecretScanningValues({ on(event, callback) {
 for (const name of ['get_secret_scanning_alert', 'list_secret_scanning_alerts']) {
   test(`${name} always hides matched values in direct MCP calls`, () => {
     for (const hide_secret of [undefined, false, true]) {
-      const input = { owner: 'Teck-Lab', repo: 'Teck.Cloud', hide_secret };
+      const input = { owner: 'example', repo: 'sample', hide_secret };
       const result = handler({ toolName: `mcp__github_${name}`, input });
       assert.equal(result.input.hide_secret, true);
       assert.equal(result.input.owner, input.owner);
@@ -23,7 +23,7 @@ for (const name of ['get_secret_scanning_alert', 'list_secret_scanning_alerts'])
     for (const hide_secret of [undefined, false, true]) {
       const input = {
         path: `xd://mcp__github_${name}`,
-        content: JSON.stringify({ owner: 'Teck-Lab', repo: 'Teck.Cloud', hide_secret }),
+        content: JSON.stringify({ owner: 'example', repo: 'sample', hide_secret }),
       };
       const result = handler({ toolName: 'write', input });
       assert.equal(JSON.parse(result.input.content).hide_secret, true);
