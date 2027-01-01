@@ -53,7 +53,9 @@ test('workspace guidance delivers reviewed UI screenshots on the assigned issue'
   assert.match(guide, /Verify the files appear in Deliverables/);
   assert.match(guide, /exclude credentials, MFA codes, tokens/);
   assert.deepEqual([...guide.matchAll(/multica env start (\S+?)`/g)].map(match => match[1]), ['<name>']);
-  assert.match(guide, /WARP/);
+  assert.match(guide, /Sidebar and WARP preview URLs are for human review only/);
+  assert.match(guide, /worker-local app for testing and screenshots/);
+  assert.doesNotMatch(guide, /verify the actual page before handing it over/);
   assert.match(guide, /smallest declared environment/);
 });
 
