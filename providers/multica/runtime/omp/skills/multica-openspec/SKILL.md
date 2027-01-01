@@ -46,7 +46,7 @@ Use Diagram Design's `step` mode when ordered phases or state transitions materi
 
 After approval, the assigned author may update direct or transitive packages and lockfiles for the work, including routine upgrades without a failing check. Make the smallest necessary code, test, tooling and security fixes without replanning. Judge impact, not version number. Keep the approved outcome, acceptance criteria, architecture, public contracts, security guarantees and required evidence intact. Respect explicit pins, exclusions and holds. Reopen only the affected decision for material changes.
 
-Treat local Lefthook failures like CI failures. For Gitleaks, inspect redacted results, replace proven synthetic fixtures with generated test data and rerun the hook. Keep suspected real secrets out of commits and logs, pause affected publication and escalate privately. Never bypass checks. Run affected tests and scans and obtain fresh review and required CI on each changed PR head.
+Treat local Git hook failures like CI failures. For Gitleaks, inspect redacted results, replace proven synthetic fixtures with generated test data and rerun the hook. Keep suspected real secrets out of commits and logs, pause affected publication and escalate privately. Never bypass checks. Run affected tests and scans and obtain fresh review and required CI on each changed PR head.
 
 Record meaningful implementation deviations in the existing tasks.md and validate the change. Keep the approved plan revision for routine fixes. Use the authorized writer for a compatible dependency-only repair. Route shared blockers outside that scope to Coordination.
 
