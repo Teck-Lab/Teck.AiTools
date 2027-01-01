@@ -102,7 +102,8 @@ test('implementation routing preserves the writer and checkout across handoffs',
     assert.match(text, /physical parent Git root is inside the active Multica task workdir/, file);
     assert.match(text, /Never symlink to another task/, file);
     if (file === 'workflow-product-implementation.md') {
-      assert.match(text, /CI fixes, conflicts and review corrections with original writer, runtime and checkout/);
+      assert.match(text, /CI fixes, conflicts and review corrections with the original writer and runtime/);
+      assert.match(text, /Reuse only a verified checkout in the active task/);
       continue;
     }
     for (const key of ['agent_id', 'runtime_id', 'work_dir']) assert.ok(text.includes(key), file);
@@ -131,7 +132,7 @@ test('the cloud leader keeps writes on the assigned worker and integration behin
   assert.doesNotMatch(guidance('agents/coordinator.md'), /Name the approved helper in each/);
   for (const role of ['frontend', 'backend', 'generalist']) {
     const writer = guidance('agents/' + role + '.md');
-    assert.match(writer, /bun run hooks:install/);
+    assert.match(writer, /documented dependency setup, package manager and Git hooks/);
     assert.match(writer, /git -C <checkout> push/);
     assert.match(writer, /verified checkout directory name/);
     assert.doesNotMatch(writer, /OMP keeps shell state across calls/);
@@ -156,7 +157,11 @@ test('shared instructions resolve repository policy and project from the assignm
       const path = entry.replaceAll('\\', '/');
       if (/(^|\/)(?:node_modules|dist|build|tests|docs)\//.test(path)) continue;
       if (!/(?:AGENTS|SKILL|context|instructions|workflow-[^/]+)\.md$|\/(?:agents|skills)\/.*\.md$/i.test(path)) continue;
-      assert.doesNotMatch(readFileSync(new URL(dir + '/' + path, root), 'utf8'), forbidden, path);
+      const instructions = readFileSync(new URL(dir + '/' + path, root), 'utf8');
+      assert.doesNotMatch(instructions, forbidden, path);
+      if (path.startsWith('multica/')) {
+        assert.doesNotMatch(instructions, /managed-publication|coverage-preflight|(?:installed|publication|coverage|existing) preflight|--web\b|complete merged coverage baseline|bun run hooks:install|--projects=design-tokens/i, path);
+      }
     }
   }
 });
@@ -559,7 +564,7 @@ test('Multica kit configures its URLs and bootstraps daemon auth from the Docker
     assert.match(checkoutRules, /Never require a shared .*--git-common-dir/);
     assert.match(checkoutRules, /multica repo checkout <repository-url>/);
     assert.match(checkoutRules, /GitHub App MCP/);
-    assert.match(checkoutRules, /bun run hooks:install/);
+    assert.match(checkoutRules, /Preserve Multica attribution and the configured hook path/);
     for (const command of ['gitleaks version', 'actionlint -version', 'terraform version']) {
       assert.ok(lifecycle.config.install.some(step => step.user === 'agent' && step.command.includes(command)), command);
     }
