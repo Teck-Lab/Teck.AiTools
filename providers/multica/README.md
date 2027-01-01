@@ -14,6 +14,8 @@ Tabs in shared Chromium share cookies and origin storage. Use isolated browsers 
 
 The full Docker worker includes Caddy for the target repository's native Aspire environment. Deploy the corresponding Teck.Coolify socket mount, DNS aliases and isolated tunnel connector first. The worker and leader reject the connector credential. Only the full worker runs the stack.
 
+Sidebar and WARP preview URLs are for human review only. Never open or probe them for agent checks. Use the repository's authenticated worker-local app for testing and screenshots before starting a human preview. If unavailable, report the gap and continue independent work. Preserve visual holds.
+
 In the issue checkout, use `multica env list` and reuse a running environment. Start the smallest declared surface requested for review with `multica env start <name>`. In checkouts that offer separate Admin and Storefront environments, each brings its own gateway and shares backend services. Backend opens the Aspire dashboard. Private links require an enrolled WARP client. Preserve screenshot deliverables and stop only environments you started. Older declarations may still offer one Aspire environment. The following connector instructions apply only to separate local application profiles.
 
 ## Private UI previews
@@ -22,7 +24,7 @@ Use [Multica Environments](https://multica.ai/docs/environments) to supervise a 
 
 1. The kit includes a template in `/usr/local/share/teck-multica/live-preview/`. Preserve worker-local profiles when replacing the sandbox. Assign an exact Access-protected hostname and connector per concurrent preview in Teck.Terraform. Forward only its gateway port to host loopback, e.g. `sbx port publish WORKER 127.0.0.1:48972:48972/tcp4`. The sandbox must be isolated. Only the operator's connector verifies the JWT. Never expose the gateway on a public interface.
 2. Copy the profile into `.multica/` in a dedicated issue checkout. Keep local settings untracked. Build the actual workspace app first. The example runs its existing start command from the read-only checkout. Use a disposable checkout without credentials or dotenv files.
-3. Run `multica env start web` inside the issue run. Confirm the page before handing it to the reviewer in **In Preview**. A second checkout cannot take the same gateway port. The daemon owns the eight-hour TTL and runs Compose down when stopped. A status change alone does not stop the environment.
+3. Run `multica env start web` inside the issue run. Check readiness with `multica env list` before handing the link to the reviewer in **In Preview**. A second checkout cannot take the same gateway port. The daemon owns the eight-hour TTL and runs Compose down when stopped. A status change alone does not stop the environment.
 
 The isolated app has no external network. The gateway drops credentials and cookies. This supports reviewing unauthenticated pages. Authenticated flows need a separately configured identity and backend stack. Do not claim those flows were tested through this configuration.
 
