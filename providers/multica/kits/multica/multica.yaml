@@ -5,7 +5,7 @@ displayName: Multica daemon
 description: Pinned Multica CLI, OpenSpec, and ovnfs, local RTK, OMP skills, and Hindsight memory.
 requires:
   - dk.tecklab/base >= 1
-  - omp >= 19.8.15
+  - omp >= 19.9.2
   - dotnet >= 11.0.101
   - aspire >= 17.0.2
   - kubectl >= 1.36.6
