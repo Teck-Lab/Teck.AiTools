@@ -35,7 +35,7 @@ function copyVerified(root, files, output, inputPath = path => join(root, path))
 }
 if (version !== JSON.parse(readFileSync(join(repositoryRoot, 'runtime/versions.json'))).orca || manifest.schemaVersion !== 5)
   throw new Error(`Review the runtime/Node pins before bundling Orca ${version}`);
-if (manifest.commonSha256['orcad-server.js'] !== '2b28e252cf29e0b7aa6f6be6cd43f77dfcfa6ae60ff0f7fca0c6186013785d58') throw new Error('Review the daemon artifact version before bundling a different build');
+if (manifest.commonSha256['orcad-server.js'] !== '0d5591543c8687f231e7f57798fb62d5e6070fcae2ab069b729d749d9947749f') throw new Error('Review the daemon artifact version before bundling a different build');
 // Retire only files declared by the previous distribution manifest. Generated
 // mobile asset names change between releases; retaining them bloats every kit.
 const previousPath = join(destination, 'provenance.json');
@@ -55,7 +55,7 @@ if (existsSync(previousPath)) {
 copyVerified(source, manifest.commonSha256, join(destination, 'common'), file => {
   const packaged = manifest.packagedCommonPaths[file];
   if (packaged === undefined) return join(source, file);
-  // Orca 1.4.327 no longer exports its packaged path validator. Only allow
+  // Orca no longer exports its packaged path validator. Only allow
   // the exact resource locations for the verified relative filename.
   const expected = file.startsWith('out/mobile-web/') ? `app.asar.unpacked/${file}`
     : file.startsWith('node_modules/') ? file : undefined;
