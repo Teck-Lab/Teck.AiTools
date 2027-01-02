@@ -1879,7 +1879,7 @@
     },
     {
       "name": "orca-cli/references/automations.md",
-      "sha256": "7ec548c73ad7b70f1c9cda995001f307f4ccc07e47a8f08ef17356c6cb682bfa"
+      "sha256": "dd04119d84359cf8ee3f3b5e05025770908eebea6101fd616a45e4b0be128d28"
     },
     {
       "name": "orca-cli/references/bot-import.md",
@@ -1887,11 +1887,11 @@
     },
     {
       "name": "orca-cli/references/bots.md",
-      "sha256": "52cbb8effb7bf0d6f07b9b96a681300b264d8dde1de92a2476dc7b5fe5b91a61"
+      "sha256": "396b493a8043dc62716dcb631e9150b48047cb4226a1ac104afeda7a597bb296"
     },
     {
       "name": "orca-cli/references/browser.md",
-      "sha256": "e7a3652b46e9c29b12c260104299305f20f7ab44eb746e7d37facd46b5ea8bd3"
+      "sha256": "90175e4241820b41fdf08cc8c2f8c49ebdb5395d31f40162d5e38f1712546b94"
     },
     {
       "name": "orca-cli/references/composio.md",
@@ -1907,7 +1907,7 @@
     },
     {
       "name": "orca-cli/references/items.md",
-      "sha256": "84a6c90ed0c2485641e3062a78f046787eb78b82428e05cda6b3c0b73ecec3bd"
+      "sha256": "24bfec5a4c78cfcc80c40e06cd80e03b0602ae21705d0c222eda57c973a17836"
     },
     {
       "name": "orca-cli/references/links.md",
@@ -1919,7 +1919,7 @@
     },
     {
       "name": "orca-cli/references/plugins.md",
-      "sha256": "b50f4be73736435fafd88fa16ba14c51f3094c2367c073311ecd69f782e66bad"
+      "sha256": "749dc1556d038d1759daddd1be9abe28c117dcf0485df9fc5a8146fc23a305cb"
     },
     {
       "name": "orca-cli/references/publishing.md",
@@ -1927,7 +1927,7 @@
     },
     {
       "name": "orca-cli/references/search.md",
-      "sha256": "fab774717ab3eebd3c2180137fe9428c5ab5b559b73d26aa0f54d109618eeb4a"
+      "sha256": "623fe107516e85da2f29b6c3c6a1fa73e1e456fb1796f7517a1491263fc730a0"
     },
     {
       "name": "orca-cli/references/slack-cards.md",
@@ -1935,11 +1935,11 @@
     },
     {
       "name": "orca-cli/references/slack.md",
-      "sha256": "bd4ba81ead86632f874becbea8102bed03e56ca9135468d0c64580116a67a659"
+      "sha256": "7cd7343030b173d3ed99bca5c4fcd43058d65de188197f226d1f1fb11e6574c1"
     },
     {
       "name": "orca-cli/references/takeover.md",
-      "sha256": "1fb63777f1f148db005faa12b77b6e462a48c240f3406000a6032e4e90bbf1e5"
+      "sha256": "34f2a73ee39eed7e8fcb9a3181978b95ecc8536cf508170b76711dd641e64feb"
     },
     {
       "name": "orca-cli/references/worktrees.md",
@@ -1947,7 +1947,7 @@
     },
     {
       "name": "orca-cli/SKILL.md",
-      "sha256": "25f7312e3d62c619fc431dcebe91a274e3df617b8b2d1582455648c731854d3f"
+      "sha256": "462a5eb1857a4fabe8f586c6f5132566015f72da8f93a5213ee9c400d05f8538"
     },
     {
       "name": "orca-deliver/SKILL.md",
@@ -1995,7 +1995,7 @@
     },
     {
       "name": "orca-per-workspace-env/references/ssh-host.md",
-      "sha256": "03340c3f0267fa47389d303f8de01c9f4e3ae3025f7c63382a06e62680880e1f"
+      "sha256": "b3a2988bf9be94d4969a994ad01aecacf5274706aa4ec8c1351e6dc969575d9e"
     },
     {
       "name": "orca-per-workspace-env/references/windows-scripts.md",
@@ -2015,7 +2015,7 @@
     },
     {
       "name": "orchestration/references/coordinator-loop.md",
-      "sha256": "e02f9933ebc2fd54b28eae81b78ceb3c2df82e65b68182032ecb45120c3a850d"
+      "sha256": "b5ff566b2fdd3dc25fc63315e9937805495aafd8c72b4625b4e499f38ec8f9a4"
     },
     {
       "name": "orchestration/references/legacy-contract-migration.md",
@@ -2035,7 +2035,7 @@
     },
     {
       "name": "orchestration/references/placement-and-remote.md",
-      "sha256": "e567e9c2b9f344d0a7c6c607add3fc191412ac5c57252b195de904b29921fa04"
+      "sha256": "6efb41aec575eaa1ab5324280d978e82619bd389fdc039f9d39548ee351b836a"
     },
     {
       "name": "orchestration/references/recovery-and-cleanup.md",
@@ -2051,7 +2051,7 @@
     },
     {
       "name": "orchestration/SKILL.md",
-      "sha256": "35c1cbaeaa1d81f05bea6b7935f285db69883b036e0fd673299733b9f7762f36"
+      "sha256": "e0e726818794b804c3a69c71c68fce530b5afd55e959d67504309654f87d804b"
     },
     {
       "name": "otel-dotnet/LICENSE",
