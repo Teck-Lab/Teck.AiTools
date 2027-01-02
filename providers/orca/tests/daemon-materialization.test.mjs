@@ -13,6 +13,8 @@ test('Orca update, sandbox and standalone image agree on OMP', () => {
   const { omp } = JSON.parse(readFileSync(join(root, 'runtime/versions.json')));
   for (const [file, pin] of [
     ['kits/omp/omp.yaml', `omp@${omp}`],
+    ['kits/workflow/workflow.yaml', `omp >= ${omp}`],
+    ['runtime/kits/workload/workload.yaml', `ompVersion:\n    default: "${omp}"`],
     ['runtime/kits/omp/omp.yaml', `default: "${omp}"`],
     ['sandbox/image/Dockerfile', `ARG OMP_VERSION=${omp}`],
     ['sandbox/image/smoke-test.sh', `"omp/${omp}"`],

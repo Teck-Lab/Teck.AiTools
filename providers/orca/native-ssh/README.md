@@ -18,7 +18,7 @@ The provider emits schema version 1 and connection.type=ssh, allowing Orca to cr
 
 ## Runtime and local Kubernetes
 
-Requires Orca 1.4.248+, host Node 22+, Docker Sandboxes 0.48+, OpenSSH and Docker-managed service authentication. The desktop manages the guest Orca server, with 1.4.330 as the current target. OMP 19.8.15 and Bun 1.4.4, the existing model roles, planning/execution/review policy and all native helper capabilities remain available. See the [main workflow documentation](../README.md).
+Requires Orca 1.4.248+, host Node 22+, Docker Sandboxes 0.48+, OpenSSH and Docker-managed service authentication. The desktop manages the guest Orca server, with 1.4.330 as the current target. OMP 19.9.2 and Bun 1.4.4, the existing model roles, planning/execution/review policy and all native helper capabilities remain available. See the [main workflow documentation](../README.md).
 
 Teck.Monorepo explicitly selects 8 CPUs, 16 GiB and kubernetes=workspace in projects.json. New enabled VMs use the existing 60g Docker / 30g root settings. Existing VMs are not resized. Bootstrap installs one persistent single-node KIND cluster with isolated worktree namespaces, dedicated kubeconfig and ownership/UID-safe cleanup. Base startup installs no Argo CD, Kargo, registry or Git server. CNPG, Rollouts and Gateway API/kgateway/TLS remain optional add-ons.
 
@@ -47,7 +47,7 @@ On first provisioning, the plugin reserves a 4 GiB root-only swap file on the gu
 
 Check inside the VM with `swapon --show` and `cat /sys/module/zswap/parameters/enabled`. Expect one 4 GiB file and `Y`. The plugin verifies activation before cloning. A failed check can be retried on the same VM after resolving the reported cause.
 
-OMP retains OmniSharp for C#. OMP 19.8.15 enables shared language server reuse by default. Overlapping connections may still have separate processes. The recipe leaves the Orca daemon, SSH transport and process priorities under their respective owners' control.
+OMP retains OmniSharp for C#. OMP 19.9.2 enables shared language server reuse by default. Overlapping connections may still have separate processes. The recipe leaves the Orca daemon, SSH transport and process priorities under their respective owners' control.
 
 ## Build and test concurrency
 

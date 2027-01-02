@@ -136,10 +136,17 @@ test('staged shared kits are complete and provider overlay is separate', () => w
     assert.deepEqual(document.errors, [], `${name} YAML is invalid`);
     assert.equal(document.toJS().kind, name === 'base' ? 'workload' : 'mixin');
   }
-  assert.match(readFileSync(join(destination, 'omp/omp.dockerfile'), 'utf8'), /@oh-my-pi\/pi-coding-agent@19\.8\.15/);
   const version = '0.19.2';
   const provider = JSON.parse(readFileSync(join(here, '../provider.json'), 'utf8'));
   const multica = YAML.parse(readFileSync(join(destination, 'multica/multica.yaml'), 'utf8'));
+  const ompVersion = provider.upstream.ohMyPi.slice(1);
+  const omp = YAML.parse(readFileSync(join(destination, 'omp/omp.yaml'), 'utf8'));
+  const ompBuild = readFileSync(join(destination, 'omp/omp.dockerfile'), 'utf8');
+  assert.match(provider.upstream.ohMyPi, /^v\d+\.\d+\.\d+$/);
+  assert.ok(multica.requires.includes(`omp >= ${ompVersion}`));
+  assert.ok(omp.provides.includes(`omp@${ompVersion}`));
+  assert.equal(ompBuild.match(/@oh-my-pi\/pi-coding-agent@(\S+)/)?.[1], ompVersion);
+  assert.equal(ompBuild.match(/omp --version\)" = omp\/(\S+)/)?.[1], ompVersion);
   const dockerfile = readFileSync(join(destination, 'multica/multica.dockerfile'), 'utf8');
   assert.equal(provider.upstream.multica, `v${version}`);
   assert.ok(multica.provides.includes(`dk.tecklab/multica@${version}`));
